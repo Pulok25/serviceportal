@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import "dotenv/config";
 import connectDB from "./config/db.js";
 import apiRouter from "./src/router/index.js";
+import { verifyEmailTransporter } from "./src/services/emailService.js";
 import { errorHandler } from "./src/utils/errors.js";
 
 const app = express();
@@ -67,6 +68,7 @@ async function startServer() {
   server = app.listen(port, host, () => {
     const bootMs = Date.now() - startTime;
     console.log(`GenacFix API running on http://${host}:${port} (${bootMs}ms)`);
+    verifyEmailTransporter().catch(() => {});
   });
 }
 

@@ -2,9 +2,18 @@ import nodemailer from "nodemailer";
 
 let cachedTransporter = null;
 
+function getSmtpConfig() {
+  const user = (process.env.EMAIL_USER || "").trim();
+  const pass = (process.env.EMAIL_PASS || "").trim();
+  const host = (process.env.EMAIL_HOST || "smtp.gmail.com").trim();
+  const port = Number(process.env.EMAIL_PORT) || 587;
+  const secure = port === 465;
+
+  return { user, pass, host, port, secure };
+}
+
 function getTransporter() {
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASS;
+  const { user, pass, host, port, secure } = getSmtpConfig();
 
   if (!user || !pass) {
     throw new Error("EMAIL_USER and EMAIL_PASS environment variables must be configured");
@@ -14,26 +23,54 @@ function getTransporter() {
     return cachedTransporter;
   }
 
-  if (process.env.EMAIL_HOST) {
-    cachedTransporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST,
-      port: Number(process.env.EMAIL_PORT) || 587,
-      secure: Number(process.env.EMAIL_PORT) === 465,
-      auth: { user, pass },
-    });
-  } else {
-    cachedTransporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user, pass },
-    });
-  }
+  cachedTransporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: { user, pass },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+  });
 
   return cachedTransporter;
 }
 
+export async function verifyEmailTransporter() {
+  const { user, pass, host, port, secure } = getSmtpConfig();
+  console.log("[SMTP] Config check:", {
+    hasEmailUser: Boolean(user),
+    hasEmailPass: Boolean(pass),
+    host,
+    port,
+    secure,
+  });
+
+  if (!user || !pass) {
+    console.warn("[SMTP] Verification skipped: EMAIL_USER or EMAIL_PASS is not set");
+    return false;
+  }
+
+  try {
+    const transporter = getTransporter();
+    await transporter.verify();
+    console.log(`[SMTP] Connection verified (${host}:${port}, secure=${secure})`);
+    return true;
+  } catch (err) {
+    console.error("[SMTP] Connection verification failed:", {
+      code: err?.code,
+      responseCode: err?.responseCode,
+      command: err?.command,
+      message: err?.message,
+    });
+    return false;
+  }
+}
+
 export async function sendPasswordResetEmail({ to, name, resetUrl, expiresMinutes = 15 }) {
+  const { user, host, port } = getSmtpConfig();
   const transporter = getTransporter();
-  const fromAddress = process.env.EMAIL_FROM || `GenacFix Support <${process.env.EMAIL_USER}>`;
+  const fromAddress = process.env.EMAIL_FROM || `GenacFix Support <${user}>`;
   const safeName = name || "Customer";
 
   const text = [
@@ -80,11 +117,28 @@ export async function sendPasswordResetEmail({ to, name, resetUrl, expiresMinute
     </div>
   `;
 
-  await transporter.sendMail({
-    from: fromAddress,
-    to,
-    subject: "Reset your GenacFix password",
-    text,
-    html,
-  });
+  console.log(`[SMTP] Sending password reset email via ${host}:${port}`);
+  try {
+    const info = await transporter.sendMail({
+      from: fromAddress,
+      to,
+      subject: "Reset your GenacFix password",
+      text,
+      html,
+    });
+    console.log("[SMTP] Password reset email sent:", {
+      messageId: info?.messageId,
+      acceptedCount: Array.isArray(info?.accepted) ? info.accepted.length : 0,
+      rejectedCount: Array.isArray(info?.rejected) ? info.rejected.length : 0,
+    });
+    return info;
+  } catch (err) {
+    console.error("[SMTP] sendMail failed:", {
+      code: err?.code,
+      responseCode: err?.responseCode,
+      command: err?.command,
+      message: err?.message,
+    });
+    throw err;
+  }
 }

@@ -321,8 +321,22 @@ export async function forgotPassword(req, res, next) {
         user.resetTokenHash = "";
         user.resetTokenExpiresAt = null;
         await user.save();
-        console.error("Password reset email delivery failed:", emailErr?.message || emailErr);
+        console.error("Password reset email delivery failed:", {
+          code: emailErr?.code,
+          responseCode: emailErr?.responseCode,
+          message: emailErr?.message || String(emailErr),
+        });
+        await recordAudit({
+          actorId: user._id,
+          actorRole: user.role,
+          action: "PASSWORD_RESET_EMAIL_FAILED",
+          entityType: "User",
+          entityId: user._id,
+          ip: req.ip || "",
+        });
       }
+    } else {
+      console.log("[Auth] Forgot-password skipped (account not found or inactive)");
     }
 
     return res.json({
