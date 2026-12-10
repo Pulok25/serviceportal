@@ -11,6 +11,7 @@ export default function SetupSuperAdmin() {
     email: "",
     phone: "",
     password: "",
+    setupKey: "",
   });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -33,6 +34,7 @@ export default function SetupSuperAdmin() {
           name: form.name.trim(),
           email: form.email.trim(),
           password: form.password,
+          setupKey: form.setupKey,
           ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
         },
       });
@@ -154,6 +156,22 @@ export default function SetupSuperAdmin() {
               onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
               className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
               placeholder="••••••••"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="setup-key" className="block text-sm font-medium text-slate-700">
+              Setup Key
+            </label>
+            <input
+              id="setup-key"
+              type="password"
+              required
+              autoComplete="off"
+              value={form.setupKey}
+              onChange={(e) => setForm((p) => ({ ...p, setupKey: e.target.value }))}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
+              placeholder="Enter one-time setup key"
             />
           </div>
 

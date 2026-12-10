@@ -60,5 +60,14 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+userSchema.index(
+  { role: 1 },
+  {
+    name: "unique_super_admin_role",
+    unique: true,
+    partialFilterExpression: { role: "super_admin" },
+  }
+);
+
 const User = mongoose.models.User || mongoose.model("User", userSchema);
 export default User;

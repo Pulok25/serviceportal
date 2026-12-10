@@ -58,6 +58,15 @@ function sanitizeUser(user, settings) {
   };
 }
 
+function getCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  };
+}
+
 async function issueSessionCookie(res, user, req) {
   const tokenId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
@@ -77,9 +86,7 @@ async function issueSessionCookie(res, user, req) {
   );
 
   res.cookie(COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    ...getCookieOptions(),
     maxAge: SESSION_DURATION_MS,
   });
 }
@@ -189,11 +196,7 @@ export async function logout(req, res, next) {
       req.session.revokedAt = new Date();
       await req.session.save();
     }
-    res.clearCookie(COOKIE_NAME, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    });
+    res.clearCookie(COOKIE_NAME, getCookieOptions());
     return res.json({ success: true, message: "Logged out successfully" });
   } catch (err) {
     return next(err);

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import User, { CATEGORIES } from "../models/User.js";
@@ -23,6 +24,14 @@ adminRouter.get(
 );
 
 // One-time setup for the first Super Admin (FR-01)
+function isValidSetupKey(providedKey, expectedKey) {
+  if (!providedKey || !expectedKey) return false;
+  const a = Buffer.from(String(providedKey), "utf8");
+  const b = Buffer.from(String(expectedKey), "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 adminRouter.post(
   "/setup-super-admin",
   authRateLimiter,
@@ -32,24 +41,46 @@ adminRouter.post(
       throw new AppError("Super Admin is already initialized", 403);
     }
 
+    const expectedSetupKey = process.env.SUPER_ADMIN_SETUP_KEY;
+    if (!expectedSetupKey) {
+      throw new AppError(
+        "Super Admin setup is disabled until SUPER_ADMIN_SETUP_KEY is configured",
+        503
+      );
+    }
+
     const data = z
       .object({
         name: z.string().trim().min(2).max(120),
         email: z.string().trim().email().toLowerCase(),
         password: z.string().min(8).max(128),
         phone: z.string().trim().min(7).max(25).optional().or(z.literal("")),
+        setupKey: z.string().min(1, "Setup key is required").optional(),
       })
       .parse(req.body);
 
+    const providedKey = data.setupKey || req.get("x-setup-key");
+    if (!isValidSetupKey(providedKey, expectedSetupKey)) {
+      throw new AppError("Invalid Super Admin setup key", 403);
+    }
+
     const hashedPassword = await bcrypt.hash(data.password, 10);
-    const admin = await User.create({
-      name: data.name,
-      email: data.email,
-      password: hashedPassword,
-      phone: data.phone || "",
-      role: "super_admin",
-      isActive: true,
-    });
+    let admin;
+    try {
+      admin = await User.create({
+        name: data.name,
+        email: data.email,
+        password: hashedPassword,
+        phone: data.phone || "",
+        role: "super_admin",
+        isActive: true,
+      });
+    } catch (err) {
+      if (err?.code === 11000 && err?.keyPattern?.role) {
+        throw new AppError("Super Admin is already initialized", 403);
+      }
+      throw err;
+    }
 
     await recordAudit({
       actorId: admin._id,
