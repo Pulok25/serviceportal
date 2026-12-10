@@ -53,9 +53,11 @@ const userSchema = new mongoose.Schema(
     agreementAcceptedAt: { type: Date, default: null },
     agreementAcceptedIp: { type: String, default: null },
 
-    // Password reset OTP (FR-06)
+    // Password reset OTP / Token (FR-06)
     resetOtp: { type: String, default: "", select: false },
     resetOtpExpiredAt: { type: Date, default: null },
+    resetTokenHash: { type: String, default: "", select: false },
+    resetTokenExpiresAt: { type: Date, default: null, select: false },
   },
   { timestamps: true }
 );

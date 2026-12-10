@@ -8,11 +8,13 @@ import LoginAttempt from "../models/LoginAttempt.js";
 import { COOKIE_NAME } from "../middleware/auth.js";
 import { getSystemSettings } from "../services/settingsService.js";
 import { recordAudit } from "../services/auditService.js";
+import { sendPasswordResetEmail } from "../services/emailService.js";
 import { AppError } from "../utils/errors.js";
 
 const SESSION_DURATION_MS = 8 * 60 * 60 * 1000; // 8 hours per Privacy Policy
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MS = 15 * 60 * 1000; // 15 minutes per FR-06
+const RESET_TOKEN_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(120),
@@ -37,6 +39,29 @@ const updateProfileSchema = z.object({
   phone: z.string().trim().min(7).max(25).optional(),
   address: z.string().trim().min(5).max(300).optional(),
 });
+
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Valid email is required").toLowerCase(),
+});
+
+const resetPasswordSchema = z
+  .object({
+    token: z.string().trim().min(1, "Reset token is required"),
+    password: z.string().min(8, "Password must be at least 8 characters").max(128),
+    confirmPassword: z.string().min(1, "Please confirm your new password"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+function getFrontendBaseUrl() {
+  const firstOrigin = (process.env.FRONTEND_URL || "http://localhost:5173")
+    .split(",")[0]
+    .trim()
+    .replace(/\/+$/, "");
+  return firstOrigin || "http://localhost:5173";
+}
 
 function sanitizeUser(user, settings) {
   return {
@@ -254,6 +279,102 @@ export async function updateProfile(req, res, next) {
     return res.json({
       success: true,
       user: sanitizeUser(req.user, settings),
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function forgotPassword(req, res, next) {
+  try {
+    const data = forgotPasswordSchema.parse(req.body);
+    const user = await User.findOne({ email: data.email });
+
+    if (user && user.isActive) {
+      const rawToken = crypto.randomBytes(32).toString("hex");
+      const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+
+      user.resetTokenHash = tokenHash;
+      user.resetTokenExpiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+      await user.save();
+
+      const resetUrl = `${getFrontendBaseUrl()}/reset-password?token=${rawToken}`;
+
+      try {
+        await sendPasswordResetEmail({
+          to: user.email,
+          name: user.name,
+          resetUrl,
+          expiresMinutes: 15,
+        });
+
+        await recordAudit({
+          actorId: user._id,
+          actorRole: user.role,
+          action: "PASSWORD_RESET_REQUESTED",
+          entityType: "User",
+          entityId: user._id,
+          ip: req.ip || "",
+        });
+      } catch (emailErr) {
+        // Clear unused token if email delivery fails
+        user.resetTokenHash = "";
+        user.resetTokenExpiresAt = null;
+        await user.save();
+        console.error("Password reset email delivery failed:", emailErr?.message || emailErr);
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: "If an account with that email exists, a password reset link has been sent.",
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function resetPassword(req, res, next) {
+  try {
+    const data = resetPasswordSchema.parse(req.body);
+    const tokenHash = crypto.createHash("sha256").update(data.token).digest("hex");
+
+    const user = await User.findOne({
+      resetTokenHash: tokenHash,
+      resetTokenExpiresAt: { $gt: new Date() },
+      isActive: true,
+    }).select("+password +resetTokenHash +resetTokenExpiresAt");
+
+    if (!user) {
+      return next(new AppError("Invalid or expired password reset link", 400));
+    }
+
+    user.password = await bcrypt.hash(data.password, 10);
+    user.resetTokenHash = "";
+    user.resetTokenExpiresAt = null;
+    user.tokenVersion += 1;
+    await user.save();
+
+    await Session.updateMany(
+      { userId: user._id, revokedAt: null },
+      { $set: { revokedAt: new Date() } }
+    );
+    await LoginAttempt.deleteMany({ email: user.email });
+
+    res.clearCookie(COOKIE_NAME, getCookieOptions());
+
+    await recordAudit({
+      actorId: user._id,
+      actorRole: user.role,
+      action: "PASSWORD_RESET_COMPLETED",
+      entityType: "User",
+      entityId: user._id,
+      ip: req.ip || "",
+    });
+
+    return res.json({
+      success: true,
+      message: "Password has been reset successfully. Please sign in with your new password.",
     });
   } catch (err) {
     return next(err);

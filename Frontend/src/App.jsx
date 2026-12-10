@@ -13,6 +13,8 @@ const Emergency = lazy(() => import("./pages/Emergency"));
 const About = lazy(() => import("./pages/About"));
 const Legal = lazy(() => import("./pages/Legal"));
 const SetupSuperAdmin = lazy(() => import("./pages/SetupSuperAdmin"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const ManagerConsole = lazy(() => import("./pages/manager/ManagerConsole"));
 const TechConsole = lazy(() => import("./pages/tech/TechConsole"));
 const AdminConsole = lazy(() => import("./pages/admin/AdminConsole"));
@@ -46,6 +48,8 @@ export default function App() {
               <Route path="/legal/privacy" element={<Legal mode="privacy" />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/setup" element={<SetupSuperAdmin />} />
 
               {/* Customer Portal */}
