@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    color: #000000;
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn-pill-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink-primary text-white font-medium text-sm px-6 py-3 transition-all duration-200 hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-pill-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white text-ink-primary border border-surface-border font-medium text-sm px-5 py-2.5 transition-all duration-200 hover:border-ink-primary hover:bg-surface-muted active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-pill-soft {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-surface-subtle text-ink-primary font-medium text-sm px-5 py-2.5 transition-all duration-200 hover:bg-neutral-200/80 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .input-soft {
+    @apply w-full rounded-full bg-surface-muted border border-transparent px-5 py-3 text-sm text-ink-primary placeholder:text-ink-secondary transition-colors focus:bg-white focus:border-ink-primary focus:outline-none;
+  }
+
+  .input-rounded {
+    @apply w-full rounded-2xl bg-surface-muted border border-transparent px-4 py-3 text-sm text-ink-primary placeholder:text-ink-secondary transition-colors focus:bg-white focus:border-ink-primary focus:outline-none;
+  }
+
+  .editorial-accent {
+    @apply font-serif italic font-normal;
+  }
+
+  .gradient-border-card {
+    background: linear-gradient(135deg, #F8C8D4 0%, #F3E3D3 50%, #DCE8D5 100%);
+    padding: 2px;
+    border-radius: 1.5rem;
+  }
+}

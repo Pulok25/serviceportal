@@ -1,0 +1,146 @@
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
+
+export default function Legal({ mode = "agreement" }) {
+  const [info, setInfo] = useState(null);
+
+  useEffect(() => {
+    api("/api/public/info")
+      .then((res) => setInfo(res.data))
+      .catch(() => {});
+  }, []);
+
+  if (mode === "privacy") {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+        <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-5">
+          <div className="border-b border-surface-border pb-4">
+            <span className="font-mono text-xs text-brand font-semibold">
+              Version {info?.privacyVersion || "1.0"}
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-1">
+              GenacFix Privacy Policy
+            </h1>
+            <p className="text-xs text-slate-500 mt-1">
+              Operated by {info?.operatorName || "GenacFix"}
+            </p>
+          </div>
+
+          <p className="text-sm text-slate-700 leading-relaxed">
+            We collect only the data we need to book, perform and prove your service, and we show it only to the people who need it.
+          </p>
+
+          <div className="overflow-x-auto border border-surface-border rounded-xl">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-surface-canvas text-brand-navy font-semibold border-b border-surface-border">
+                <tr>
+                  <th className="p-3">Data</th>
+                  <th className="p-3">Why we collect it</th>
+                  <th className="p-3">Who can see it</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-surface-border text-slate-600">
+                <tr>
+                  <td className="p-3 font-medium text-slate-800">Name, email, mobile number, address</td>
+                  <td className="p-3">Create your account, contact you, find the service location</td>
+                  <td className="p-3">You, managers of your equipment category, the Super Admin</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-slate-800">Equipment details &amp; service history</td>
+                  <td className="p-3">Route your booking, diagnose faults, plan maintenance reminders</td>
+                  <td className="p-3">You, managers of that category, the assigned technician</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-slate-800">Booking, diagnosis, quotation, invoice</td>
+                  <td className="p-3">Run and prove the job, handle warranty and complaints</td>
+                  <td className="p-3">You, the assigned technician, managers of that category</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-slate-800">bKash or Nagad TrxID &amp; sender number</td>
+                  <td className="p-3">Verify the visit fee and bills</td>
+                  <td className="p-3">You, managers, the Super Admin</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-medium text-slate-800">Agreement version, date &amp; IP address</td>
+                  <td className="p-3">Record that you accepted this agreement</td>
+                  <td className="p-3">The Super Admin</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="space-y-2 text-sm text-slate-700">
+            <h2 className="font-bold text-brand-navy">How we protect and use your data</h2>
+            <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+              <li>Your password is stored only in encrypted (hashed) form.</li>
+              <li>You stay signed in with a secure session cookie that ends when you log out or after 8 hours.</li>
+              <li>A technician sees your phone number only while your job is active.</li>
+              <li>We do not sell your data. We share it only with staff handling your job and where required by law.</li>
+              <li>
+                Record retention: {info?.legalPlaceholders?.retentionPeriod || "[FILL: retention period]"}. Records are archived, not deleted, so warranty and complaints can be checked.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+      <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-5 text-sm text-slate-700 leading-relaxed">
+        <div className="border-b border-surface-border pb-4">
+          <span className="font-mono text-xs text-brand font-semibold">
+            Version {info?.agreementVersion || "1.0"}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-1">
+            GenacFix Customer Service Agreement
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Parties: Customer and GenacFix, operated by {info?.operatorName || "GenacFix"}.
+          </p>
+        </div>
+
+        <section className="space-y-2">
+          <h2 className="font-bold text-brand-navy text-base">1. Booking and Visit Fee</h2>
+          <p>
+            A booking is reviewed only after you pay the visit fee ({info?.scheduledVisitFee ?? 500} BDT for Scheduled, {info?.emergencyVisitFee ?? 1000} BDT for Emergency) by bKash or Nagad and a manager verifies the unique TrxID.
+          </p>
+          <ul className="list-disc pl-5 space-y-1 text-slate-600">
+            <li>If you accept our quotation, the visit fee is deducted from your final bill.</li>
+            <li>If you decline the quotation, the visit fee is not refunded.</li>
+            <li>If GenacFix cancels the visit, the visit fee is refunded in full within {info?.companyCancelRefundDays ?? 7} days.</li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-bold text-brand-navy text-base">2. Inspection, Diagnosis &amp; Quotation</h2>
+          <p>
+            No repair starts until you accept a written quotation in the portal. If you decline, the technician leaves and you pay only the visit fee.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-bold text-brand-navy text-base">3. Spare Parts &amp; Warranty</h2>
+          <p>
+            We fit only parts from the GenacFix original parts catalog and record each installed part&apos;s serial or batch number. Labour warranty is {info?.labourWarrantyMonths?.routine ?? 1} month (Routine servicing), {info?.labourWarrantyMonths?.repair ?? 3} months (Repair), and {info?.labourWarrantyMonths?.installation ?? 6} months (Installation). Warranty applies only to work booked and paid through GenacFix.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-bold text-brand-navy text-base">4. Emergency Service &amp; Cancellation</h2>
+          <p>
+            Emergency hours are {info?.emergencyHours?.start || "10:00"} to {info?.emergencyHours?.end || "18:00"} (Asia/Dhaka). Outside these hours, we offer the earliest scheduled slot. You may cancel for free until a technician is assigned.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-bold text-brand-navy text-base">5. Limitation of Liability</h2>
+          <p className="text-slate-500 italic">
+            {info?.legalPlaceholders?.liabilityClause || "[FILL: limitation of liability clause, to be written by a legal adviser.]"}
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}
