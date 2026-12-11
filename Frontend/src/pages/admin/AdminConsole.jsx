@@ -137,6 +137,10 @@ export default function AdminConsole() {
     results.forEach((res, idx) => {
       const ep = endpoints[idx];
       if (res.status === "rejected") {
+        // Gracefully ignore 404 on optional report endpoints when running against an older backend
+        if ((ep.key === "operational" || ep.key === "financial") && res.reason?.status === 404) {
+          return;
+        }
         errors.push(`${ep.path}: ${res.reason?.message || "Request failed"}`);
         return;
       }
