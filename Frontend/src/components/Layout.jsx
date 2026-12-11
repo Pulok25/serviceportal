@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, PhoneCall, LogOut, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import logoImg from "../../Assets/logo.jpg";
@@ -14,7 +14,12 @@ function roleHomePath(role) {
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  if (location.pathname.startsWith("/admin")) {
+    return <>{children}</>;
+  }
 
   async function handleLogout() {
     await logout();

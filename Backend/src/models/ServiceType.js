@@ -9,6 +9,7 @@ const serviceTypeSchema = new mongoose.Schema(
       enum: ["installation", "maintenance", "repair", "inspection", "load_test"],
     },
     name: { type: String, required: true, trim: true },
+    description: { type: String, trim: true, default: "" },
     category: { type: String, enum: CATEGORIES, required: true, index: true },
     defaultDurationMinutes: { type: Number, default: 90, min: 15 },
     indicativePrice: { type: String, default: "" },

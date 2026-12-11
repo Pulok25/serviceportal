@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   listServiceTypes,
   createServiceType,
+  updateServiceType,
   listParts,
   createPart,
   updatePart,
@@ -21,6 +22,11 @@ catalogRouter.post(
   "/service-types",
   authorizeRoles("ac_manager", "generator_manager", "super_admin"),
   createServiceType
+);
+catalogRouter.patch(
+  "/service-types/:id",
+  authorizeRoles("super_admin"),
+  updateServiceType
 );
 
 // Products / Parts Catalog (price stripped in controller for technicians)

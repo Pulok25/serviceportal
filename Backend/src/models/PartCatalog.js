@@ -7,6 +7,8 @@ export const PART_QUALITY_TYPES = ["OEM", "Genuine", "Aftermarket"];
 const partCatalogSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
+    description: { type: String, trim: true, default: "" },
+    imageUrl: { type: String, trim: true, default: "" },
     sku: { type: String, trim: true, unique: true, sparse: true, index: true },
     partCategory: { type: String, trim: true, default: "General Spare Part" },
     brand: { type: String, required: true, trim: true, index: true },

@@ -12,6 +12,7 @@ import { AppError } from "../utils/errors.js";
 const serviceTypeSchema = z.object({
   code: z.enum(["installation", "maintenance", "repair", "inspection", "load_test"]),
   name: z.string().trim().min(2).max(100),
+  description: z.string().trim().max(500).optional(),
   category: z.enum(CATEGORIES),
   defaultDurationMinutes: z.number().int().min(15).max(480).default(90),
   indicativePrice: z.string().trim().max(60).optional(),
@@ -19,6 +20,8 @@ const serviceTypeSchema = z.object({
 
 const partSchema = z.object({
   name: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(1000).optional(),
+  imageUrl: z.string().trim().max(500000).optional(),
   sku: z.string().trim().max(80).optional(),
   partCategory: z.string().trim().max(80).optional(),
   brand: z.string().trim().min(1).max(80),
@@ -65,8 +68,67 @@ export const createServiceType = asyncHandler(async (req, res) => {
   if (scope && data.category !== scope) {
     throw new AppError(`Forbidden: you can only manage ${scope} service types`, 403);
   }
-  const item = await ServiceType.create(data);
-  res.status(201).json({ success: true, serviceType: item });
+  try {
+    const item = await ServiceType.create(data);
+    await recordAudit({
+      actorId: req.user._id,
+      actorRole: req.user.role,
+      action: "SERVICE_TYPE_CREATED",
+      entityType: "ServiceType",
+      entityId: item._id,
+      newValues: { name: item.name, category: item.category, code: item.code, indicativePrice: item.indicativePrice },
+      ip: req.ip || "",
+    });
+    res.status(201).json({ success: true, serviceType: item });
+  } catch (err) {
+    if (err?.code === 11000) {
+      throw new AppError(
+        "A service with this type code and category already exists. Edit the existing service to update its details or price.",
+        409
+      );
+    }
+    throw err;
+  }
+});
+
+export const updateServiceType = asyncHandler(async (req, res) => {
+  const data = serviceTypeSchema
+    .partial()
+    .extend({ isActive: z.boolean().optional() })
+    .parse(req.body);
+
+  const serviceType = await ServiceType.findById(req.params.id);
+  if (!serviceType) throw new AppError("Service type not found", 404);
+
+  const oldValues = {
+    name: serviceType.name,
+    description: serviceType.description,
+    indicativePrice: serviceType.indicativePrice,
+    isActive: serviceType.isActive,
+  };
+
+  Object.assign(serviceType, data);
+  try {
+    await serviceType.save();
+  } catch (err) {
+    if (err?.code === 11000) {
+      throw new AppError("A service with this type code and category already exists.", 409);
+    }
+    throw err;
+  }
+
+  await recordAudit({
+    actorId: req.user._id,
+    actorRole: req.user.role,
+    action: "SERVICE_TYPE_UPDATED",
+    entityType: "ServiceType",
+    entityId: serviceType._id,
+    oldValues,
+    newValues: data,
+    ip: req.ip || "",
+  });
+
+  res.json({ success: true, serviceType });
 });
 
 export const listParts = asyncHandler(async (req, res) => {
