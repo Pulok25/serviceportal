@@ -1,8 +1,113 @@
 import { Router } from "express";
+import { z } from "zod";
+import PartCatalog from "../models/PartCatalog.js";
+import ProductInquiry from "../models/ProductInquiry.js";
+import { nextSequence } from "../models/Counter.js";
 import { getSystemSettings } from "../services/settingsService.js";
+import { notifyRoles } from "../services/notificationService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { AppError } from "../utils/errors.js";
 
 const publicRouter = Router();
+
+// GET /api/public/products — Public product catalog for Visitors (NO prices or internal fields)
+publicRouter.get(
+  "/products",
+  asyncHandler(async (req, res) => {
+    const filter = { isActive: true };
+    if (req.query.category && ["AC", "Generator"].includes(req.query.category)) {
+      filter.category = req.query.category;
+    }
+    if (req.query.brand) {
+      filter.brand = { $regex: String(req.query.brand), $options: "i" };
+    }
+    if (req.query.q) {
+      const q = String(req.query.q).trim();
+      filter.$or = [
+        { name: { $regex: q, $options: "i" } },
+        { brand: { $regex: q, $options: "i" } },
+        { oemPartNumber: { $regex: q, $options: "i" } },
+        { modelNumber: { $regex: q, $options: "i" } },
+      ];
+    }
+
+    const parts = await PartCatalog.find(filter)
+      .select(
+        "-unitPrice -importerName -batchNumber"
+      )
+      .sort({ category: 1, name: 1 });
+
+    const products = parts.map((p) => {
+      const obj = p.toJSON();
+      delete obj.unitPrice;
+      delete obj.importerName;
+      delete obj.batchNumber;
+      return obj;
+    });
+
+    res.json({ success: true, products });
+  })
+);
+
+publicRouter.get(
+  "/products/:id",
+  asyncHandler(async (req, res) => {
+    const part = await PartCatalog.findOne({ _id: req.params.id, isActive: true }).select(
+      "-unitPrice -importerName -batchNumber"
+    );
+    if (!part) throw new AppError("Product not found", 404);
+    const product = part.toJSON();
+    delete product.unitPrice;
+    delete product.importerName;
+    delete product.batchNumber;
+    res.json({ success: true, product });
+  })
+);
+
+// POST /api/public/inquiries — Visitor/Customer product or service inquiry
+publicRouter.post(
+  "/inquiries",
+  asyncHandler(async (req, res) => {
+    const data = z
+      .object({
+        name: z.string().trim().min(2).max(120),
+        phone: z.string().trim().min(7).max(30),
+        email: z.string().trim().email().optional().or(z.literal("")),
+        partId: z.string().optional(),
+        partName: z.string().trim().max(150).optional(),
+        generatorBrand: z.string().trim().max(100).optional(),
+        engineModel: z.string().trim().max(100).optional(),
+        message: z.string().trim().min(5).max(2000),
+      })
+      .parse(req.body);
+
+    const seq = await nextSequence("productInquiry");
+    const inquiryNumber = `INQ-${String(seq).padStart(6, "0")}`;
+
+    const inquiry = await ProductInquiry.create({
+      inquiryNumber,
+      name: data.name,
+      phone: data.phone,
+      email: data.email || "",
+      partId: data.partId || null,
+      partName: data.partName || "",
+      generatorBrand: data.generatorBrand || "",
+      engineModel: data.engineModel || "",
+      message: data.message,
+    });
+
+    await notifyRoles({
+      roles: ["super_admin", "generator_manager", "ac_manager"],
+      type: "PRODUCT_INQUIRY",
+      title: `New Inquiry ${inquiryNumber}`,
+      message: `${data.name} (${data.phone}) submitted a product/parts inquiry.`,
+      relatedEntityType: "ProductInquiry",
+      relatedEntityId: inquiry._id,
+    });
+
+    res.status(201).json({ success: true, inquiry });
+  })
+);
 
 // GET /api/public/info — Non-sensitive public information (FR-53, FR-76)
 publicRouter.get(

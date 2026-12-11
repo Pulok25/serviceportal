@@ -19,6 +19,9 @@ export default function TechConsole() {
   const [diag, setDiag] = useState({ problemFound: "", rootCause: "", estimatedLabour: "" });
   const [part, setPart] = useState({ partId: "", serialOrBatchNumber: "", oldPartReturnedToCustomer: false });
   const [workPerformed, setWorkPerformed] = useState("");
+  const [hourMeterReading, setHourMeterReading] = useState("");
+  const [reqPartName, setReqPartName] = useState("");
+  const [reqPartQty, setReqPartQty] = useState(1);
 
   async function loadJobs() {
     setLoading(true);
@@ -245,7 +248,62 @@ export default function TechConsole() {
                   </button>
 
                   <div className="space-y-3 border-t border-surface-border pt-4">
+                    <h3 className="text-sm font-bold text-brand-navy">Request parts for this job</h3>
+                    <div className="flex gap-2">
+                      <input
+                        placeholder="Part name / OEM #"
+                        value={reqPartName}
+                        onChange={(e) => setReqPartName(e.target.value)}
+                        className="flex-1 px-3 py-2 rounded-xl border border-surface-border text-sm"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        value={reqPartQty}
+                        onChange={(e) => setReqPartQty(e.target.value)}
+                        className="w-20 px-3 py-2 rounded-xl border border-surface-border text-sm"
+                      />
+                      <button
+                        type="button"
+                        disabled={busy || !reqPartName.trim()}
+                        onClick={async () => {
+                          setBusy(true);
+                          setError("");
+                          try {
+                            await api("/api/procurement/parts-requests", {
+                              method: "POST",
+                              body: {
+                                requestType: "service_job",
+                                procurementScenario: "normal_unavailable",
+                                serviceRequestId: selected._id,
+                                items: [{ partName: reqPartName, quantity: Number(reqPartQty) || 1 }],
+                              },
+                            });
+                            setReqPartName("");
+                            setMessage("Parts requirement submitted to Manager.");
+                          } catch (err) {
+                            setError(err.message);
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                        className="px-3 py-2 rounded-xl border border-surface-border text-xs font-semibold hover:bg-slate-50"
+                      >
+                        Request
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 border-t border-surface-border pt-4">
                     <h3 className="text-sm font-bold text-brand-navy">Completion report</h3>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="Generator Hour-Meter Reading (optional)"
+                      value={hourMeterReading}
+                      onChange={(e) => setHourMeterReading(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
+                    />
                     <textarea
                       placeholder="Describe the work performed (at least 10 characters)"
                       value={workPerformed}
@@ -255,7 +313,16 @@ export default function TechConsole() {
                     />
                     <button
                       disabled={busy || workPerformed.trim().length < 10}
-                      onClick={() => act("/complete", { workPerformed }, "Job marked completed.")}
+                      onClick={() =>
+                        act(
+                          "/complete",
+                          {
+                            workPerformed,
+                            ...(hourMeterReading !== "" ? { hourMeterReading: Number(hourMeterReading) } : {}),
+                          },
+                          "Job marked completed."
+                        )
+                      }
                       className="px-4 py-2 rounded-xl bg-brand text-white text-sm font-semibold disabled:opacity-50"
                     >
                       Submit completion

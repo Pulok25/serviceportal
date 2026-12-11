@@ -9,8 +9,10 @@ export const REQUEST_STATUSES = [
   "Inspecting",
   "Quote Sent",
   "In Progress",
+  "Waiting for Parts",
   "Pending",
   "Completed",
+  "Reviewed",
   "Closed",
   "Rejected",
   "Quote Declined",
@@ -48,8 +50,13 @@ const serviceRequestSchema = new mongoose.Schema(
     category: { type: String, enum: CATEGORIES, required: true, index: true },
     serviceType: {
       type: String,
-      enum: ["installation", "maintenance", "repair", "inspection", "load_test"],
+      enum: ["installation", "maintenance", "monthly_maintenance", "yearly_maintenance", "repair", "inspection", "load_test"],
       required: true,
+    },
+    priority: {
+      type: String,
+      enum: ["Low", "Normal", "High", "Emergency"],
+      default: "Normal",
     },
     bookingType: {
       type: String,

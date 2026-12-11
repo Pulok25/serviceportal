@@ -55,6 +55,12 @@ export function authorizeRoles(...allowedRoles) {
   };
 }
 
+export const MANAGER_ROLES = ["ac_manager", "generator_manager"];
+
+export function isManager(user) {
+  return Boolean(user && MANAGER_ROLES.includes(user.role));
+}
+
 /**
  * Resolves the equipment category a manager is allowed to access.
  * Super Admin has access to all categories (returns null).

@@ -6,7 +6,8 @@ import Notification from "../models/Notification.js";
 import ServiceRequest from "../models/ServiceRequest.js";
 import Invoice from "../models/Invoice.js";
 import Equipment from "../models/Equipment.js";
-import { TECH_AVAILABILITIES } from "../models/User.js";
+import ProductInquiry from "../models/ProductInquiry.js";
+import User, { TECH_AVAILABILITIES } from "../models/User.js";
 import { getManagerCategoryFilter } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/errors.js";
@@ -188,4 +189,60 @@ export const createMaintenanceSchedule = asyncHandler(async (req, res) => {
     checklistRef: data.checklistRef || "",
   });
   res.status(201).json({ success: true, schedule });
+});
+
+export const completeMaintenanceSchedule = asyncHandler(async (req, res) => {
+  const { hourMeterReading } = z
+    .object({ hourMeterReading: z.number().min(0).optional() })
+    .parse(req.body || {});
+
+  const schedule = await MaintenanceSchedule.findById(req.params.id);
+  if (!schedule) throw new AppError("Maintenance schedule not found", 404);
+
+  const scope = getManagerCategoryFilter(req.user);
+  if (scope && schedule.category !== scope) throw new AppError("Forbidden", 403);
+
+  const now = new Date();
+  schedule.lastServiceAt = now;
+  schedule.nextServiceAt = new Date(now.getTime() + schedule.intervalDays * 86400000);
+  if (schedule.hourInterval && hourMeterReading !== undefined) {
+    schedule.lastHourMeter = hourMeterReading;
+    schedule.nextDueHourMeter = hourMeterReading + schedule.hourInterval;
+  }
+  await schedule.save();
+  res.json({ success: true, schedule });
+});
+
+// --- Customers List (Manager & Super Admin) ---
+export const listCustomers = asyncHandler(async (_req, res) => {
+  const customers = await User.find({ role: "customer" })
+    .select("name email phone address isActive createdAt")
+    .sort({ createdAt: -1 });
+  res.json({ success: true, customers });
+});
+
+// --- Product Inquiries (Manager & Super Admin) ---
+export const listInquiries = asyncHandler(async (_req, res) => {
+  const inquiries = await ProductInquiry.find()
+    .populate("partId", "name sku brand")
+    .sort({ createdAt: -1 })
+    .limit(100);
+  res.json({ success: true, inquiries });
+});
+
+export const updateInquiryStatus = asyncHandler(async (req, res) => {
+  const data = z
+    .object({
+      status: z.enum(["New", "Contacted", "Quoted", "Closed"]),
+      notes: z.string().trim().max(1000).optional(),
+    })
+    .parse(req.body);
+
+  const inquiry = await ProductInquiry.findByIdAndUpdate(
+    req.params.id,
+    { $set: { ...data, handledBy: req.user._id } },
+    { new: true }
+  );
+  if (!inquiry) throw new AppError("Inquiry not found", 404);
+  res.json({ success: true, inquiry });
 });

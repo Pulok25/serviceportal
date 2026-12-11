@@ -9,6 +9,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 
 const Services = lazy(() => import("./pages/Services"));
+const Products = lazy(() => import("./pages/Products"));
 const Emergency = lazy(() => import("./pages/Emergency"));
 const About = lazy(() => import("./pages/About"));
 const Legal = lazy(() => import("./pages/Legal"));
@@ -23,6 +24,7 @@ const EquipmentPage = lazy(() => import("./pages/booking/EquipmentPage"));
 const BookService = lazy(() => import("./pages/booking/BookService"));
 const BookingList = lazy(() => import("./pages/booking/BookingList"));
 const BookingDetail = lazy(() => import("./pages/booking/BookingDetail"));
+const CustomerBusinessPage = lazy(() => import("./pages/booking/CustomerBusinessPage"));
 
 function RouteFallback() {
   return (
@@ -42,6 +44,7 @@ export default function App() {
               {/* Public routes */}
               <Route path="/" element={<Home />} />
               <Route path="/services" element={<Services />} />
+              <Route path="/products" element={<Products />} />
               <Route path="/emergency" element={<Emergency />} />
               <Route path="/about" element={<About />} />
               <Route path="/legal/agreement" element={<Legal mode="agreement" />} />
@@ -99,6 +102,16 @@ export default function App() {
                   <ProtectedRoute allowedRoles={["customer"]}>
                     <DashboardLayout>
                       <BookingDetail />
+                    </DashboardLayout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/dashboard/business"
+                element={
+                  <ProtectedRoute allowedRoles={["customer"]}>
+                    <DashboardLayout>
+                      <CustomerBusinessPage />
                     </DashboardLayout>
                   </ProtectedRoute>
                 }

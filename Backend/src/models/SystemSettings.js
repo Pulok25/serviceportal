@@ -12,6 +12,8 @@ const systemSettingsSchema = new mongoose.Schema(
     companyCancelRefundDays: { type: Number, default: 7 },
     scheduledVisitFee: { type: Number, default: 500 },
     emergencyVisitFee: { type: Number, default: 1000 },
+    headTechnicianCharge: { type: Number, default: 1000, min: 0 },
+    labourCharge: { type: Number, default: 800, min: 0 },
     emergencyStartHour: { type: String, default: "10:00" },
     emergencyEndHour: { type: String, default: "18:00" },
     paymentNumber: { type: String, default: "" },

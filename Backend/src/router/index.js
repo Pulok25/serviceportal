@@ -8,6 +8,10 @@ import catalogRouter from "./catalogRouter.js";
 import bookingRouter from "./bookingRouter.js";
 import invoiceRouter from "./invoiceRouter.js";
 import operationsRouter from "./operationsRouter.js";
+import procurementRouter from "./procurementRouter.js";
+import quotationRouter from "./quotationRouter.js";
+import amcRouter from "./amcRouter.js";
+import reportRouter from "./reportRouter.js";
 
 const apiRouter = Router();
 
@@ -32,6 +36,10 @@ apiRouter.use("/equipment", equipmentRouter);
 apiRouter.use("/catalog", catalogRouter);
 apiRouter.use("/bookings", bookingRouter);
 apiRouter.use("/invoices", invoiceRouter);
+apiRouter.use("/procurement", procurementRouter);
+apiRouter.use("/quotations", quotationRouter);
+apiRouter.use("/amc", amcRouter);
+apiRouter.use("/reports", reportRouter);
 apiRouter.use("/", operationsRouter);
 
 export default apiRouter;

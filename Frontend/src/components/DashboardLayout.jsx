@@ -1,11 +1,12 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Wrench, PlusCircle, ClipboardList } from "lucide-react";
+import { LayoutDashboard, Wrench, PlusCircle, ClipboardList, FileText } from "lucide-react";
 
 const LINKS = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/dashboard/equipment", label: "My Equipment", icon: Wrench },
   { to: "/dashboard/book", label: "Book Service", icon: PlusCircle },
   { to: "/dashboard/requests", label: "My Bookings", icon: ClipboardList },
+  { to: "/dashboard/business", label: "Quotes, Invoices & AMC", icon: FileText },
 ];
 
 export default function DashboardLayout({ children }) {

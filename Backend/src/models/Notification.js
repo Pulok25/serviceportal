@@ -16,6 +16,8 @@ const notificationSchema = new mongoose.Schema(
       ref: "ServiceRequest",
       default: null,
     },
+    relatedEntityType: { type: String, default: "" },
+    relatedEntityId: { type: String, default: "" },
     isRead: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }

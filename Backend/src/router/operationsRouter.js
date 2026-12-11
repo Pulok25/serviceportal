@@ -8,6 +8,10 @@ import {
   createWarrantyClaim,
   listMaintenanceSchedules,
   createMaintenanceSchedule,
+  completeMaintenanceSchedule,
+  listCustomers,
+  listInquiries,
+  updateInquiryStatus,
 } from "../controllers/operationsController.js";
 import { authenticate, authorizeRoles } from "../middleware/auth.js";
 
@@ -43,6 +47,28 @@ operationsRouter.post(
   "/maintenance",
   authorizeRoles("ac_manager", "generator_manager", "super_admin"),
   createMaintenanceSchedule
+);
+operationsRouter.patch(
+  "/maintenance/:id/complete",
+  authorizeRoles("technician", "ac_manager", "generator_manager", "super_admin"),
+  completeMaintenanceSchedule
+);
+
+// Customers & Product Inquiries
+operationsRouter.get(
+  "/customers",
+  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  listCustomers
+);
+operationsRouter.get(
+  "/inquiries",
+  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  listInquiries
+);
+operationsRouter.patch(
+  "/inquiries/:id",
+  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  updateInquiryStatus
 );
 
 export default operationsRouter;

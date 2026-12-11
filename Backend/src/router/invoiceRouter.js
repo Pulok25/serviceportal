@@ -1,8 +1,10 @@
 import { Router } from "express";
 import {
   listInvoices,
+  getInvoiceById,
   createInvoice,
   issueInvoice,
+  recordPayment,
   submitFinalPayment,
   markInvoicePaid,
   voidInvoice,
@@ -18,6 +20,11 @@ invoiceRouter.get(
   authorizeRoles("customer", "ac_manager", "generator_manager", "super_admin"),
   listInvoices
 );
+invoiceRouter.get(
+  "/:id",
+  authorizeRoles("customer", "ac_manager", "generator_manager", "super_admin"),
+  getInvoiceById
+);
 invoiceRouter.post(
   "/",
   authorizeRoles("ac_manager", "generator_manager", "super_admin"),
@@ -27,6 +34,11 @@ invoiceRouter.post(
   "/:id/issue",
   authorizeRoles("ac_manager", "generator_manager", "super_admin"),
   issueInvoice
+);
+invoiceRouter.post(
+  "/:id/payments",
+  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  recordPayment
 );
 invoiceRouter.post("/:id/pay", authorizeRoles("customer"), submitFinalPayment);
 invoiceRouter.post(

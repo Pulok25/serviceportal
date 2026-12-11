@@ -23,6 +23,7 @@ const diagnosisReportSchema = new mongoose.Schema(
       },
     ],
     estimatedLabour: { type: Number, required: true, min: 0 },
+    hourMeterReading: { type: Number, min: 0, default: null },
     photos: { type: [String], default: [] },
   },
   { timestamps: true }

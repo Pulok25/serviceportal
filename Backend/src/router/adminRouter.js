@@ -235,6 +235,8 @@ adminRouter.patch(
         companyCancelRefundDays: z.number().int().min(1).max(90).optional(),
         scheduledVisitFee: z.number().min(0).optional(),
         emergencyVisitFee: z.number().min(0).optional(),
+        headTechnicianCharge: z.number().min(0).optional(),
+        labourCharge: z.number().min(0).optional(),
         emergencyStartHour: z.string().regex(/^\d{2}:\d{2}$/).optional(),
         emergencyEndHour: z.string().regex(/^\d{2}:\d{2}$/).optional(),
         paymentNumber: z.string().trim().optional(),

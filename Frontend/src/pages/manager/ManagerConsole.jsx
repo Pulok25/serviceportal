@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import StatusBadge from "../../components/StatusBadge";
+import InventoryPanel from "../../components/portal/InventoryPanel";
+import ProcurementPanel from "../../components/portal/ProcurementPanel";
+import BusinessOpsPanel from "../../components/portal/BusinessOpsPanel";
 
 const TABS = [
   { key: "", label: "All" },
@@ -20,6 +23,7 @@ function Notice({ tone, children }) {
 }
 
 export default function ManagerConsole() {
+  const [workspace, setWorkspace] = useState("requests");
   const [tab, setTab] = useState("");
   const [requests, setRequests] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -119,12 +123,41 @@ export default function ManagerConsole() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-display font-bold text-brand-navy">Manager console</h1>
-        <p className="text-sm text-slate-500">Requests in your category only.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-display font-bold text-brand-navy">Manager console</h1>
+          <p className="text-sm text-slate-500">Operational management, service jobs, stock, and customer billing.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {[
+            { key: "requests", label: "Service Jobs" },
+            { key: "inventory", label: "Products & Stock" },
+            { key: "procurement", label: "Parts Requests" },
+            { key: "operations", label: "Customers, Quotes, AMC & Reports" },
+          ].map((w) => (
+            <button
+              key={w.key}
+              type="button"
+              onClick={() => setWorkspace(w.key)}
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition ${
+                workspace === w.key
+                  ? "bg-ink-primary text-white border-ink-primary"
+                  : "bg-white text-ink-secondary border-surface-border hover:border-ink-primary"
+              }`}
+            >
+              {w.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      {workspace === "inventory" && <InventoryPanel role="generator_manager" />}
+      {workspace === "procurement" && <ProcurementPanel role="generator_manager" />}
+      {workspace === "operations" && <BusinessOpsPanel role="generator_manager" />}
+
+      {workspace === "requests" && (
+        <>
+          <div className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -464,6 +497,8 @@ export default function ManagerConsole() {
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

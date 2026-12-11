@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
+import InventoryPanel from "../../components/portal/InventoryPanel";
+import ProcurementPanel from "../../components/portal/ProcurementPanel";
+import BusinessOpsPanel from "../../components/portal/BusinessOpsPanel";
 
 const ROLE_LABEL = {
   super_admin: "Super Admin",
@@ -92,6 +95,8 @@ export default function AdminConsole() {
         body: {
           scheduledVisitFee: Number(settings.scheduledVisitFee),
           emergencyVisitFee: Number(settings.emergencyVisitFee),
+          headTechnicianCharge: Number(settings.headTechnicianCharge ?? 1000),
+          labourCharge: Number(settings.labourCharge ?? 800),
           emergencyStartHour: settings.emergencyStartHour,
           emergencyEndHour: settings.emergencyEndHour,
           paymentNumber: settings.paymentNumber || "",
@@ -105,6 +110,9 @@ export default function AdminConsole() {
 
   const tabs = [
     { key: "staff", label: "Staff" },
+    { key: "inventory", label: "Products & Stock" },
+    { key: "procurement", label: "Procurement & Finance" },
+    { key: "operations", label: "Customers, AMC & Reports" },
     { key: "settings", label: "Settings" },
     { key: "audit", label: "Audit log" },
   ];
@@ -225,6 +233,8 @@ export default function AdminConsole() {
           {[
             ["scheduledVisitFee", "Scheduled visit fee (BDT)", "number"],
             ["emergencyVisitFee", "Emergency visit fee (BDT)", "number"],
+            ["headTechnicianCharge", "Head Technician Charge (BDT)", "number"],
+            ["labourCharge", "Labour Charge (BDT)", "number"],
             ["emergencyStartHour", "Emergency start (HH:MM)", "text"],
             ["emergencyEndHour", "Emergency end (HH:MM)", "text"],
             ["paymentNumber", "bKash / Nagad number", "text"],
@@ -247,6 +257,10 @@ export default function AdminConsole() {
           </div>
         </form>
       )}
+
+      {tab === "inventory" && <InventoryPanel role="super_admin" />}
+      {tab === "procurement" && <ProcurementPanel role="super_admin" />}
+      {tab === "operations" && <BusinessOpsPanel role="super_admin" />}
 
       {tab === "audit" && (
         <div className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-x-auto">

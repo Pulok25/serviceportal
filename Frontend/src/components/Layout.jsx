@@ -57,6 +57,9 @@ export default function Layout({ children }) {
               <NavLink to="/services" className={navLinkClass}>
                 Services &amp; Pricing
               </NavLink>
+              <NavLink to="/products" className={navLinkClass}>
+                Parts Catalog
+              </NavLink>
               <NavLink to="/about" className={navLinkClass}>
                 About
               </NavLink>

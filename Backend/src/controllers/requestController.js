@@ -8,6 +8,9 @@ import PartCatalog from "../models/PartCatalog.js";
 import PartInstallation from "../models/PartInstallation.js";
 import CompletionReport from "../models/CompletionReport.js";
 import Invoice from "../models/Invoice.js";
+import { checkHourMeterMaintenanceReminders } from "./equipmentController.js";
+import { deductStock, reserveStock, withOptionalTransaction } from "../services/inventoryService.js";
+import { notifyRoles, notifyUser } from "../services/notificationService.js";
 import { nextSequence } from "../models/Counter.js";
 import { getManagerCategoryFilter } from "../middleware/auth.js";
 import { getSystemSettings } from "../services/settingsService.js";
@@ -49,8 +52,17 @@ export const createBooking = asyncHandler(async (req, res) => {
   const data = z
     .object({
       equipmentId: z.string(),
-      serviceType: z.enum(["installation", "maintenance", "repair", "inspection", "load_test"]),
+      serviceType: z.enum([
+        "installation",
+        "maintenance",
+        "monthly_maintenance",
+        "yearly_maintenance",
+        "repair",
+        "inspection",
+        "load_test",
+      ]),
       bookingType: z.enum(["scheduled", "emergency"]),
+      priority: z.enum(["Low", "Normal", "High", "Emergency"]).optional(),
       problemDescription: z.string().trim().min(10, "Describe the issue in at least 10 characters"),
       address: z.string().trim().min(5, "Service address is required"),
       scheduledAt: z.string().datetime().optional(),
@@ -94,6 +106,7 @@ export const createBooking = asyncHandler(async (req, res) => {
     equipmentId: eq._id,
     category: eq.category,
     serviceType: data.serviceType,
+    priority: data.priority || (data.bookingType === "emergency" ? "Emergency" : "Normal"),
     bookingType: data.bookingType,
     status: "Submitted",
     address: data.address,
@@ -104,6 +117,14 @@ export const createBooking = asyncHandler(async (req, res) => {
     statusHistory: [
       { status: "Submitted", changedBy: req.user._id, changedAt: new Date(), note: "Booking created" },
     ],
+  });
+
+  await notifyRoles({
+    roles: eq.category === "AC" ? ["ac_manager", "super_admin"] : ["generator_manager", "super_admin"],
+    type: "NEW_SERVICE_REQUEST",
+    title: `New Service Request ${requestId}`,
+    message: `${req.user.name} submitted a ${data.bookingType} ${data.serviceType} request for ${eq.brand} ${eq.model}.`,
+    relatedRequestId: booking._id,
   });
 
   res.status(201).json({ success: true, booking });
@@ -339,6 +360,15 @@ export const assignTechnician = asyncHandler(async (req, res) => {
   sr.assignedTechnicianId = tech._id;
   transitionStatus(sr, "Assigned", req.user, reason || `Assigned to ${tech.name}`);
   await sr.save();
+
+  await notifyUser({
+    userId: tech._id,
+    type: "TECHNICIAN_ASSIGNED",
+    title: `Assigned to Job ${sr.requestId}`,
+    message: `You have been assigned to ${sr.category} ${sr.serviceType} job ${sr.requestId}.`,
+    relatedRequestId: sr._id,
+  });
+
   res.json({ success: true, booking: sr });
 });
 
@@ -365,6 +395,8 @@ export const submitDiagnosis = asyncHandler(async (req, res) => {
         .array(z.object({ partId: z.string(), quantity: z.number().int().min(1) }))
         .default([]),
       estimatedLabour: z.number().min(0),
+      hourMeterReading: z.number().min(0).optional(),
+      photos: z.array(z.string().trim()).optional(),
     })
     .parse(req.body);
 
@@ -380,6 +412,16 @@ export const submitDiagnosis = asyncHandler(async (req, res) => {
     { ...data, requestId: sr._id, technicianId: req.user._id },
     { upsert: true, new: true }
   );
+
+  if (data.hourMeterReading !== undefined) {
+    const eq = await Equipment.findById(sr.equipmentId);
+    if (eq && data.hourMeterReading >= (eq.currentHourMeter || 0)) {
+      eq.currentHourMeter = data.hourMeterReading;
+      await eq.save();
+      await checkHourMeterMaintenanceReminders(eq, data.hourMeterReading);
+    }
+  }
+
   res.status(201).json({ success: true, diagnosis });
 });
 
@@ -453,7 +495,33 @@ export const decideQuotation = asyncHandler(async (req, res) => {
   await quote.save();
 
   if (decision === "accept") {
+    // Reserve stock for quoted items that are in stock
+    await withOptionalTransaction(async (session) => {
+      for (const item of quote.items) {
+        if (item.partId) {
+          const part = await PartCatalog.findById(item.partId, null, session ? { session } : {});
+          if (part && part.availableStock >= item.quantity) {
+            await reserveStock({
+              partId: item.partId,
+              quantity: item.quantity,
+              referenceType: "Quotation",
+              referenceId: quote._id,
+              reason: `Reserved for ${sr.requestId}`,
+              performedBy: req.user._id,
+              session,
+            });
+          }
+        }
+      }
+    });
     transitionStatus(sr, "In Progress", req.user, "Customer accepted quotation");
+    await notifyRoles({
+      roles: sr.category === "AC" ? ["ac_manager", "super_admin"] : ["generator_manager", "super_admin"],
+      type: "QUOTATION_APPROVED",
+      title: `Quotation Approved (${sr.requestId})`,
+      message: `Customer approved quotation for ${sr.requestId}.`,
+      relatedRequestId: sr._id,
+    });
   } else {
     transitionStatus(sr, "Quote Declined", req.user, "Customer declined quotation (visit fee only)");
   }
@@ -465,6 +533,7 @@ export const recordPartInstallation = asyncHandler(async (req, res) => {
   const data = z
     .object({
       partId: z.string(),
+      quantity: z.number().int().min(1).default(1),
       serialOrBatchNumber: z.string().trim().min(1),
       oldPartReturnedToCustomer: z.boolean().default(false),
     })
@@ -480,20 +549,48 @@ export const recordPartInstallation = asyncHandler(async (req, res) => {
   const part = await PartCatalog.findById(data.partId);
   if (!part) throw new AppError("Part not found in catalog (BR-18)", 404);
 
-  const installation = await PartInstallation.create({
-    requestId: sr._id,
-    partId: part._id,
-    technicianId: req.user._id,
-    serialOrBatchNumber: data.serialOrBatchNumber,
-    oldPartReturnedToCustomer: data.oldPartReturnedToCustomer,
-    batchMismatchFlag: data.serialOrBatchNumber !== part.batchNumber,
+  const installation = await withOptionalTransaction(async (session) => {
+    const opts = session ? { session } : {};
+    await deductStock({
+      partId: part._id,
+      quantity: data.quantity,
+      useReserved: (part.reservedQuantity || 0) >= data.quantity,
+      referenceType: "ServiceRequest",
+      referenceId: sr.requestId,
+      reason: `Installed on job ${sr.requestId}`,
+      performedBy: req.user._id,
+      session,
+    });
+
+    const [created] = await PartInstallation.create(
+      [
+        {
+          requestId: sr._id,
+          partId: part._id,
+          technicianId: req.user._id,
+          serialOrBatchNumber: data.serialOrBatchNumber,
+          oldPartReturnedToCustomer: data.oldPartReturnedToCustomer,
+          batchMismatchFlag: Boolean(part.batchNumber) && data.serialOrBatchNumber !== part.batchNumber,
+        },
+      ],
+      opts
+    );
+    return created;
   });
 
   res.status(201).json({ success: true, installation });
 });
 
 export const submitCompletionReport = asyncHandler(async (req, res) => {
-  const { workPerformed } = z.object({ workPerformed: z.string().trim().min(10) }).parse(req.body);
+  const data = z
+    .object({
+      workPerformed: z.string().trim().min(10),
+      hourMeterReading: z.number().min(0).optional(),
+      serviceNotes: z.string().trim().max(2000).optional(),
+      photos: z.array(z.string().trim()).optional(),
+    })
+    .parse(req.body);
+
   const sr = await ServiceRequest.findOne({
     _id: req.params.id,
     assignedTechnicianId: req.user._id,
@@ -503,12 +600,38 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
 
   const report = await CompletionReport.findOneAndUpdate(
     { requestId: sr._id },
-    { requestId: sr._id, technicianId: req.user._id, workPerformed, completedAt: new Date() },
+    {
+      requestId: sr._id,
+      technicianId: req.user._id,
+      workPerformed: data.workPerformed,
+      hourMeterReading: data.hourMeterReading ?? null,
+      serviceNotes: data.serviceNotes || "",
+      photos: data.photos || [],
+      completedAt: new Date(),
+    },
     { upsert: true, new: true }
   );
 
+  if (data.hourMeterReading !== undefined) {
+    const eq = await Equipment.findById(sr.equipmentId);
+    if (eq && data.hourMeterReading >= (eq.currentHourMeter || 0)) {
+      eq.currentHourMeter = data.hourMeterReading;
+      await eq.save();
+      await checkHourMeterMaintenanceReminders(eq, data.hourMeterReading);
+    }
+  }
+
   transitionStatus(sr, "Completed", req.user, "Completion report submitted");
   await sr.save();
+
+  await notifyRoles({
+    roles: sr.category === "AC" ? ["ac_manager", "super_admin"] : ["generator_manager", "super_admin"],
+    type: "SERVICE_REPORT_SUBMITTED",
+    title: `Job ${sr.requestId} Completed`,
+    message: `Technician submitted completion report for ${sr.requestId}. Ready for review.`,
+    relatedRequestId: sr._id,
+  });
+
   res.json({ success: true, report, booking: sr });
 });
 
@@ -564,4 +687,93 @@ export const listAssignableTechnicians = asyncHandler(async (req, res) => {
     .select("name phone techQualifications techAvailability")
     .sort({ name: 1 });
   res.json({ success: true, technicians });
+});
+
+// Manager / Super Admin: create service job directly for a customer
+export const createStaffBooking = asyncHandler(async (req, res) => {
+  const data = z
+    .object({
+      customerId: z.string(),
+      equipmentId: z.string(),
+      serviceType: z.enum([
+        "installation",
+        "maintenance",
+        "monthly_maintenance",
+        "yearly_maintenance",
+        "repair",
+        "inspection",
+        "load_test",
+      ]),
+      bookingType: z.enum(["scheduled", "emergency"]).default("scheduled"),
+      priority: z.enum(["Low", "Normal", "High", "Emergency"]).default("Normal"),
+      problemDescription: z.string().trim().min(5),
+      address: z.string().trim().min(3),
+      scheduledAt: z.string().datetime().optional(),
+      estimatedDurationMinutes: z.number().int().min(15).max(480).default(90),
+    })
+    .parse(req.body);
+
+  const eq = await Equipment.findOne({ _id: data.equipmentId, ownerId: data.customerId, isArchived: false });
+  if (!eq) throw new AppError("Equipment not found for this customer", 404);
+
+  const scope = getManagerCategoryFilter(req.user);
+  if (scope && eq.category !== scope) throw new AppError("Forbidden: outside your category", 403);
+
+  const settings = await getSystemSettings();
+  const seq = await nextSequence("serviceRequest");
+  const requestId = `GF-${String(seq).padStart(6, "0")}`;
+  const scheduledAt = data.scheduledAt ? new Date(data.scheduledAt) : new Date();
+  const scheduledEndAt = new Date(scheduledAt.getTime() + data.estimatedDurationMinutes * 60000);
+
+  const booking = await ServiceRequest.create({
+    requestId,
+    customerId: data.customerId,
+    equipmentId: eq._id,
+    category: eq.category,
+    serviceType: data.serviceType,
+    priority: data.priority,
+    bookingType: data.bookingType,
+    status: "Approved",
+    address: data.address,
+    problemDescription: data.problemDescription,
+    scheduledAt,
+    scheduledEndAt,
+    estimatedDurationMinutes: data.estimatedDurationMinutes,
+    visitFeeAmount: data.bookingType === "emergency" ? settings.emergencyVisitFee : settings.scheduledVisitFee,
+    visitFeePayment: { status: "verified", verifiedBy: req.user._id, verifiedAt: new Date() },
+    statusHistory: [
+      { status: "Approved", changedBy: req.user._id, changedAt: new Date(), note: "Created by staff" },
+    ],
+  });
+
+  res.status(201).json({ success: true, booking });
+});
+
+// Manager / Technician: update operational job status (e.g. Waiting for Parts, In Progress, Reviewed)
+export const updateJobStatus = asyncHandler(async (req, res) => {
+  const { status, note } = z
+    .object({
+      status: z.enum(["Pending", "In Progress", "Waiting for Parts", "Reviewed"]),
+      note: z.string().trim().max(500).optional(),
+    })
+    .parse(req.body);
+
+  const sr = await ServiceRequest.findById(req.params.id);
+  if (!sr) throw new AppError("Service request not found", 404);
+
+  if (req.user.role === "technician") {
+    if (!sr.assignedTechnicianId || !sr.assignedTechnicianId.equals(req.user._id)) {
+      throw new AppError("Forbidden", 403);
+    }
+    if (status === "Reviewed") {
+      throw new AppError("Only Manager or Super Admin can mark job as Reviewed", 403);
+    }
+  } else {
+    const scope = getManagerCategoryFilter(req.user);
+    if (scope && sr.category !== scope) throw new AppError("Forbidden", 403);
+  }
+
+  transitionStatus(sr, status, req.user, note || `Status updated to ${status}`);
+  await sr.save();
+  res.json({ success: true, booking: sr });
 });

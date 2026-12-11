@@ -16,6 +16,8 @@ import {
   verifyAndClose,
   cancelRequest,
   listAssignableTechnicians,
+  createStaffBooking,
+  updateJobStatus,
 } from "../controllers/requestController.js";
 import { authenticate, authorizeRoles } from "../middleware/auth.js";
 
@@ -47,6 +49,16 @@ bookingRouter.post(
 );
 
 // Manager / Super Admin actions
+bookingRouter.post(
+  "/staff-create",
+  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  createStaffBooking
+);
+bookingRouter.post(
+  "/:id/status",
+  authorizeRoles("technician", "ac_manager", "generator_manager", "super_admin"),
+  updateJobStatus
+);
 bookingRouter.post(
   "/:id/verify-payment",
   authorizeRoles("ac_manager", "generator_manager", "super_admin"),

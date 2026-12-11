@@ -1,8 +1,11 @@
 import { z } from "zod";
 import ServiceType from "../models/ServiceType.js";
-import PartCatalog from "../models/PartCatalog.js";
+import PartCatalog, { PART_CONDITIONS, PART_QUALITY_TYPES } from "../models/PartCatalog.js";
+import StockMovement from "../models/StockMovement.js";
 import { CATEGORIES } from "../models/User.js";
 import { getManagerCategoryFilter } from "../middleware/auth.js";
+import { adjustStock, withOptionalTransaction } from "../services/inventoryService.js";
+import { recordAudit } from "../services/auditService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/errors.js";
 
@@ -16,12 +19,36 @@ const serviceTypeSchema = z.object({
 
 const partSchema = z.object({
   name: z.string().trim().min(2).max(120),
+  sku: z.string().trim().max(80).optional(),
+  partCategory: z.string().trim().max(80).optional(),
   brand: z.string().trim().min(1).max(80),
   category: z.enum(CATEGORIES),
-  importerName: z.string().trim().min(2).max(120),
-  batchNumber: z.string().trim().min(1).max(80),
+  modelNumber: z.string().trim().max(100).optional(),
+  oemPartNumber: z.string().trim().max(100).optional(),
+  aftermarketPartNumber: z.string().trim().max(100).optional(),
+  compatibleGeneratorBrands: z.array(z.string().trim()).optional(),
+  compatibleEngineModels: z.array(z.string().trim()).optional(),
+  compatibleSerialRange: z.string().trim().max(120).optional(),
+  condition: z.enum(PART_CONDITIONS).optional(),
+  qualityType: z.enum(PART_QUALITY_TYPES).optional(),
+  warrantyMonths: z.number().int().min(0).max(120).optional(),
+  importerName: z.string().trim().max(120).optional(),
+  batchNumber: z.string().trim().max(80).optional(),
+  stockQuantity: z.number().int().min(0).optional(),
   unitPrice: z.number().min(0),
 });
+
+function sanitizePartForRole(partDoc, role) {
+  const obj = partDoc.toJSON ? partDoc.toJSON() : { ...partDoc };
+  if (role === "technician" || role === "visitor") {
+    delete obj.unitPrice;
+  }
+  if (role === "visitor") {
+    delete obj.importerName;
+    delete obj.batchNumber;
+  }
+  return obj;
+}
 
 export const listServiceTypes = asyncHandler(async (req, res) => {
   const filter = { isActive: true };
@@ -43,23 +70,124 @@ export const createServiceType = asyncHandler(async (req, res) => {
 });
 
 export const listParts = asyncHandler(async (req, res) => {
-  const filter = { isActive: true };
+  const filter = {};
+  if (req.query.includeInactive !== "true" || req.user.role !== "super_admin") {
+    filter.isActive = true;
+  }
   const scope = getManagerCategoryFilter(req.user);
   if (scope) {
     filter.category = scope;
   } else if (req.query.category && CATEGORIES.includes(req.query.category)) {
     filter.category = req.query.category;
   }
-  const parts = await PartCatalog.find(filter).sort({ category: 1, name: 1 });
+  if (req.query.brand) {
+    filter.brand = { $regex: req.query.brand, $options: "i" };
+  }
+  if (req.query.q) {
+    const q = String(req.query.q).trim();
+    filter.$or = [
+      { name: { $regex: q, $options: "i" } },
+      { sku: { $regex: q, $options: "i" } },
+      { oemPartNumber: { $regex: q, $options: "i" } },
+      { aftermarketPartNumber: { $regex: q, $options: "i" } },
+      { modelNumber: { $regex: q, $options: "i" } },
+      { brand: { $regex: q, $options: "i" } },
+    ];
+  }
+
+  const rawParts = await PartCatalog.find(filter).sort({ category: 1, name: 1 });
+  const parts = rawParts.map((p) => sanitizePartForRole(p, req.user.role));
   res.json({ success: true, parts });
 });
 
 export const createPart = asyncHandler(async (req, res) => {
   const data = partSchema.parse(req.body);
-  const scope = getManagerCategoryFilter(req.user);
-  if (scope && data.category !== scope) {
-    throw new AppError(`Forbidden: you can only add ${scope} parts`, 403);
-  }
   const part = await PartCatalog.create(data);
+  await recordAudit({
+    actorId: req.user._id,
+    actorRole: req.user.role,
+    action: "PRODUCT_CREATED",
+    entityType: "PartCatalog",
+    entityId: part._id,
+    newValues: { name: part.name, sku: part.sku, unitPrice: part.unitPrice, stockQuantity: part.stockQuantity },
+    ip: req.ip || "",
+  });
   res.status(201).json({ success: true, part });
+});
+
+export const updatePart = asyncHandler(async (req, res) => {
+  const data = partSchema.partial().extend({ isActive: z.boolean().optional() }).parse(req.body);
+  const part = await PartCatalog.findById(req.params.id);
+  if (!part) throw new AppError("Product not found", 404);
+
+  const oldValues = { name: part.name, unitPrice: part.unitPrice, isActive: part.isActive };
+  // Prevent silent stockQuantity overwrite without movement log
+  const { stockQuantity: _ignoredStock, ...safeData } = data;
+  Object.assign(part, safeData);
+  await part.save();
+
+  await recordAudit({
+    actorId: req.user._id,
+    actorRole: req.user.role,
+    action: "PRODUCT_UPDATED",
+    entityType: "PartCatalog",
+    entityId: part._id,
+    oldValues,
+    newValues: safeData,
+    ip: req.ip || "",
+  });
+
+  res.json({ success: true, part });
+});
+
+export const deactivatePart = asyncHandler(async (req, res) => {
+  const part = await PartCatalog.findByIdAndUpdate(
+    req.params.id,
+    { $set: { isActive: false } },
+    { new: true }
+  );
+  if (!part) throw new AppError("Product not found", 404);
+
+  await recordAudit({
+    actorId: req.user._id,
+    actorRole: req.user.role,
+    action: "PRODUCT_DEACTIVATED",
+    entityType: "PartCatalog",
+    entityId: part._id,
+    ip: req.ip || "",
+  });
+
+  res.json({ success: true, part });
+});
+
+export const adjustPartStock = asyncHandler(async (req, res) => {
+  const { delta, reason } = z
+    .object({
+      delta: z.number().int().refine((n) => n !== 0, "Delta cannot be zero"),
+      reason: z.string().trim().min(3, "Reason is required").max(300),
+    })
+    .parse(req.body);
+
+  const updated = await withOptionalTransaction((session) =>
+    adjustStock({
+      partId: req.params.id,
+      delta,
+      reason,
+      performedBy: req.user._id,
+      session,
+    })
+  );
+
+  res.json({ success: true, part: updated });
+});
+
+export const listStockMovements = asyncHandler(async (req, res) => {
+  const filter = {};
+  if (req.query.partId) filter.partId = req.query.partId;
+  const movements = await StockMovement.find(filter)
+    .populate("partId", "name sku brand oemPartNumber")
+    .populate("performedBy", "name role")
+    .sort({ createdAt: -1 })
+    .limit(200);
+  res.json({ success: true, movements });
 });
