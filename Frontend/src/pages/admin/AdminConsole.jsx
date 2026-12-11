@@ -122,33 +122,46 @@ export default function AdminConsole() {
   const [busy, setBusy] = useState(false);
 
   async function loadOverviewData() {
-    try {
-      const [pRes, sRes, opRes, finRes, nRes, lRes] = await Promise.all([
-        api("/api/catalog/parts"),
-        api("/api/catalog/service-types"),
-        api("/api/reports/operational"),
-        api("/api/reports/financial"),
-        api("/api/notifications"),
-        api("/api/admin/audit-logs?limit=15"),
-      ]);
-      setParts(pRes.parts || []);
-      setServices(sRes.serviceTypes || []);
-      setOpReport(opRes.report || null);
-      setFinReport(finRes.report || null);
-      setNotifications(nRes.notifications || []);
-      setLogs(lRes.logs || []);
-    } catch (err) {
-      setError(err.message);
+    const endpoints = [
+      { key: "parts", path: "/api/catalog/parts" },
+      { key: "services", path: "/api/catalog/service-types" },
+      { key: "operational", path: "/api/reports/operational" },
+      { key: "financial", path: "/api/reports/financial" },
+      { key: "notifications", path: "/api/notifications" },
+      { key: "audit", path: "/api/admin/audit-logs?limit=15" },
+    ];
+
+    const results = await Promise.allSettled(endpoints.map((ep) => api(ep.path)));
+    const errors = [];
+
+    results.forEach((res, idx) => {
+      const ep = endpoints[idx];
+      if (res.status === "rejected") {
+        errors.push(`${ep.path}: ${res.reason?.message || "Request failed"}`);
+        return;
+      }
+      const val = res.value;
+      if (ep.key === "parts") setParts(val.parts || []);
+      else if (ep.key === "services") setServices(val.serviceTypes || []);
+      else if (ep.key === "operational") setOpReport(val.report || null);
+      else if (ep.key === "financial") setFinReport(val.report || null);
+      else if (ep.key === "notifications") setNotifications(val.notifications || []);
+      else if (ep.key === "audit") setLogs(val.logs || []);
+    });
+
+    if (errors.length > 0) {
+      setError(errors.join(" | "));
     }
   }
 
   async function loadProductsData() {
-    const [pRes, mRes] = await Promise.all([
+    const [pRes, mRes] = await Promise.allSettled([
       api("/api/catalog/parts"),
       api("/api/catalog/stock-movements"),
     ]);
-    setParts(pRes.parts || []);
-    setMovements(mRes.movements || []);
+    if (pRes.status === "fulfilled") setParts(pRes.value.parts || []);
+    else setError(pRes.reason?.message || "Failed to load products");
+    if (mRes.status === "fulfilled") setMovements(mRes.value.movements || []);
   }
 
   async function loadServicesData() {
