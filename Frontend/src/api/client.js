@@ -23,7 +23,7 @@ export async function api(path, { method = "GET", body, headers = {}, signal } =
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.message || "Request failed");
+    const err = new Error(data.message || `Request failed (HTTP ${res.status})`);
     err.status = res.status;
     err.details = data.details || [];
     throw err;
