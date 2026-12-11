@@ -89,8 +89,8 @@ function RevealOnScroll({
     direction === "left"
       ? "-translate-x-5"
       : direction === "right"
-      ? "translate-x-5"
-      : "translate-y-5";
+        ? "translate-x-5"
+        : "translate-y-5";
 
   return (
     <div
@@ -100,11 +100,10 @@ function RevealOnScroll({
           ? undefined
           : { transitionDelay: `${delay}ms` }
       }
-      className={`transition-[opacity,transform] duration-500 ease-out will-change-[opacity,transform] ${
-        reduce || visible
+      className={`transition-[opacity,transform] duration-500 ease-out will-change-[opacity,transform] ${reduce || visible
           ? "opacity-100 translate-x-0 translate-y-0"
           : `opacity-0 ${hiddenTransform}`
-      } ${className}`}
+        } ${className}`}
     >
       {children}
     </div>
@@ -118,7 +117,7 @@ export default function Home() {
   useEffect(() => {
     api("/api/public/info")
       .then((res) => setInfo(res.data))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const scheduledFee = info?.scheduledVisitFee ?? 500;
@@ -169,10 +168,10 @@ export default function Home() {
     reduce
       ? {}
       : {
-          initial: { opacity: 0, y: 16 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.45, delay, ease: EASE_EDITORIAL },
-        };
+        initial: { opacity: 0, y: 16 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.45, delay, ease: EASE_EDITORIAL },
+      };
 
   return (
     <div className="bg-surface-canvas text-ink-primary overflow-x-hidden">
@@ -197,7 +196,7 @@ export default function Home() {
             <motion.div {...heroReveal(0)}>
               <span className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-medium text-white">
                 <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 shrink-0" />
-                Dhaka AC &amp; Generator Engineering Portal
+                AC &amp; Generator Engineering Portal
               </span>
             </motion.div>
 
@@ -215,9 +214,7 @@ export default function Home() {
               {...heroReveal(0.1)}
               className="text-xs sm:text-lg text-white/85 leading-relaxed max-w-xl"
             >
-              Scheduled and emergency servicing for residential, commercial, and
-              industrial air conditioners and power generators—with original
-              catalog parts and full digital service history.
+              Your solution for AC and generator maintenance, repair, and installation
             </motion.p>
 
             <motion.div
