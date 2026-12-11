@@ -80,6 +80,14 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
     const file = e.target.files?.[0];
     if (!file) return;
     setError("");
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file (JPG, PNG, or WebP).");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("Image file must be 10 MB or smaller.");
+      return;
+    }
     try {
       const dataUrl = await compressImageToDataUrl(file);
       setForm((prev) => ({ ...prev, imageUrl: dataUrl }));
@@ -126,7 +134,10 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
       onSaved(isEdit ? "Product updated successfully." : "Product added to catalog.");
       onClose();
     } catch (err) {
-      setError(err.message);
+      const detailMsg = err.details?.length
+        ? err.details.map((d) => (d.path ? `${d.path}: ${d.message}` : d.message)).join("; ")
+        : "";
+      setError(detailMsg ? `${err.message}: ${detailMsg}` : err.message);
     } finally {
       setBusy(false);
     }

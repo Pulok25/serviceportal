@@ -23,7 +23,14 @@ export async function api(path, { method = "GET", body, headers = {}, signal } =
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.message || `Request failed (HTTP ${res.status})`);
+    const detailText =
+      Array.isArray(data.details) && data.details.length
+        ? data.details.map((d) => (d.path ? `${d.path}: ${d.message}` : d.message)).join("; ")
+        : "";
+    const message = detailText
+      ? `${data.message || "Validation failed"}: ${detailText}`
+      : data.message || `Request failed (HTTP ${res.status})`;
+    const err = new Error(message);
     err.status = res.status;
     err.details = data.details || [];
     throw err;

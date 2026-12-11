@@ -20,8 +20,8 @@ const serviceTypeSchema = z.object({
 
 const partSchema = z.object({
   name: z.string().trim().min(2).max(120),
-  description: z.string().trim().max(1000).optional(),
-  imageUrl: z.string().trim().max(500000).optional(),
+  description: z.string().trim().max(5000).optional(),
+  imageUrl: z.string().trim().max(1000000).optional(),
   sku: z.string().trim().max(80).optional(),
   partCategory: z.string().trim().max(80).optional(),
   brand: z.string().trim().min(1).max(80),

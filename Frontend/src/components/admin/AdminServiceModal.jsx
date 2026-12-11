@@ -72,7 +72,10 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
       onSaved(isEdit ? "Service updated successfully." : "Service created successfully.");
       onClose();
     } catch (err) {
-      setError(err.message);
+      const detailMsg = err.details?.length
+        ? err.details.map((d) => (d.path ? `${d.path}: ${d.message}` : d.message)).join("; ")
+        : "";
+      setError(detailMsg ? `${err.message}: ${detailMsg}` : err.message);
     } finally {
       setBusy(false);
     }
