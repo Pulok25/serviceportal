@@ -36,7 +36,38 @@ function getTransporter() {
   return cachedTransporter;
 }
 
+function parseSender(fromRaw, fallbackEmail) {
+  const raw = (fromRaw || "").trim();
+  const match = raw.match(/^(?:"?([^"<]+)"?\s*)?<([^>]+)>$/);
+  if (match) {
+    return {
+      name: (match[1] || "GenacFix Support").trim(),
+      email: match[2].trim(),
+    };
+  }
+  return {
+    name: "GenacFix Support",
+    email: raw || fallbackEmail,
+  };
+}
+
+function getHttpEmailProvider() {
+  const brevoKey = (process.env.BREVO_API_KEY || "").trim();
+  if (brevoKey) return { provider: "brevo", apiKey: brevoKey };
+
+  const resendKey = (process.env.RESEND_API_KEY || "").trim();
+  if (resendKey) return { provider: "resend", apiKey: resendKey };
+
+  return null;
+}
+
 export async function verifyEmailTransporter() {
+  const httpProvider = getHttpEmailProvider();
+  if (httpProvider) {
+    console.log(`[Email] Using HTTPS API provider: ${httpProvider.provider} (port 443)`);
+    return true;
+  }
+
   const { user, pass, host, port, secure } = getSmtpConfig();
   console.log("[SMTP] Config check:", {
     hasEmailUser: Boolean(user),
@@ -67,11 +98,73 @@ export async function verifyEmailTransporter() {
   }
 }
 
+async function sendViaBrevo({ apiKey, fromRaw, fallbackEmail, to, toName, subject, text, html }) {
+  const sender = parseSender(fromRaw, fallbackEmail);
+  if (!sender.email) {
+    throw new Error("EMAIL_FROM or EMAIL_USER must be set for Brevo sender address");
+  }
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      "api-key": apiKey,
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: to, name: toName }],
+      subject,
+      htmlContent: html,
+      textContent: text,
+    }),
+  });
+
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(payload?.message || `Brevo API error (${response.status})`);
+    err.code = `BREVO_${response.status}`;
+    throw err;
+  }
+
+  console.log("[Email] Password reset email sent via Brevo:", { messageId: payload?.messageId });
+  return payload;
+}
+
+async function sendViaResend({ apiKey, fromRaw, to, subject, text, html }) {
+  const from = (fromRaw || "").trim() || "GenacFix Support <onboarding@resend.dev>";
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: [to],
+      subject,
+      html,
+      text,
+    }),
+  });
+
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(payload?.message || `Resend API error (${response.status})`);
+    err.code = `RESEND_${response.status}`;
+    throw err;
+  }
+
+  console.log("[Email] Password reset email sent via Resend:", { id: payload?.id });
+  return payload;
+}
+
 export async function sendPasswordResetEmail({ to, name, resetUrl, expiresMinutes = 15 }) {
   const { user, host, port } = getSmtpConfig();
-  const transporter = getTransporter();
-  const fromAddress = process.env.EMAIL_FROM || `GenacFix Support <${user}>`;
+  const fromAddress = process.env.EMAIL_FROM || (user ? `GenacFix Support <${user}>` : "");
   const safeName = name || "Customer";
+  const subject = "Reset your GenacFix password";
 
   const text = [
     `Hello ${safeName},`,
@@ -117,12 +210,38 @@ export async function sendPasswordResetEmail({ to, name, resetUrl, expiresMinute
     </div>
   `;
 
+  const httpProvider = getHttpEmailProvider();
+  if (httpProvider?.provider === "brevo") {
+    return sendViaBrevo({
+      apiKey: httpProvider.apiKey,
+      fromRaw: fromAddress,
+      fallbackEmail: user,
+      to,
+      toName: safeName,
+      subject,
+      text,
+      html,
+    });
+  }
+
+  if (httpProvider?.provider === "resend") {
+    return sendViaResend({
+      apiKey: httpProvider.apiKey,
+      fromRaw: fromAddress,
+      to,
+      subject,
+      text,
+      html,
+    });
+  }
+
+  const transporter = getTransporter();
   console.log(`[SMTP] Sending password reset email via ${host}:${port}`);
   try {
     const info = await transporter.sendMail({
       from: fromAddress,
       to,
-      subject: "Reset your GenacFix password",
+      subject,
       text,
       html,
     });
