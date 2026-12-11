@@ -185,11 +185,11 @@ export default function Home() {
           initial={reduce ? false : { opacity: 0.85, scale: 1.03 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: EASE_EDITORIAL }}
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          className="absolute inset-0 w-full h-full object-cover object-[78%_center] sm:object-[72%_center] lg:object-center"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/25"
+          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/20 sm:bg-gradient-to-r sm:from-black/75 sm:via-black/40 sm:to-black/10"
         />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-24 w-full">
