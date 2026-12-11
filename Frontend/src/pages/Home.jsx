@@ -177,35 +177,33 @@ export default function Home() {
   return (
     <div className="bg-surface-canvas text-ink-primary overflow-x-hidden">
       {/* Full-Width Photographic Hero */}
-      <section className="relative md:min-h-[580px] lg:min-h-[640px] flex flex-col md:flex-row md:items-center overflow-hidden bg-neutral-900">
-        <div className="relative w-full aspect-[16/9] md:aspect-auto md:absolute md:inset-0 md:h-full overflow-hidden">
-          <motion.img
-            src={heroImg}
-            alt="GENAC Fix technician servicing an outdoor AC unit alongside a commercial diesel generator"
-            fetchPriority="high"
-            initial={reduce ? false : { opacity: 0.85, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: EASE_EDITORIAL }}
-            className="w-full h-full object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-transparent to-transparent md:bg-gradient-to-r md:from-black/80 md:via-black/45 md:to-black/15"
-          />
-        </div>
+      <section className="relative md:min-h-[580px] lg:min-h-[640px] flex items-center overflow-hidden bg-neutral-900">
+        <motion.img
+          src={heroImg}
+          alt="GENAC Fix technician servicing an outdoor AC unit alongside a commercial diesel generator"
+          fetchPriority="high"
+          initial={reduce ? false : { opacity: 0.85, scale: 1.03 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, ease: EASE_EDITORIAL }}
+          className="absolute inset-0 w-full h-full object-cover object-[65%_center] md:object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/20"
+        />
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-12 md:py-24 w-full">
-          <div className="max-w-2xl space-y-5 sm:space-y-6 text-white">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-16 lg:py-24 w-full">
+          <div className="max-w-2xl space-y-3 sm:space-y-5 lg:space-y-6 text-white">
             <motion.div {...heroReveal(0)}>
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-medium text-white">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+              <span className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-medium text-white">
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 shrink-0" />
                 Dhaka AC &amp; Generator Engineering Portal
               </span>
             </motion.div>
 
             <motion.h1
               {...heroReveal(0.05)}
-              className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08]"
+              className="text-2xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]"
             >
               Diagnose first. Quote clearly. Repair with{" "}
               <em className="editorial-accent font-normal text-white/95">
@@ -215,7 +213,7 @@ export default function Home() {
 
             <motion.p
               {...heroReveal(0.1)}
-              className="text-sm sm:text-lg text-white/85 leading-relaxed max-w-xl"
+              className="text-xs sm:text-lg text-white/85 leading-relaxed max-w-xl"
             >
               Scheduled and emergency servicing for residential, commercial, and
               industrial air conditioners and power generators—with original
@@ -224,26 +222,26 @@ export default function Home() {
 
             <motion.div
               {...heroReveal(0.14)}
-              className="flex flex-wrap items-center gap-3 pt-1"
+              className="flex flex-wrap items-center gap-2 sm:gap-3 pt-0.5 sm:pt-1"
             >
               <Link
                 to="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-ink-primary font-medium text-sm px-6 py-3.5 transition-all duration-200 hover:bg-neutral-100 active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-white text-ink-primary font-medium text-xs sm:text-sm px-4 py-2.5 sm:px-6 sm:py-3.5 transition-all duration-200 hover:bg-neutral-100 active:scale-[0.98]"
               >
                 Book a Service
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </Link>
               <Link
                 to="/services"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-black/50 backdrop-blur-md text-white border border-white/30 font-medium text-sm px-6 py-3.5 transition-all duration-200 hover:bg-black/70 active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-black/50 backdrop-blur-md text-white border border-white/30 font-medium text-xs sm:text-sm px-4 py-2.5 sm:px-6 sm:py-3.5 transition-all duration-200 hover:bg-black/70 active:scale-[0.98]"
               >
                 View Indicative Pricing
               </Link>
               <Link
                 to="/emergency"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 text-white font-medium text-sm px-5 py-3.5 transition-all duration-200 hover:bg-red-700 active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-red-600 text-white font-medium text-xs sm:text-sm px-4 py-2.5 sm:px-5 sm:py-3.5 transition-all duration-200 hover:bg-red-700 active:scale-[0.98]"
               >
-                <PhoneCall className="w-4 h-4" />
+                <PhoneCall className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 Emergency Desk
               </Link>
             </motion.div>
@@ -251,7 +249,7 @@ export default function Home() {
             <motion.nav
               {...heroReveal(0.18)}
               aria-label="Quick section links"
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs text-white/75"
+              className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 pt-1 sm:pt-2 text-[11px] sm:text-xs text-white/75"
             >
               <a href="#workflow" className="hover:text-white transition-colors underline underline-offset-4">
                 How It Works
