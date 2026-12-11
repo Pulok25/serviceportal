@@ -177,22 +177,24 @@ export default function Home() {
   return (
     <div className="bg-surface-canvas text-ink-primary overflow-x-hidden">
       {/* Full-Width Photographic Hero */}
-      <section className="relative min-h-[520px] sm:min-h-[580px] lg:min-h-[640px] flex items-center overflow-hidden bg-neutral-900">
-        <motion.img
-          src={heroImg}
-          alt="GENAC Fix technician servicing an outdoor AC unit alongside a commercial diesel generator"
-          fetchPriority="high"
-          initial={reduce ? false : { opacity: 0.85, scale: 1.03 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: EASE_EDITORIAL }}
-          className="absolute inset-0 w-full h-full object-cover object-[78%_center] sm:object-[72%_center] lg:object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/20 sm:bg-gradient-to-r sm:from-black/75 sm:via-black/40 sm:to-black/10"
-        />
+      <section className="relative md:min-h-[580px] lg:min-h-[640px] flex flex-col md:flex-row md:items-center overflow-hidden bg-neutral-900">
+        <div className="relative w-full aspect-[16/9] md:aspect-auto md:absolute md:inset-0 md:h-full overflow-hidden">
+          <motion.img
+            src={heroImg}
+            alt="GENAC Fix technician servicing an outdoor AC unit alongside a commercial diesel generator"
+            fetchPriority="high"
+            initial={reduce ? false : { opacity: 0.85, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, ease: EASE_EDITORIAL }}
+            className="w-full h-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-transparent to-transparent md:bg-gradient-to-r md:from-black/80 md:via-black/45 md:to-black/15"
+          />
+        </div>
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-24 w-full">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-12 md:py-24 w-full">
           <div className="max-w-2xl space-y-5 sm:space-y-6 text-white">
             <motion.div {...heroReveal(0)}>
               <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-medium text-white">
