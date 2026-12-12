@@ -10,6 +10,10 @@ import { AppError } from "../utils/errors.js";
 
 const publicRouter = Router();
 
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 // GET /api/public/products — Public product catalog for Visitors (NO prices or internal fields)
 publicRouter.get(
   "/products",
@@ -19,10 +23,10 @@ publicRouter.get(
       filter.category = req.query.category;
     }
     if (req.query.brand) {
-      filter.brand = { $regex: String(req.query.brand), $options: "i" };
+      filter.brand = { $regex: escapeRegex(String(req.query.brand).trim()), $options: "i" };
     }
     if (req.query.q) {
-      const q = String(req.query.q).trim();
+      const q = escapeRegex(String(req.query.q).trim());
       filter.$or = [
         { name: { $regex: q, $options: "i" } },
         { brand: { $regex: q, $options: "i" } },

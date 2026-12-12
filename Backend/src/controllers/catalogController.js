@@ -131,6 +131,10 @@ export const updateServiceType = asyncHandler(async (req, res) => {
   res.json({ success: true, serviceType });
 });
 
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export const listParts = asyncHandler(async (req, res) => {
   const filter = {};
   if (req.query.includeInactive !== "true" || req.user.role !== "super_admin") {
@@ -143,10 +147,10 @@ export const listParts = asyncHandler(async (req, res) => {
     filter.category = req.query.category;
   }
   if (req.query.brand) {
-    filter.brand = { $regex: req.query.brand, $options: "i" };
+    filter.brand = { $regex: escapeRegex(String(req.query.brand).trim()), $options: "i" };
   }
   if (req.query.q) {
-    const q = String(req.query.q).trim();
+    const q = escapeRegex(String(req.query.q).trim());
     filter.$or = [
       { name: { $regex: q, $options: "i" } },
       { sku: { $regex: q, $options: "i" } },

@@ -28,6 +28,14 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
+  // Mongoose invalid ObjectId / CastError
+  if (err?.name === "CastError") {
+    return res.status(400).json({
+      success: false,
+      message: `Invalid ${err.path || "ID"} format`,
+    });
+  }
+
   // MongoDB duplicate key error
   if (err?.code === 11000) {
     const field = Object.keys(err.keyPattern || {})[0] || "field";
