@@ -134,6 +134,7 @@ before(async () => {
     save: async () => samplePart,
   };
   PartCatalog.find = () => makeChain([samplePart]);
+  PartCatalog.findOne = async (q) => (String(q?._id) === samplePart._id.toString() ? samplePart : null);
   PartCatalog.findById = async (id) => (String(id) === samplePart._id.toString() ? samplePart : null);
   PartCatalog.create = async (doc) => ({ ...doc, _id: new mongoose.Types.ObjectId(), toJSON() { return { ...this }; } });
   PartCatalog.findByIdAndUpdate = async (id) => (String(id) === samplePart._id.toString() ? { ...samplePart, isActive: false } : null);
@@ -349,7 +350,14 @@ test("5. Product creation supports imageUrl + long description (up to 5000 chars
   assert.ok(bad.data.details.some((d) => d.path === "batchNumber" && d.message === "Batch number is required"));
 });
 
-test("6. Product update, delete, and stock adjustment validation", async () => {
+test("6. Product detail, update, delete, and stock adjustment validation", async () => {
+  const detail = await reqJson("/api/catalog/parts/660000000000000000000001");
+  assert.equal(detail.status, 200);
+  assert.equal(detail.data.part.name, "Perkins Oil Filter");
+
+  const missingDetail = await reqJson("/api/catalog/parts/660000000000000000000099");
+  assert.equal(missingDetail.status, 404);
+
   const up = await reqJson("/api/catalog/parts/660000000000000000000001", {
     method: "PATCH",
     body: { unitPrice: 3500, description: "Updated desc" },

@@ -4,6 +4,7 @@ import {
   createServiceType,
   updateServiceType,
   listParts,
+  getPartById,
   createPart,
   updatePart,
   deactivatePart,
@@ -31,6 +32,7 @@ catalogRouter.patch(
 
 // Products / Parts Catalog (price stripped in controller for technicians)
 catalogRouter.get("/parts", listParts);
+catalogRouter.get("/parts/:id", getPartById);
 catalogRouter.post("/parts", authorizeRoles("super_admin"), createPart);
 catalogRouter.patch("/parts/:id", authorizeRoles("super_admin"), updatePart);
 catalogRouter.delete("/parts/:id", authorizeRoles("super_admin"), deactivatePart);

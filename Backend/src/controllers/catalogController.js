@@ -166,6 +166,16 @@ export const listParts = asyncHandler(async (req, res) => {
   res.json({ success: true, parts });
 });
 
+export const getPartById = asyncHandler(async (req, res) => {
+  const filter = { _id: req.params.id };
+  if (req.user.role !== "super_admin") {
+    filter.isActive = true;
+  }
+  const part = await PartCatalog.findOne(filter);
+  if (!part) throw new AppError("Product not found", 404);
+  res.json({ success: true, part: sanitizePartForRole(part, req.user.role) });
+});
+
 export const createPart = asyncHandler(async (req, res) => {
   const data = partSchema.parse(req.body);
   const part = await PartCatalog.create(data);
