@@ -15,6 +15,8 @@ const EMPTY_FORM = {
   condition: "New",
   qualityType: "OEM",
   warrantyMonths: 6,
+  importerName: "",
+  batchNumber: "",
   stockQuantity: 0,
   unitPrice: "",
 };
@@ -66,6 +68,8 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
         condition: product.condition || "New",
         qualityType: product.qualityType || "OEM",
         warrantyMonths: product.warrantyMonths ?? 6,
+        importerName: product.importerName || "",
+        batchNumber: product.batchNumber || "",
         stockQuantity: product.stockQuantity ?? 0,
         unitPrice: product.unitPrice ?? "",
       });
@@ -114,6 +118,8 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
         condition: form.condition,
         qualityType: form.qualityType,
         warrantyMonths: Number(form.warrantyMonths) || 0,
+        importerName: form.importerName.trim(),
+        batchNumber: form.batchNumber.trim(),
         unitPrice: Number(form.unitPrice),
       };
 
@@ -134,10 +140,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
       onSaved(isEdit ? "Product updated successfully." : "Product added to catalog.");
       onClose();
     } catch (err) {
-      const detailMsg = err.details?.length
-        ? err.details.map((d) => (d.path ? `${d.path}: ${d.message}` : d.message)).join("; ")
-        : "";
-      setError(detailMsg ? `${err.message}: ${detailMsg}` : err.message);
+      setError(err.message);
     } finally {
       setBusy(false);
     }
@@ -310,6 +313,28 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 min={0}
                 value={form.warrantyMonths}
                 onChange={(e) => setForm({ ...form, warrantyMonths: e.target.value })}
+                className="mt-1.5 input-rounded bg-white border-surface-border"
+              />
+            </label>
+
+            <label className="block text-xs font-semibold text-ink-secondary">
+              Importer Name *
+              <input
+                required
+                placeholder="e.g. GenacFix Imports"
+                value={form.importerName}
+                onChange={(e) => setForm({ ...form, importerName: e.target.value })}
+                className="mt-1.5 input-rounded bg-white border-surface-border"
+              />
+            </label>
+
+            <label className="block text-xs font-semibold text-ink-secondary">
+              Batch # *
+              <input
+                required
+                placeholder="Batch Number"
+                value={form.batchNumber}
+                onChange={(e) => setForm({ ...form, batchNumber: e.target.value })}
                 className="mt-1.5 input-rounded bg-white border-surface-border"
               />
             </label>

@@ -21,6 +21,8 @@ export default function InventoryPanel({ role }) {
     condition: "New",
     qualityType: "OEM",
     warrantyMonths: 6,
+    importerName: "",
+    batchNumber: "",
     stockQuantity: 0,
     unitPrice: 0,
   });
@@ -55,13 +57,30 @@ export default function InventoryPanel({ role }) {
         method: "POST",
         body: {
           ...form,
+          name: form.name.trim(),
+          sku: form.sku.trim() || undefined,
+          brand: form.brand.trim(),
+          modelNumber: form.modelNumber.trim(),
+          oemPartNumber: form.oemPartNumber.trim(),
+          aftermarketPartNumber: form.aftermarketPartNumber.trim(),
+          importerName: form.importerName.trim(),
+          batchNumber: form.batchNumber.trim(),
           warrantyMonths: Number(form.warrantyMonths),
           stockQuantity: Number(form.stockQuantity),
           unitPrice: Number(form.unitPrice),
         },
       });
       setMessage("Product added to catalog.");
-      setForm({ ...form, name: "", sku: "", modelNumber: "", oemPartNumber: "", aftermarketPartNumber: "" });
+      setForm({
+        ...form,
+        name: "",
+        sku: "",
+        modelNumber: "",
+        oemPartNumber: "",
+        aftermarketPartNumber: "",
+        importerName: "",
+        batchNumber: "",
+      });
       await loadData();
     } catch (err) {
       setError(err.message);
@@ -150,6 +169,8 @@ export default function InventoryPanel({ role }) {
                   </select>
                   <input placeholder="OEM Part #" value={form.oemPartNumber} onChange={(e) => setForm({ ...form, oemPartNumber: e.target.value })} className="input-rounded" />
                   <input placeholder="Model #" value={form.modelNumber} onChange={(e) => setForm({ ...form, modelNumber: e.target.value })} className="input-rounded" />
+                  <input required placeholder="Importer Name *" value={form.importerName} onChange={(e) => setForm({ ...form, importerName: e.target.value })} className="input-rounded" />
+                  <input required placeholder="Batch # *" value={form.batchNumber} onChange={(e) => setForm({ ...form, batchNumber: e.target.value })} className="input-rounded" />
                   <input type="number" min={0} placeholder="Initial Stock" value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })} className="input-rounded" />
                   <input type="number" min={0} required placeholder="Selling Price (BDT)" value={form.unitPrice} onChange={(e) => setForm({ ...form, unitPrice: e.target.value })} className="input-rounded" />
                 </div>
@@ -200,6 +221,13 @@ export default function InventoryPanel({ role }) {
                       <td className="p-3 font-medium">
                         {p.name}
                         {p.sku && <span className="block text-xs text-ink-secondary font-mono">{p.sku}</span>}
+                        {(p.importerName || p.batchNumber) && (
+                          <span className="block text-xs text-ink-secondary">
+                            {[p.importerName && `Importer: ${p.importerName}`, p.batchNumber && `Batch: ${p.batchNumber}`]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                        )}
                       </td>
                       <td className="p-3 text-xs">
                         {p.brand}

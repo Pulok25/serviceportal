@@ -1014,6 +1014,8 @@ export default function AdminConsole() {
                                   <p className="font-semibold text-ink-primary">{p.name}</p>
                                   <p className="text-xs text-ink-secondary">
                                     {p.brand}
+                                    {p.importerName ? ` · Importer: ${p.importerName}` : ""}
+                                    {p.batchNumber ? ` · Batch: ${p.batchNumber}` : ""}
                                     {p.description ? ` · ${p.description.slice(0, 60)}` : ""}
                                   </p>
                                 </div>

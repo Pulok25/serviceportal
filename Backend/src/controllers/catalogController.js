@@ -35,8 +35,8 @@ const partSchema = z.object({
   condition: z.enum(PART_CONDITIONS).optional(),
   qualityType: z.enum(PART_QUALITY_TYPES).optional(),
   warrantyMonths: z.number().int().min(0).max(120).optional(),
-  importerName: z.string().trim().max(120).optional(),
-  batchNumber: z.string().trim().max(80).optional(),
+  importerName: z.string("Importer name is required").trim().min(1, "Importer name is required").max(120),
+  batchNumber: z.string("Batch number is required").trim().min(1, "Batch number is required").max(80),
   stockQuantity: z.number().int().min(0).optional(),
   unitPrice: z.number().min(0),
 });

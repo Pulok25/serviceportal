@@ -269,7 +269,7 @@ test("4. Public products strips internal prices/importer and public inquiry vali
   assert.ok(badInq.data.details.length >= 2);
 });
 
-test("5. Product creation supports imageUrl + long description (up to 5000 chars) and validates errors", async () => {
+test("5. Product creation supports imageUrl + long description (up to 5000 chars) and validates importerName & batchNumber", async () => {
   const longDesc = "Spec line ".repeat(150); // 1500 chars (> old 1000 limit)
   const ok = await reqJson("/api/catalog/parts", {
     method: "POST",
@@ -282,19 +282,62 @@ test("5. Product creation supports imageUrl + long description (up to 5000 chars
       category: "Generator",
       modelNumber: "2654403",
       warrantyMonths: 6,
+      importerName: "GenacFix Imports",
+      batchNumber: "BATCH-2026-01",
       stockQuantity: 20,
       unitPrice: 3000,
     },
   });
   assert.equal(ok.status, 201);
   assert.equal(ok.data.part.name, "Genuine Perkins Engine Oil Filter 2654403");
+  assert.equal(ok.data.part.importerName, "GenacFix Imports");
+  assert.equal(ok.data.part.batchNumber, "BATCH-2026-01");
 
+  // Retrieve saved data via GET /api/catalog/parts
+  const listRes = await reqJson("/api/catalog/parts");
+  assert.equal(listRes.status, 200);
+  assert.equal(listRes.data.parts[0].importerName, "Secret Importer");
+  assert.equal(listRes.data.parts[0].batchNumber, "BATCH-99");
+
+  // Missing importerName
+  const missingImporter = await reqJson("/api/catalog/parts", {
+    method: "POST",
+    body: {
+      name: "Test Filter",
+      brand: "Perkins",
+      category: "Generator",
+      batchNumber: "BATCH-01",
+      unitPrice: 100,
+    },
+  });
+  assert.equal(missingImporter.status, 400);
+  assert.equal(missingImporter.data.message, "Validation failed");
+  assert.ok(missingImporter.data.details.some((d) => d.path === "importerName" && d.message === "Importer name is required"));
+
+  // Missing batchNumber
+  const missingBatch = await reqJson("/api/catalog/parts", {
+    method: "POST",
+    body: {
+      name: "Test Filter",
+      brand: "Perkins",
+      category: "Generator",
+      importerName: "GenacFix Imports",
+      unitPrice: 100,
+    },
+  });
+  assert.equal(missingBatch.status, 400);
+  assert.equal(missingBatch.data.message, "Validation failed");
+  assert.ok(missingBatch.data.details.some((d) => d.path === "batchNumber" && d.message === "Batch number is required"));
+
+  // Both empty strings + invalid other fields
   const bad = await reqJson("/api/catalog/parts", {
     method: "POST",
     body: {
       name: "",
       brand: "Perkins",
       category: "InvalidCat",
+      importerName: "   ",
+      batchNumber: "",
       unitPrice: -50,
     },
   });
@@ -302,6 +345,8 @@ test("5. Product creation supports imageUrl + long description (up to 5000 chars
   assert.equal(bad.data.message, "Validation failed");
   assert.ok(bad.data.details.some((d) => d.path === "unitPrice"));
   assert.ok(bad.data.details.some((d) => d.path === "category"));
+  assert.ok(bad.data.details.some((d) => d.path === "importerName" && d.message === "Importer name is required"));
+  assert.ok(bad.data.details.some((d) => d.path === "batchNumber" && d.message === "Batch number is required"));
 });
 
 test("6. Product update, delete, and stock adjustment validation", async () => {
