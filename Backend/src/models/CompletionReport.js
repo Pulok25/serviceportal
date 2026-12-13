@@ -14,11 +14,23 @@ const completionReportSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    workPerformed: { type: String, required: true, trim: true },
-    hourMeterReading: { type: Number, min: 0, default: null },
-    serviceNotes: { type: String, trim: true, default: "" },
-    photos: { type: [String], default: [] },
-    completedAt: { type: Date, default: Date.now },
+    // Commission/earnings snapshot (GENAC Fix)
+    // Commission record: immutable snapshot at time of completion submission
+    // totalEarnings = (assignedLabourUnits × 800) + (servicingCharge × 0.45)
+    totalEarnings: { type: Number, default: 0, min: 0 }, // Total earnings in BDT
+    fixedLabourPayment: { type: Number, default: 0, min: 0 }, // labourUnits × 800
+    servicingCommission: { type: Number, default: 0, min: 0 }, // 45% of servicingCharge
+    assignedLabourUnits: { type: Number, default: 0, min: 0 }, // Labour units reported
+    servicingChargeAtSubmission: { type: Number, default: 0, min: 0 }, // Servicing charge snapshot
+    // Commission record metadata
+    commissionRecorded: { type: Boolean, default: false }, // Whether admin has approved/commission recorded
+    duplicateCheck: { type: String, default: "" }, // RequestId for duplicate prevention
+    // Approval workflow fields
+    adminApproved: { type: Boolean, default: false },
+    approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    approvedAt: { type: Date, default: null },
+    approvedReason: { type: String, default: "" },
+    paymentRecorded: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

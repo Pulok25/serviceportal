@@ -8,6 +8,7 @@ export default function InventoryPanel({ role }) {
   const [subTab, setSubTab] = useState("catalog");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const [form, setForm] = useState({
@@ -30,6 +31,7 @@ export default function InventoryPanel({ role }) {
   const [adjust, setAdjust] = useState({ partId: "", delta: 0, reason: "" });
 
   async function loadData() {
+    setLoading(true);
     setError("");
     try {
       const [pRes, mRes] = await Promise.all([
@@ -40,6 +42,8 @@ export default function InventoryPanel({ role }) {
       setMovements(mRes.movements || []);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -214,7 +218,20 @@ export default function InventoryPanel({ role }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-border">
-                {parts.map((p) => {
+                {loading ? (
+                  <tr>
+                    <td colSpan={isSuperAdmin ? 7 : 6} className="p-6 text-center text-sm text-ink-secondary">
+                      Loading inventory...
+                    </td>
+                  </tr>
+                ) : parts.length === 0 ? (
+                  <tr>
+                    <td colSpan={isSuperAdmin ? 7 : 6} className="p-6 text-center text-sm text-ink-secondary">
+                      No inventory parts found.
+                    </td>
+                  </tr>
+                ) : (
+                  parts.map((p) => {
                   const avail = p.availableStock ?? Math.max(0, (p.stockQuantity || 0) - (p.reservedQuantity || 0));
                   return (
                     <tr key={p._id}>
@@ -250,7 +267,8 @@ export default function InventoryPanel({ role }) {
                       )}
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
           </div>
@@ -271,16 +289,30 @@ export default function InventoryPanel({ role }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-border">
-              {movements.map((m) => (
-                <tr key={m._id}>
-                  <td className="p-3 text-xs text-ink-secondary">{new Date(m.createdAt).toLocaleString()}</td>
-                  <td className="p-3 font-medium">{m.partId?.name || "Part"}</td>
-                  <td className="p-3 capitalize">{m.movementType}</td>
-                  <td className="p-3 font-mono">{m.quantity}</td>
-                  <td className="p-3 text-xs">{m.previousOnHand} → {m.newOnHand}</td>
-                  <td className="p-3 text-xs">{m.referenceType} {m.referenceId} — {m.reason}</td>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="p-6 text-center text-sm text-ink-secondary">
+                    Loading stock movements...
+                  </td>
                 </tr>
-              ))}
+              ) : movements.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-6 text-center text-sm text-ink-secondary">
+                    No stock movements recorded yet.
+                  </td>
+                </tr>
+              ) : (
+                movements.map((m) => (
+                  <tr key={m._id}>
+                    <td className="p-3 text-xs text-ink-secondary">{new Date(m.createdAt).toLocaleString()}</td>
+                    <td className="p-3 font-medium">{m.partId?.name || "Part"}</td>
+                    <td className="p-3 capitalize">{m.movementType}</td>
+                    <td className="p-3 font-mono">{m.quantity}</td>
+                    <td className="p-3 text-xs">{m.previousOnHand} → {m.newOnHand}</td>
+                    <td className="p-3 text-xs">{m.referenceType} {m.referenceId} — {m.reason}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

@@ -6,35 +6,47 @@ import { AppError } from "../utils/errors.js";
 
 /**
  * Runs a callback inside a MongoDB transaction if supported by the topology,
- * otherwise runs without a transaction while relying on atomic conditional updates.
+ * retrying on transient write conflicts, otherwise runs without a transaction
+ * while relying on atomic conditional updates.
  */
 export async function withOptionalTransaction(fn) {
-  let session = null;
-  try {
-    session = await mongoose.startSession();
-    session.startTransaction();
-    const result = await fn(session);
-    await session.commitTransaction();
-    return result;
-  } catch (err) {
-    if (session) {
-      try {
-        await session.abortTransaction();
-      } catch {
-        // ignore abort error
+  const MAX_RETRIES = 5;
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    let session = null;
+    try {
+      session = await mongoose.startSession();
+      session.startTransaction();
+      const result = await fn(session);
+      await session.commitTransaction();
+      return result;
+    } catch (err) {
+      if (session) {
+        try {
+          await session.abortTransaction();
+        } catch {
+          // ignore abort error
+        }
       }
-    }
-    const msg = String(err?.message || "");
-    if (
-      msg.includes("Transaction numbers are only allowed on a replica set") ||
-      msg.includes("does not support transactions")
-    ) {
-      return fn(null);
-    }
-    throw err;
-  } finally {
-    if (session) {
-      session.endSession();
+      const msg = String(err?.message || "");
+      if (
+        msg.includes("Transaction numbers are only allowed on a replica set") ||
+        msg.includes("does not support transactions")
+      ) {
+        return fn(null);
+      }
+      const isTransient =
+        err?.hasErrorLabel?.("TransientTransactionError") ||
+        err?.code === 112 ||
+        msg.includes("Write conflict");
+      if (isTransient && attempt < MAX_RETRIES) {
+        await new Promise((r) => setTimeout(r, 15 + Math.floor(Math.random() * 35)));
+        continue;
+      }
+      throw err;
+    } finally {
+      if (session) {
+        session.endSession();
+      }
     }
   }
 }
@@ -337,7 +349,7 @@ export async function adjustStock({
         partId: updated._id,
         movementType: "adjustment",
         quantity: delta,
-        previousOnHand: prevOnHand,
+        previousOnHand: updated.stockQuantity - delta,
         newOnHand: updated.stockQuantity,
         previousReserved: prevReserved,
         newReserved: updated.reservedQuantity,

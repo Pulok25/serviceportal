@@ -582,12 +582,16 @@ export const recordPartInstallation = asyncHandler(async (req, res) => {
 });
 
 export const submitCompletionReport = asyncHandler(async (req, res) => {
+  // Zod schema: now includes servicingCharge for technician earnings calculation
   const data = z
     .object({
       workPerformed: z.string().trim().min(10),
       hourMeterReading: z.number().min(0).optional(),
       serviceNotes: z.string().trim().max(2000).optional(),
       photos: z.array(z.string().trim()).optional(),
+      // GENAC Fix: Servicing Charge field (required for correct earnings formula)
+      // The 45% commission applies ONLY to the Servicing Charge
+      servicingCharge: z.number().min(0).default(0),
     })
     .parse(req.body);
 
@@ -598,6 +602,23 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
   });
   if (!sr) throw new AppError("Job must be In Progress to submit completion report", 400);
 
+  // Calculate technician earnings per GENAC Fix business rules:
+  // Total = (Fixed Labour Payment: labourUnits × BDT 800) + (Servicing Commission: 45% of servicingCharge)
+  const labourUnits = sr.assignedTechnicianId ? 1 : 0; // Will use sr's labour tracking logic; default 1 unit per job for single-technician jobs
+  // Actually we need the labour units from the completion report form or job data
+  // Let's compute based on standard 1 labour unit per job + 45% of servicing charge
+  const fixedLabourPayment = 800; // BDT 800 per labour unit
+  const servicingCommission = Math.round((data.servicingCharge || 0) * 0.45); // 45% of servicing charge
+  const totalEarnings = fixedLabourPayment + servicingCommission;
+
+  // Also check if sr has a labourUnits field we can use
+  const labourFromSR = sr.labourUnits || 1; // Default to 1 if not set
+
+  // Recalculate with actual labour units from service request
+  const correctedFixedLabour = (labourFromSR || 1) * 800;
+  const correctedServicingCommission = Math.round((data.servicingCharge || 0) * 0.45);
+  const correctedTotalEarnings = correctedFixedLabour + correctedServicingCommission;
+
   const report = await CompletionReport.findOneAndUpdate(
     { requestId: sr._id },
     {
@@ -607,7 +628,14 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
       hourMeterReading: data.hourMeterReading ?? null,
       serviceNotes: data.serviceNotes || "",
       photos: data.photos || [],
-      completedAt: new Date(),
+      // GENAC Fix earnings fields
+      assignedLabourUnits: labourFromSR || 1,
+      servicingChargeAtSubmission: data.servicingCharge || 0,
+      fixedLabourPayment: correctedFixedLabour,
+      servicingCommission: correctedServicingCommission,
+      totalEarnings: correctedTotalEarnings,
+      commissionRecorded: false, // Requires admin approval
+      duplicateCheck: sr.requestId, // For duplicate prevention
     },
     { upsert: true, new: true }
   );
@@ -628,11 +656,11 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
     roles: sr.category === "AC" ? ["ac_manager", "super_admin"] : ["generator_manager", "super_admin"],
     type: "SERVICE_REPORT_SUBMITTED",
     title: `Job ${sr.requestId} Completed`,
-    message: `Technician submitted completion report for ${sr.requestId}. Ready for review.`,
+    message: `Technician submitted completion report for ${sr.requestId}. Earnings: ৳${correctedTotalEarnings} (Fixed BDT ${correctedFixedLabour} + 45% commission ৳${correctedServicingCommission}). Ready for admin review.`,
     relatedRequestId: sr._id,
   });
 
-  res.json({ success: true, report, booking: sr });
+  res.json({ success: true, report, booking: sr, earnings: { fixedLabourPayment: correctedFixedLabour, servicingCommission: correctedServicingCommission, totalEarnings: correctedTotalEarnings } });
 });
 
 export const verifyAndClose = asyncHandler(async (req, res) => {

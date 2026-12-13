@@ -101,6 +101,11 @@ const serviceRequestSchema = new mongoose.Schema(
     idempotencyKey: { type: String, sparse: true, index: true },
     statusHistory: { type: [statusHistorySchema], default: [] },
     isArchived: { type: Boolean, default: false },
+    // Technician earnings calculation fields (GENAC Fix)
+    // Fixed Labour Payment = labourUnits × BDT 800
+    labourUnits: { type: Number, default: 1, min: 0 }, // Number of labour units for earnings calculation
+    servicingCharge: { type: Number, default: 0, min: 0 }, // Customer's servicing charge
+    totalTechnicianEarnings: { type: Number, default: 0, min: 0 }, // (labourUnits × 800) + (servicingCharge × 0.45)
   },
   { timestamps: true }
 );

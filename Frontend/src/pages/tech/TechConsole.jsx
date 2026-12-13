@@ -18,6 +18,7 @@ export default function TechConsole() {
 
   const [diag, setDiag] = useState({ problemFound: "", rootCause: "", estimatedLabour: "" });
   const [part, setPart] = useState({ partId: "", serialOrBatchNumber: "", oldPartReturnedToCustomer: false });
+  const [servicingCharge, setServicingCharge] = useState("");
   const [workPerformed, setWorkPerformed] = useState("");
   const [hourMeterReading, setHourMeterReading] = useState("");
   const [reqPartName, setReqPartName] = useState("");
@@ -296,21 +297,42 @@ export default function TechConsole() {
 
                   <div className="space-y-3 border-t border-surface-border pt-4">
                     <h3 className="text-sm font-bold text-brand-navy">Completion report</h3>
-                    <input
-                      type="number"
-                      min={0}
-                      placeholder="Generator Hour-Meter Reading (optional)"
-                      value={hourMeterReading}
-                      onChange={(e) => setHourMeterReading(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
-                    />
-                    <textarea
-                      placeholder="Describe the work performed (at least 10 characters)"
-                      value={workPerformed}
-                      onChange={(e) => setWorkPerformed(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
-                      rows={3}
-                    />
+                    <div className="space-y-2">
+                      <div>
+                        <label htmlFor="servicing-charge" className="block text-sm font-medium text-slate-600">
+                          Servicing Charge (BDT)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          placeholder="e.g. 2000"
+                          value={servicingCharge}
+                          onChange={(e) => setServicingCharge(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm"
+                        />
+                        <p className="text-xs text-slate-500 mt-1">45% commission applies to this amount</p>
+                      </div>
+                      <input
+                        type="number"
+                        min={0}
+                        placeholder="Generator Hour-Meter Reading (optional)"
+                        value={hourMeterReading}
+                        onChange={(e) => setHourMeterReading(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
+                      />
+                      <textarea
+                        placeholder="Describe the work performed (at least 10 characters)"
+                        value={workPerformed}
+                        onChange={(e) => setWorkPerformed(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
+                        rows={3}
+                      />
+                    </div>
+                    <div className="mt-3 p-3 rounded-xl bg-slate-50 text-sm text-slate-800">
+                      <div className="font-medium">Fixed Labour Payment: ৳800</div>
+                      <div className="mt-1">Servicing Commission: ৳{(servicingCharge || 0) * 0.45}</div>
+                      <div className="mt-2 font-bold text-brand-navy">Total Technician Earnings: ৳{800 + Math.round((servicingCharge || 0) * 0.45)}</div>
+                    </div>
                     <button
                       disabled={busy || workPerformed.trim().length < 10}
                       onClick={() =>
@@ -318,6 +340,7 @@ export default function TechConsole() {
                           "/complete",
                           {
                             workPerformed,
+                            servicingCharge: Number(servicingCharge || 0),
                             ...(hourMeterReading !== "" ? { hourMeterReading: Number(hourMeterReading) } : {}),
                           },
                           "Job marked completed."
