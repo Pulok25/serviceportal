@@ -23,3 +23,6 @@ Thumbs.db
 .idea/
 .claude/
 Projectclaude-mem/
+
+# Private local attachment storage (dev fallback)
+Backend/storage/

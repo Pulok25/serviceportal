@@ -8,14 +8,14 @@ reportRouter.use(authenticate);
 
 reportRouter.get(
   "/operational",
-  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  authorizeRoles("ac_manager", "generator_manager", "owner", "super_admin"),
   getOperationalReport
 );
 
-// STRICTLY Super Admin ONLY
+// Owner & Super Admin ONLY
 reportRouter.get(
   "/financial",
-  authorizeRoles("super_admin"),
+  authorizeRoles("owner", "super_admin"),
   getFinancialReport
 );
 

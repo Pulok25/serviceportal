@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import StatusBadge from "../../components/StatusBadge";
+import JobAttachmentsPanel from "../../components/portal/JobAttachmentsPanel";
+import TechnicianAvatar from "../../components/portal/TechnicianAvatar";
 
 const AVAILABILITY = ["Available", "Busy", "Off"];
 
@@ -18,8 +20,10 @@ export default function TechConsole() {
 
   const [diag, setDiag] = useState({ problemFound: "", rootCause: "", estimatedLabour: "" });
   const [part, setPart] = useState({ partId: "", serialOrBatchNumber: "", oldPartReturnedToCustomer: false });
+  const [labourUnits, setLabourUnits] = useState("");
   const [servicingCharge, setServicingCharge] = useState("");
   const [workPerformed, setWorkPerformed] = useState("");
+  const [finalCondition, setFinalCondition] = useState("");
   const [hourMeterReading, setHourMeterReading] = useState("");
   const [reqPartName, setReqPartName] = useState("");
   const [reqPartQty, setReqPartQty] = useState(1);
@@ -96,9 +100,12 @@ export default function TechConsole() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-display font-bold text-brand-navy">Technician workspace</h1>
-          <p className="text-sm text-slate-500">Only jobs assigned to you appear here.</p>
+        <div className="flex items-center gap-3.5">
+          <TechnicianAvatar technician={user} size="lg" />
+          <div>
+            <h1 className="text-2xl font-display font-bold text-brand-navy">Technician workspace</h1>
+            <p className="text-sm text-slate-500">Only jobs assigned to you appear here.</p>
+          </div>
         </div>
         <label className="text-xs font-semibold text-slate-600">
           Availability
@@ -298,19 +305,38 @@ export default function TechConsole() {
                   <div className="space-y-3 border-t border-surface-border pt-4">
                     <h3 className="text-sm font-bold text-brand-navy">Completion report</h3>
                     <div className="space-y-2">
-                      <div>
-                        <label htmlFor="servicing-charge" className="block text-sm font-medium text-slate-600">
-                          Servicing Charge (BDT)
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          placeholder="e.g. 2000"
-                          value={servicingCharge}
-                          onChange={(e) => setServicingCharge(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm"
-                        />
-                        <p className="text-xs text-slate-500 mt-1">45% commission applies to this amount</p>
+                      <div className="grid sm:grid-cols-2 gap-2">
+                        <div>
+                          <label htmlFor="labour-units" className="block text-sm font-medium text-slate-600">
+                            Labour Units (integer ≥ 0)
+                          </label>
+                          <input
+                            id="labour-units"
+                            type="number"
+                            min={0}
+                            step={1}
+                            placeholder="e.g. 1"
+                            value={labourUnits}
+                            onChange={(e) => setLabourUnits(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm"
+                          />
+                          <p className="text-xs text-slate-500 mt-1">৳800 fixed payment per labour unit</p>
+                        </div>
+                        <div>
+                          <label htmlFor="servicing-charge" className="block text-sm font-medium text-slate-600">
+                            Servicing Charge (BDT)
+                          </label>
+                          <input
+                            id="servicing-charge"
+                            type="number"
+                            min={0}
+                            placeholder="e.g. 2000"
+                            value={servicingCharge}
+                            onChange={(e) => setServicingCharge(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm"
+                          />
+                          <p className="text-xs text-slate-500 mt-1">45% commission applies to this amount</p>
+                        </div>
                       </div>
                       <input
                         type="number"
@@ -321,26 +347,63 @@ export default function TechConsole() {
                         className="w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
                       />
                       <textarea
-                        placeholder="Describe the work performed (at least 10 characters)"
+                        placeholder="Completed work description (at least 10 characters)"
                         value={workPerformed}
                         onChange={(e) => setWorkPerformed(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
                         rows={3}
                       />
+                      <textarea
+                        placeholder="Final condition after repair (optional)"
+                        value={finalCondition}
+                        onChange={(e) => setFinalCondition(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
+                        rows={2}
+                      />
                     </div>
-                    <div className="mt-3 p-3 rounded-xl bg-slate-50 text-sm text-slate-800">
-                      <div className="font-medium">Fixed Labour Payment: ৳800</div>
-                      <div className="mt-1">Servicing Commission: ৳{(servicingCharge || 0) * 0.45}</div>
-                      <div className="mt-2 font-bold text-brand-navy">Total Technician Earnings: ৳{800 + Math.round((servicingCharge || 0) * 0.45)}</div>
-                    </div>
+                    {(() => {
+                      const parsedLabour = labourUnits === "" ? null : Number(labourUnits);
+                      const validLabour =
+                        parsedLabour !== null && Number.isInteger(parsedLabour) && parsedLabour >= 0;
+                      const parsedCharge = servicingCharge === "" ? null : Number(servicingCharge);
+                      const validCharge =
+                        parsedCharge !== null && Number.isFinite(parsedCharge) && parsedCharge >= 0;
+                      const fixedLabour = validLabour ? parsedLabour * 800 : 0;
+                      const commission = validCharge ? Math.round(parsedCharge * 0.45) : 0;
+                      return (
+                        <div className="mt-3 p-3 rounded-xl bg-slate-50 text-sm text-slate-800">
+                          <div className="font-medium">
+                            Fixed Labour Payment:{" "}
+                            {validLabour ? `৳${fixedLabour} (${parsedLabour} × ৳800)` : "Enter labour units"}
+                          </div>
+                          <div className="mt-1">
+                            Servicing Commission: {validCharge ? `৳${commission}` : "Enter servicing charge"}
+                          </div>
+                          <div className="mt-2 font-bold text-brand-navy">
+                            Total Technician Earnings:{" "}
+                            {validLabour && validCharge ? `৳${fixedLabour + commission}` : "—"}
+                          </div>
+                        </div>
+                      );
+                    })()}
                     <button
-                      disabled={busy || workPerformed.trim().length < 10}
+                      disabled={
+                        busy ||
+                        workPerformed.trim().length < 10 ||
+                        labourUnits === "" ||
+                        !Number.isInteger(Number(labourUnits)) ||
+                        Number(labourUnits) < 0 ||
+                        servicingCharge === "" ||
+                        Number(servicingCharge) < 0
+                      }
                       onClick={() =>
                         act(
                           "/complete",
                           {
                             workPerformed,
-                            servicingCharge: Number(servicingCharge || 0),
+                            labourUnits: Number(labourUnits),
+                            servicingCharge: Number(servicingCharge),
+                            ...(finalCondition.trim() ? { finalCondition: finalCondition.trim() } : {}),
                             ...(hourMeterReading !== "" ? { hourMeterReading: Number(hourMeterReading) } : {}),
                           },
                           "Job marked completed."
@@ -359,6 +422,15 @@ export default function TechConsole() {
                   Waiting on the customer or manager. No action needed.
                 </p>
               )}
+
+              <JobAttachmentsPanel
+                bookingId={selected._id}
+                canEdit={["Assigned", "Inspecting", "In Progress"].includes(s)}
+                beforeInspectionNotes={selected.beforeInspectionNotes || ""}
+                finalCondition={selected.finalCondition || ""}
+                attachments={selected.attachments || []}
+                onRefresh={() => openJob(selected._id)}
+              />
             </>
           )}
         </div>

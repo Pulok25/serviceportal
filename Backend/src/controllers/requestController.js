@@ -1,4 +1,5 @@
 import { z } from "zod";
+import mongoose from "mongoose";
 import ServiceRequest from "../models/ServiceRequest.js";
 import Equipment from "../models/Equipment.js";
 import User from "../models/User.js";
@@ -7,12 +8,16 @@ import Quotation from "../models/Quotation.js";
 import PartCatalog from "../models/PartCatalog.js";
 import PartInstallation from "../models/PartInstallation.js";
 import CompletionReport from "../models/CompletionReport.js";
+import AuditLog from "../models/AuditLog.js";
+import JobAttachment from "../models/JobAttachment.js";
 import Invoice from "../models/Invoice.js";
 import { checkHourMeterMaintenanceReminders } from "./equipmentController.js";
 import { deductStock, reserveStock, withOptionalTransaction } from "../services/inventoryService.js";
 import { notifyRoles, notifyUser } from "../services/notificationService.js";
 import { nextSequence } from "../models/Counter.js";
 import { getManagerCategoryFilter } from "../middleware/auth.js";
+import { calculateTechnicianEarnings } from "../services/earningsService.js";
+import { classifyLegacyCompletionReport } from "../services/migrationService.js";
 import { getSystemSettings } from "../services/settingsService.js";
 import { recordAudit } from "../services/auditService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -114,6 +119,9 @@ export const createBooking = asyncHandler(async (req, res) => {
     scheduledAt: data.scheduledAt ? new Date(data.scheduledAt) : new Date(),
     visitFeeAmount,
     idempotencyKey,
+    attachmentCount: 0,
+    attachmentTotalBytes: 0,
+    attachmentQuotaInitialized: true,
     statusHistory: [
       { status: "Submitted", changedBy: req.user._id, changedAt: new Date(), note: "Booking created" },
     ],
@@ -214,17 +222,32 @@ export const getRequestById = asyncHandler(async (req, res) => {
 
   const obj = sr.toObject();
 
-  // Attach the job's reports so the customer and staff can read them
-  const [diagnosis, quotation, completionReport, invoices] = await Promise.all([
+  // Attach the job's reports & attachments so the customer and staff can read them
+  const [diagnosis, quotation, completionReport, invoices, rawAttachments] = await Promise.all([
     DiagnosisReport.findOne({ requestId: sr._id }).lean(),
     Quotation.findOne({ requestId: sr._id }).sort({ createdAt: -1 }).lean(),
     CompletionReport.findOne({ requestId: sr._id }).lean(),
     Invoice.find({ requestId: sr._id }).sort({ createdAt: -1 }).lean(),
+    JobAttachment.find({ requestId: sr._id }).sort({ uploadedAt: 1 }).lean(),
   ]);
   obj.diagnosis = diagnosis;
   obj.quotation = quotation;
   obj.completionReport = completionReport;
   obj.invoices = invoices;
+  obj.attachments = rawAttachments.map((att) => ({
+    id: att._id,
+    requestId: att.requestId,
+    uploaderId: att.uploaderId,
+    stage: att.stage,
+    category: att.category,
+    originalFilename: att.originalFilename,
+    mimeType: att.mimeType,
+    extension: att.extension,
+    sizeBytes: att.sizeBytes,
+    description: att.description || "",
+    uploadedAt: att.uploadedAt || att.createdAt,
+    contentUrl: `/api/bookings/${sr._id}/attachments/${att._id}/content`,
+  }));
 
   // BR-21: Technician sees customer phone ONLY while job is active (Assigned..Completed)
   if (req.user.role === "technician") {
@@ -582,16 +605,15 @@ export const recordPartInstallation = asyncHandler(async (req, res) => {
 });
 
 export const submitCompletionReport = asyncHandler(async (req, res) => {
-  // Zod schema: now includes servicingCharge for technician earnings calculation
   const data = z
     .object({
       workPerformed: z.string().trim().min(10),
+      finalCondition: z.string().trim().max(2000).optional(),
       hourMeterReading: z.number().min(0).optional(),
       serviceNotes: z.string().trim().max(2000).optional(),
       photos: z.array(z.string().trim()).optional(),
-      // GENAC Fix: Servicing Charge field (required for correct earnings formula)
-      // The 45% commission applies ONLY to the Servicing Charge
-      servicingCharge: z.number().min(0).default(0),
+      labourUnits: z.number().int().min(0).optional(),
+      servicingCharge: z.number().min(0),
     })
     .parse(req.body);
 
@@ -602,22 +624,25 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
   });
   if (!sr) throw new AppError("Job must be In Progress to submit completion report", 400);
 
-  // Calculate technician earnings per GENAC Fix business rules:
-  // Total = (Fixed Labour Payment: labourUnits × BDT 800) + (Servicing Commission: 45% of servicingCharge)
-  const labourUnits = sr.assignedTechnicianId ? 1 : 0; // Will use sr's labour tracking logic; default 1 unit per job for single-technician jobs
-  // Actually we need the labour units from the completion report form or job data
-  // Let's compute based on standard 1 labour unit per job + 45% of servicing charge
-  const fixedLabourPayment = 800; // BDT 800 per labour unit
-  const servicingCommission = Math.round((data.servicingCharge || 0) * 0.45); // 45% of servicing charge
-  const totalEarnings = fixedLabourPayment + servicingCommission;
+  const existingReport = await CompletionReport.findOne({ requestId: sr._id });
+  if (
+    existingReport &&
+    (existingReport.adminApproved ||
+      existingReport.paymentRecorded ||
+      existingReport.approvalStatus === "approved" ||
+      existingReport.approvalStatus === "rejected")
+  ) {
+    throw new AppError(
+      "Completion report earnings already have a terminal decision and cannot be overwritten",
+      409
+    );
+  }
 
-  // Also check if sr has a labourUnits field we can use
-  const labourFromSR = sr.labourUnits || 1; // Default to 1 if not set
+  // Explicit labourUnits resolution: never silently fall back to 1
+  const resolvedLabourUnits =
+    data.labourUnits !== undefined ? data.labourUnits : sr.labourUnits;
 
-  // Recalculate with actual labour units from service request
-  const correctedFixedLabour = (labourFromSR || 1) * 800;
-  const correctedServicingCommission = Math.round((data.servicingCharge || 0) * 0.45);
-  const correctedTotalEarnings = correctedFixedLabour + correctedServicingCommission;
+  const earnings = calculateTechnicianEarnings(resolvedLabourUnits, data.servicingCharge);
 
   const report = await CompletionReport.findOneAndUpdate(
     { requestId: sr._id },
@@ -627,18 +652,29 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
       workPerformed: data.workPerformed,
       hourMeterReading: data.hourMeterReading ?? null,
       serviceNotes: data.serviceNotes || "",
+      finalCondition: data.finalCondition || sr.finalCondition || "",
       photos: data.photos || [],
-      // GENAC Fix earnings fields
-      assignedLabourUnits: labourFromSR || 1,
-      servicingChargeAtSubmission: data.servicingCharge || 0,
-      fixedLabourPayment: correctedFixedLabour,
-      servicingCommission: correctedServicingCommission,
-      totalEarnings: correctedTotalEarnings,
-      commissionRecorded: false, // Requires admin approval
-      duplicateCheck: sr.requestId, // For duplicate prevention
+      completedAt: new Date(),
+      // Immutable earnings snapshot at completion submission
+      assignedLabourUnits: earnings.labourUnits,
+      servicingChargeAtSubmission: earnings.servicingCharge,
+      fixedLabourPayment: earnings.fixedLabourPayment,
+      servicingCommission: earnings.servicingCommission,
+      totalEarnings: earnings.totalEarnings,
+      approvalStatus: "pending",
+      adminApproved: false,
+      approvedBy: null,
+      approvedAt: null,
+      approvedReason: "",
+      commissionRecorded: false, // Requires admin approval before payable
+      duplicateCheck: sr.requestId,
     },
     { upsert: true, new: true }
   );
+
+  if (data.finalCondition) {
+    sr.finalCondition = data.finalCondition;
+  }
 
   if (data.hourMeterReading !== undefined) {
     const eq = await Equipment.findById(sr.equipmentId);
@@ -656,11 +692,21 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
     roles: sr.category === "AC" ? ["ac_manager", "super_admin"] : ["generator_manager", "super_admin"],
     type: "SERVICE_REPORT_SUBMITTED",
     title: `Job ${sr.requestId} Completed`,
-    message: `Technician submitted completion report for ${sr.requestId}. Earnings: ৳${correctedTotalEarnings} (Fixed BDT ${correctedFixedLabour} + 45% commission ৳${correctedServicingCommission}). Ready for admin review.`,
+    message: `Technician submitted completion report for ${sr.requestId}. Earnings: ৳${earnings.totalEarnings} (Fixed BDT ${earnings.fixedLabourPayment} + 45% commission ৳${earnings.servicingCommission}). Ready for admin review.`,
     relatedRequestId: sr._id,
   });
 
-  res.json({ success: true, report, booking: sr, earnings: { fixedLabourPayment: correctedFixedLabour, servicingCommission: correctedServicingCommission, totalEarnings: correctedTotalEarnings } });
+  res.json({
+    success: true,
+    report,
+    booking: sr,
+    earnings: {
+      labourUnits: earnings.labourUnits,
+      fixedLabourPayment: earnings.fixedLabourPayment,
+      servicingCommission: earnings.servicingCommission,
+      totalEarnings: earnings.totalEarnings,
+    },
+  });
 });
 
 export const verifyAndClose = asyncHandler(async (req, res) => {
@@ -705,15 +751,330 @@ export const cancelRequest = asyncHandler(async (req, res) => {
   res.json({ success: true, booking: sr });
 });
 
+async function assertCompletionReportNotAmbiguous(requestId) {
+  const existing = await CompletionReport.findOne({ requestId });
+  if (!existing) return;
+
+  if (existing.manualReviewRequired) {
+    throw new AppError(
+      "Completion report is flagged for manual review and cannot be processed automatically",
+      409
+    );
+  }
+
+  // Unmigrated legacy document without approvalStatus: verify consistency before financial action
+  if (existing.approvalStatus === undefined) {
+    let auditEvents = [];
+    const canQueryAudit =
+      mongoose.connection.readyState === 1 || AuditLog.find !== mongoose.Model.find;
+    if (canQueryAudit) {
+      auditEvents = await AuditLog.find({
+        entityType: "CompletionReport",
+        entityId: String(existing._id),
+        action: { $in: ["EARNINGS_APPROVED", "EARNINGS_REJECTED"] },
+      })
+        .sort({ createdAt: 1 })
+        .lean();
+    }
+
+    const { targetStatus, reasons } = classifyLegacyCompletionReport(existing, auditEvents);
+    if (!targetStatus) {
+      const canUpdateReport =
+        mongoose.connection.readyState === 1 ||
+        CompletionReport.updateOne !== mongoose.Model.updateOne;
+      if (canUpdateReport) {
+        await CompletionReport.updateOne(
+          { _id: existing._id, approvalStatus: { $exists: false } },
+          { $set: { manualReviewRequired: true, manualReviewReasons: reasons } }
+        ).catch(() => {});
+      }
+      throw new AppError(
+        `Completion report requires manual review: ${reasons.join("; ")}`,
+        409
+      );
+    }
+  }
+}
+
+// --- Manager / Super Admin: Approve Technician Earnings (GENAC Fix) ---
+export const approveTechnicianEarnings = asyncHandler(async (req, res) => {
+  const { approved, reason } = z
+    .object({
+      approved: z.boolean(),
+      reason: z.string().trim().max(500).optional(),
+    })
+    .parse(req.body);
+
+  const sr = await ServiceRequest.findById(req.params.id);
+  if (!sr) throw new AppError("Service request not found", 404);
+
+  const scope = getManagerCategoryFilter(req.user);
+  if (scope && sr.category !== scope) throw new AppError("Forbidden", 403);
+  if (sr.status !== "Completed") throw new AppError("Job must be Completed to approve earnings", 400);
+
+  await assertCompletionReportNotAmbiguous(sr._id);
+
+  const pendingFilter = {
+    requestId: sr._id,
+    paymentRecorded: false,
+    manualReviewRequired: { $ne: true },
+    $or: [
+      { approvalStatus: "pending" },
+      // Legacy compatibility: older docs without approvalStatus that have no prior decision
+      {
+        approvalStatus: { $exists: false },
+        commissionRecorded: false,
+        adminApproved: false,
+        approvedAt: null,
+        approvedReason: { $in: ["", null] },
+      },
+    ],
+  };
+
+  const report = approved
+    ? await CompletionReport.findOneAndUpdate(
+        pendingFilter,
+        {
+          $set: {
+            approvalStatus: "approved",
+            adminApproved: true,
+            approvedBy: req.user._id,
+            approvedAt: new Date(),
+            approvedReason: reason || "Earnings approved by admin",
+            commissionRecorded: true,
+          },
+        },
+        { new: true }
+      )
+    : await CompletionReport.findOneAndUpdate(
+        pendingFilter,
+        {
+          $set: {
+            approvalStatus: "rejected",
+            adminApproved: false,
+            approvedBy: req.user._id,
+            approvedAt: new Date(),
+            approvedReason: reason || "Earnings rejected by admin",
+            commissionRecorded: false,
+          },
+        },
+        { new: true }
+      );
+
+  if (!report) {
+    const existing = await CompletionReport.findOne({ requestId: sr._id });
+    if (!existing) throw new AppError("Completion report not found", 404);
+    if (existing.manualReviewRequired) {
+      throw new AppError(
+        "Completion report is flagged for manual review and cannot be approved or rejected automatically",
+        409
+      );
+    }
+    if (existing.paymentRecorded) {
+      throw new AppError("Cannot modify approval after payment has been recorded", 409);
+    }
+    if (existing.approvalStatus === "approved" || existing.commissionRecorded || existing.adminApproved) {
+      throw new AppError("Earnings already approved and commission recorded", 409);
+    }
+    if (
+      existing.approvalStatus === "rejected" ||
+      (!existing.approvalStatus && !existing.commissionRecorded && Boolean(existing.approvedReason))
+    ) {
+      throw new AppError("Earnings have already been rejected", 409);
+    }
+    throw new AppError("Unable to update earnings approval state", 409);
+  }
+
+  // Also update the ServiceRequest with total earnings
+  sr.totalTechnicianEarnings = report.totalEarnings;
+  sr.labourUnits = report.assignedLabourUnits;
+  sr.servicingCharge = report.servicingChargeAtSubmission;
+  await sr.save();
+
+  const auditRecorded = await recordAudit({
+    actorId: req.user._id,
+    actorRole: req.user.role,
+    action: approved ? "EARNINGS_APPROVED" : "EARNINGS_REJECTED",
+    entityType: "CompletionReport",
+    entityId: report._id.toString(),
+    newValues: {
+      adminApproved: approved,
+      totalEarnings: report.totalEarnings,
+      fixedLabourPayment: report.fixedLabourPayment,
+      servicingCommission: report.servicingCommission,
+    },
+    isSuperAdminOverride: req.user.role === "super_admin",
+    ip: req.ip || "",
+  });
+  if (!auditRecorded) {
+    console.error(
+      JSON.stringify({
+        level: "error",
+        event: "EARNINGS_AUDIT_LOG_FAILED",
+        requestId: sr._id.toString(),
+        reportId: report._id.toString(),
+        actorId: req.user._id.toString(),
+        action: approved ? "EARNINGS_APPROVED" : "EARNINGS_REJECTED",
+      })
+    );
+  }
+
+  await notifyUser({
+    userId: report.technicianId,
+    type: approved ? "EARNINGS_APPROVED" : "EARNINGS_REJECTED",
+    title: approved ? `Earnings Approved for ${sr.requestId}` : `Earnings Rejected for ${sr.requestId}`,
+    message: approved
+      ? `Your earnings of ৳${report.totalEarnings} (Fixed ৳${report.fixedLabourPayment} + 45% commission ৳${report.servicingCommission}) have been approved.`
+      : `Your earnings for ${sr.requestId} were not approved. Reason: ${report.approvedReason}`,
+    relatedRequestId: sr._id,
+  });
+
+  res.json({
+    success: true,
+    auditRecorded,
+    report,
+    earnings: {
+      fixedLabourPayment: report.fixedLabourPayment,
+      servicingCommission: report.servicingCommission,
+      totalEarnings: report.totalEarnings,
+    },
+  });
+});
+
+// --- Manager / Super Admin: Record Payment to Technician (GENAC Fix) ---
+export const recordTechnicianPayment = asyncHandler(async (req, res) => {
+  const { paymentMethod, trxId, senderNumber, notes } = z
+    .object({
+      paymentMethod: z.enum(["bKash", "Nagad", "Bank Transfer", "Cash"]),
+      trxId: z.string().trim().min(4).max(60),
+      senderNumber: z.string().trim().min(7).max(25).optional(),
+      notes: z.string().trim().max(500).optional(),
+    })
+    .parse(req.body);
+
+  const sr = await ServiceRequest.findById(req.params.id);
+  if (!sr) throw new AppError("Service request not found", 404);
+
+  const scope = getManagerCategoryFilter(req.user);
+  if (scope && sr.category !== scope) throw new AppError("Forbidden", 403);
+  if (sr.status !== "Completed" && sr.status !== "Closed") throw new AppError("Job must be Completed or Closed to record payment", 400);
+
+  await assertCompletionReportNotAmbiguous(sr._id);
+
+  let report;
+  try {
+    report = await CompletionReport.findOneAndUpdate(
+      {
+        requestId: sr._id,
+        paymentRecorded: false,
+        manualReviewRequired: { $ne: true },
+        $or: [
+          { approvalStatus: "approved", adminApproved: true },
+          // Legacy compatibility: older docs without approvalStatus that were approved
+          { approvalStatus: { $exists: false }, adminApproved: true, commissionRecorded: true },
+        ],
+      },
+      {
+        $set: {
+          paymentRecorded: true,
+          paymentTrxId: trxId,
+          paymentMethod,
+          paymentSenderNumber: senderNumber || "",
+          paymentNotes: notes || "",
+          paymentRecordedBy: req.user._id,
+          paymentRecordedAt: new Date(),
+        },
+      },
+      { new: true }
+    );
+  } catch (err) {
+    if (err?.code === 11000) {
+      throw new AppError("This TrxID has already been used", 409);
+    }
+    throw err;
+  }
+
+  if (!report) {
+    const existing = await CompletionReport.findOne({ requestId: sr._id });
+    if (!existing) throw new AppError("Completion report not found", 404);
+    if (existing.manualReviewRequired) {
+      throw new AppError(
+        "Completion report is flagged for manual review and cannot be paid automatically",
+        409
+      );
+    }
+    if (existing.paymentRecorded) {
+      throw new AppError("Payment already recorded for this job", 409);
+    }
+    if (
+      existing.approvalStatus === "rejected" ||
+      (!existing.approvalStatus && !existing.commissionRecorded && Boolean(existing.approvedReason))
+    ) {
+      throw new AppError("Rejected earnings cannot be paid", 400);
+    }
+    if (!existing.adminApproved || (existing.approvalStatus && existing.approvalStatus !== "approved")) {
+      throw new AppError("Earnings must be approved before payment can be recorded", 400);
+    }
+    throw new AppError("Unable to record technician payment", 409);
+  }
+
+  const auditRecorded = await recordAudit({
+    actorId: req.user._id,
+    actorRole: req.user.role,
+    action: "TECHNICIAN_PAYMENT_RECORDED",
+    entityType: "CompletionReport",
+    entityId: report._id.toString(),
+    newValues: {
+      paymentRecorded: true,
+      paymentMethod,
+      trxId,
+      amount: report.totalEarnings,
+    },
+    isSuperAdminOverride: req.user.role === "super_admin",
+    ip: req.ip || "",
+  });
+  if (!auditRecorded) {
+    console.error(
+      JSON.stringify({
+        level: "error",
+        event: "PAYMENT_AUDIT_LOG_FAILED",
+        requestId: sr._id.toString(),
+        reportId: report._id.toString(),
+        actorId: req.user._id.toString(),
+        action: "TECHNICIAN_PAYMENT_RECORDED",
+      })
+    );
+  }
+
+  await notifyUser({
+    userId: report.technicianId,
+    type: "PAYMENT_RECORDED",
+    title: `Payment Recorded for ${sr.requestId}`,
+    message: `Payment of ৳${report.totalEarnings} has been recorded via ${paymentMethod} (TrxID: ${trxId}).`,
+    relatedRequestId: sr._id,
+  });
+
+  res.json({ success: true, auditRecorded, report });
+});
+
 // Manager: technicians qualified for the manager's category, currently active
 export const listAssignableTechnicians = asyncHandler(async (req, res) => {
   const scope = getManagerCategoryFilter(req.user);
   const filter = { role: "technician", isActive: true };
   if (scope) filter.techQualifications = scope;
 
-  const technicians = await User.find(filter)
-    .select("name phone techQualifications techAvailability")
-    .sort({ name: 1 });
+  const rows = await User.find(filter)
+    .select("name phone techQualifications techAvailability profilePhotoKey")
+    .sort({ name: 1 })
+    .lean();
+
+  const technicians = rows.map(({ profilePhotoKey, ...rest }) => ({
+    ...rest,
+    hasProfilePhoto: Boolean(profilePhotoKey),
+    profilePhotoUrl: profilePhotoKey
+      ? `/api/bookings/technicians/${rest._id}/photo`
+      : null,
+  }));
   res.json({ success: true, technicians });
 });
 
@@ -769,6 +1130,9 @@ export const createStaffBooking = asyncHandler(async (req, res) => {
     estimatedDurationMinutes: data.estimatedDurationMinutes,
     visitFeeAmount: data.bookingType === "emergency" ? settings.emergencyVisitFee : settings.scheduledVisitFee,
     visitFeePayment: { status: "verified", verifiedBy: req.user._id, verifiedAt: new Date() },
+    attachmentCount: 0,
+    attachmentTotalBytes: 0,
+    attachmentQuotaInitialized: true,
     statusHistory: [
       { status: "Approved", changedBy: req.user._id, changedAt: new Date(), note: "Created by staff" },
     ],

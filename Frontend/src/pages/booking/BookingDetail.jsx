@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import { api } from "../../api/client";
 import StatusBadge from "../../components/StatusBadge";
+import JobAttachmentsPanel from "../../components/portal/JobAttachmentsPanel";
 
 function formatDhaka(iso) {
   if (!iso) return "—";
@@ -365,6 +366,18 @@ export default function BookingDetail() {
               )}
             </div>
           ))}
+        </div>
+      )}
+
+      {(booking.attachments?.length > 0 || booking.beforeInspectionNotes || booking.finalCondition) && (
+        <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm">
+          <JobAttachmentsPanel
+            bookingId={booking._id}
+            canEdit={false}
+            beforeInspectionNotes={booking.beforeInspectionNotes || ""}
+            finalCondition={booking.finalCondition || ""}
+            attachments={booking.attachments || []}
+          />
         </div>
       )}
 

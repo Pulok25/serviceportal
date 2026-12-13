@@ -39,7 +39,7 @@ catalogRouter.delete("/parts/:id", authorizeRoles("super_admin"), deactivatePart
 catalogRouter.post("/parts/:id/adjust-stock", authorizeRoles("super_admin"), adjustPartStock);
 catalogRouter.get(
   "/stock-movements",
-  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  authorizeRoles("ac_manager", "generator_manager", "owner", "super_admin"),
   listStockMovements
 );
 

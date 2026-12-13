@@ -34,6 +34,9 @@ export async function authenticate(req, res, next) {
     if (!user || !user.isActive || user.tokenVersion !== payload.tv) {
       return next(new AppError("Account is inactive or session revoked", 401));
     }
+    if (payload.role && payload.role !== user.role) {
+      return next(new AppError("Session role mismatch; please sign in again", 401));
+    }
 
     req.user = user;
     req.session = session;
@@ -63,10 +66,10 @@ export function isManager(user) {
 
 /**
  * Resolves the equipment category a manager is allowed to access.
- * Super Admin has access to all categories (returns null).
+ * Super Admin and Owner have access to all categories (returns null).
  */
 export function getManagerCategoryFilter(user) {
-  if (user.role === "super_admin") return null;
+  if (user.role === "super_admin" || user.role === "owner") return null;
   if (user.role === "ac_manager") return "AC";
   if (user.role === "generator_manager") return "Generator";
   return user.categoryScope || null;

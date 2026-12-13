@@ -4,6 +4,7 @@ import StatusBadge from "../../components/StatusBadge";
 import InventoryPanel from "../../components/portal/InventoryPanel";
 import ProcurementPanel from "../../components/portal/ProcurementPanel";
 import BusinessOpsPanel from "../../components/portal/BusinessOpsPanel";
+import TechnicianAvatar from "../../components/portal/TechnicianAvatar";
 
 const TABS = [
   { key: "", label: "All" },
@@ -351,6 +352,20 @@ export default function ManagerConsole() {
                       ))}
                     </select>
                   </label>
+                  {assignTech && (() => {
+                    const chosen = technicians.find((t) => t._id === assignTech);
+                    return chosen ? (
+                      <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-surface-muted border border-surface-border text-xs">
+                        <TechnicianAvatar technician={chosen} size="sm" />
+                        <div>
+                          <div className="font-semibold text-ink-primary">{chosen.name}</div>
+                          <div className="text-ink-secondary">
+                            {chosen.techAvailability} · {(chosen.techQualifications || []).join(", ")}
+                          </div>
+                        </div>
+                      </div>
+                    ) : null;
+                  })()}
                   {s === "Assigned" && (
                     <input
                       value={reassignReason}

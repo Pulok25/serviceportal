@@ -23,7 +23,9 @@ export async function recordAudit({
       isSuperAdminOverride,
       ip,
     });
+    return true;
   } catch (err) {
     console.error("Failed to write audit log:", err?.message);
+    return false;
   }
 }

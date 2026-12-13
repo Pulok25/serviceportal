@@ -5,6 +5,7 @@ export const ROLES = [
   "technician",
   "ac_manager",
   "generator_manager",
+  "owner",
   "super_admin",
 ];
 
@@ -43,6 +44,13 @@ const userSchema = new mongoose.Schema(
       enum: TECH_AVAILABILITIES,
       default: "Available",
     },
+    profilePhotoKey: { type: String, default: "" },
+    profilePhotoProvider: {
+      type: String,
+      enum: ["s3", "local_private", ""],
+      default: "",
+    },
+    profilePhotoMimeType: { type: String, default: "" },
 
     // Account status & immediate revocation (FR-05, NFR-03)
     isActive: { type: Boolean, default: true, index: true },

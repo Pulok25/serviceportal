@@ -17,12 +17,12 @@ invoiceRouter.use(authenticate);
 
 invoiceRouter.get(
   "/",
-  authorizeRoles("customer", "ac_manager", "generator_manager", "super_admin"),
+  authorizeRoles("customer", "ac_manager", "generator_manager", "owner", "super_admin"),
   listInvoices
 );
 invoiceRouter.get(
   "/:id",
-  authorizeRoles("customer", "ac_manager", "generator_manager", "super_admin"),
+  authorizeRoles("customer", "ac_manager", "generator_manager", "owner", "super_admin"),
   getInvoiceById
 );
 invoiceRouter.post(

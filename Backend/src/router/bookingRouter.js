@@ -18,23 +18,59 @@ import {
   listAssignableTechnicians,
   createStaffBooking,
   updateJobStatus,
+  approveTechnicianEarnings,
+  recordTechnicianPayment,
 } from "../controllers/requestController.js";
+import {
+  uploadMiddleware,
+  listJobAttachments,
+  uploadJobAttachments,
+  updateJobStageNotes,
+  getJobAttachmentContent,
+  deleteJobAttachment,
+} from "../controllers/attachmentController.js";
+import { getTechnicianPhoto } from "../controllers/technicianPhotoController.js";
 import { authenticate, authorizeRoles } from "../middleware/auth.js";
 
 const bookingRouter = Router();
 
 bookingRouter.use(authenticate);
 
-// Manager: technicians eligible for assignment (must be registered before "/:id")
+// Manager / Owner: technicians eligible for assignment (must be registered before "/:id")
 bookingRouter.get(
   "/technicians",
-  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  authorizeRoles("ac_manager", "generator_manager", "owner", "super_admin"),
   listAssignableTechnicians
+);
+bookingRouter.get(
+  "/technicians/:id/photo",
+  authorizeRoles("ac_manager", "generator_manager", "owner", "super_admin", "technician"),
+  getTechnicianPhoto
 );
 
 // Shared role-scoped listing & detail
 bookingRouter.get("/", listRequests);
 bookingRouter.get("/:id", getRequestById);
+
+// Job Before/After Attachments (private object storage, RBAC-protected)
+bookingRouter.get("/:id/attachments", listJobAttachments);
+bookingRouter.post(
+  "/:id/attachments",
+  authorizeRoles("technician"),
+  uploadMiddleware,
+  uploadJobAttachments
+);
+bookingRouter.patch(
+  "/:id/stage-notes",
+  authorizeRoles("technician"),
+  updateJobStageNotes
+);
+bookingRouter.get("/:id/attachments/:attachmentId/content", getJobAttachmentContent);
+bookingRouter.delete(
+  "/:id/attachments/:attachmentId",
+  authorizeRoles("technician", "super_admin"),
+  deleteJobAttachment
+);
 
 // Customer actions
 bookingRouter.post("/", authorizeRoles("customer"), createBooking);
@@ -83,6 +119,20 @@ bookingRouter.post(
   "/:id/close",
   authorizeRoles("ac_manager", "generator_manager", "super_admin"),
   verifyAndClose
+);
+
+// Manager / Super Admin: Approve technician earnings (GENAC Fix)
+bookingRouter.post(
+  "/:id/approve-earnings",
+  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  approveTechnicianEarnings
+);
+
+// Manager / Super Admin: Record technician payment (GENAC Fix)
+bookingRouter.post(
+  "/:id/record-payment",
+  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  recordTechnicianPayment
 );
 
 // Technician actions

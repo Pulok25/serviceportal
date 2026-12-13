@@ -18,7 +18,7 @@ equipmentRouter.use(authenticate);
 // Staff routes (registered before /:id)
 equipmentRouter.get(
   "/all",
-  authorizeRoles("ac_manager", "generator_manager", "super_admin"),
+  authorizeRoles("ac_manager", "generator_manager", "owner", "super_admin"),
   listAllEquipment
 );
 equipmentRouter.post(
@@ -42,7 +42,7 @@ equipmentRouter.patch(
 );
 equipmentRouter.get(
   "/:id/history",
-  authorizeRoles("customer", "ac_manager", "generator_manager", "super_admin"),
+  authorizeRoles("customer", "ac_manager", "generator_manager", "owner", "super_admin"),
   getEquipmentHistory
 );
 equipmentRouter.delete("/:id", authorizeRoles("customer"), archiveEquipment);

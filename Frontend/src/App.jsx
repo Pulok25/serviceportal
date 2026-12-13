@@ -18,6 +18,7 @@ const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const ManagerConsole = lazy(() => import("./pages/manager/ManagerConsole"));
 const TechConsole = lazy(() => import("./pages/tech/TechConsole"));
+const OwnerConsole = lazy(() => import("./pages/owner/OwnerConsole"));
 const AdminConsole = lazy(() => import("./pages/admin/AdminConsole"));
 const CustomerOverview = lazy(() => import("./pages/booking/CustomerOverview"));
 const EquipmentPage = lazy(() => import("./pages/booking/EquipmentPage"));
@@ -131,6 +132,14 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={["ac_manager", "generator_manager"]}>
                     <ManagerConsole />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/owner/*"
+                element={
+                  <ProtectedRoute allowedRoles={["owner"]}>
+                    <OwnerConsole />
                   </ProtectedRoute>
                 }
               />

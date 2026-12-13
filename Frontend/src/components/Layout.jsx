@@ -7,6 +7,7 @@ import logoImg from "../../Assets/logo.jpg";
 function roleHomePath(role) {
   if (role === "technician") return "/tech";
   if (role === "ac_manager" || role === "generator_manager") return "/manager";
+  if (role === "owner") return "/owner";
   if (role === "super_admin") return "/admin";
   return "/dashboard";
 }

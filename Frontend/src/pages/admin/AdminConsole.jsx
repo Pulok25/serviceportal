@@ -36,9 +36,11 @@ import ProcurementPanel from "../../components/portal/ProcurementPanel";
 import BusinessOpsPanel from "../../components/portal/BusinessOpsPanel";
 import AdminProductModal from "../../components/admin/AdminProductModal";
 import AdminServiceModal from "../../components/admin/AdminServiceModal";
+import TechnicianAvatar from "../../components/portal/TechnicianAvatar";
 
 const ROLE_LABEL = {
   super_admin: "Super Admin",
+  owner: "Owner",
   ac_manager: "AC Manager",
   generator_manager: "Generator Manager",
   technician: "Technician",
@@ -92,6 +94,7 @@ export default function AdminConsole() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [photoVersion, setPhotoVersion] = useState(0);
 
   // Core data states
   const [parts, setParts] = useState([]);
@@ -255,6 +258,29 @@ export default function AdminConsole() {
       });
       await loadStaff();
     }, member.isActive ? "Account deactivated." : "Account activated.");
+  }
+
+  function uploadTechnicianPhoto(member, file) {
+    if (!file) return;
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      setError("Only JPEG, PNG, and WebP images are allowed for technician photos.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Technician profile photo must be 5 MB or smaller.");
+      return;
+    }
+    run(async () => {
+      const formData = new FormData();
+      formData.append("photo", file);
+      await api(`/api/admin/staff/${member._id}/photo`, {
+        method: "POST",
+        body: formData,
+      });
+      setPhotoVersion((v) => v + 1);
+      await loadStaff();
+    }, `Updated profile photo for ${member.name}.`);
   }
 
   function saveSettings(e) {
@@ -1316,8 +1342,15 @@ export default function AdminConsole() {
                       {staff.map((m) => (
                         <tr key={m._id}>
                           <td className="p-3.5">
-                            <div className="font-semibold text-ink-primary">{m.name}</div>
-                            <div className="text-xs text-ink-secondary">{m.email}</div>
+                            <div className="flex items-center gap-3">
+                              {m.role === "technician" && (
+                                <TechnicianAvatar technician={m} size="sm" cacheKey={photoVersion} />
+                              )}
+                              <div>
+                                <div className="font-semibold text-ink-primary">{m.name}</div>
+                                <div className="text-xs text-ink-secondary">{m.email}</div>
+                              </div>
+                            </div>
                           </td>
                           <td className="p-3.5 text-ink-secondary">{ROLE_LABEL[m.role] || m.role}</td>
                           <td className="p-3.5">
@@ -1330,16 +1363,34 @@ export default function AdminConsole() {
                             </span>
                           </td>
                           <td className="p-3.5 text-right">
-                            {m.role !== "super_admin" && (
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => toggleActive(m)}
-                                className="text-xs font-semibold text-brand hover:underline disabled:opacity-50"
-                              >
-                                {m.isActive ? "Deactivate" : "Activate"}
-                              </button>
-                            )}
+                            <div className="inline-flex items-center gap-3">
+                              {m.role === "technician" && (
+                                <label className="text-xs font-semibold text-ink-secondary hover:text-brand cursor-pointer">
+                                  {m.hasProfilePhoto ? "Change photo" : "Upload photo"}
+                                  <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                                    disabled={busy}
+                                    className="sr-only"
+                                    onChange={(e) => {
+                                      const f = e.target.files?.[0];
+                                      e.target.value = "";
+                                      uploadTechnicianPhoto(m, f);
+                                    }}
+                                  />
+                                </label>
+                              )}
+                              {m.role !== "super_admin" && (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => toggleActive(m)}
+                                  className="text-xs font-semibold text-brand hover:underline disabled:opacity-50"
+                                >
+                                  {m.isActive ? "Deactivate" : "Activate"}
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1391,6 +1442,7 @@ export default function AdminConsole() {
                     <option value="technician">Technician</option>
                     <option value="ac_manager">AC Manager</option>
                     <option value="generator_manager">Generator Manager</option>
+                    <option value="owner">Owner</option>
                   </select>
                   {form.role === "technician" && (
                     <fieldset className="text-sm text-ink-primary space-y-1 pt-1">

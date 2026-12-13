@@ -11,6 +11,11 @@ import { getSystemSettings } from "../services/settingsService.js";
 import { recordAudit } from "../services/auditService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/errors.js";
+import {
+  technicianPhotoUploadMiddleware,
+  uploadTechnicianPhoto,
+  serializeStaffUser,
+} from "../controllers/technicianPhotoController.js";
 
 const adminRouter = Router();
 
@@ -106,12 +111,18 @@ adminRouter.get(
   "/staff",
   asyncHandler(async (_req, res) => {
     const staff = await User.find({
-      role: { $in: ["ac_manager", "generator_manager", "technician", "super_admin"] },
+      role: { $in: ["ac_manager", "generator_manager", "technician", "owner", "super_admin"] },
     })
       .select("-password -resetOtp")
       .sort({ createdAt: -1 });
-    res.json({ success: true, staff });
+    res.json({ success: true, staff: staff.map(serializeStaffUser) });
   })
+);
+
+adminRouter.post(
+  "/staff/:id/photo",
+  technicianPhotoUploadMiddleware,
+  uploadTechnicianPhoto
 );
 
 adminRouter.post(
@@ -123,7 +134,7 @@ adminRouter.post(
         email: z.string().trim().email().toLowerCase(),
         password: z.string().min(8).max(128),
         phone: z.string().trim().min(7).max(25),
-        role: z.enum(["ac_manager", "generator_manager", "technician"]),
+        role: z.enum(["ac_manager", "generator_manager", "technician", "owner"]),
         techQualifications: z.array(z.enum(CATEGORIES)).optional(),
       })
       .refine(

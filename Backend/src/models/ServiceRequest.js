@@ -103,9 +103,14 @@ const serviceRequestSchema = new mongoose.Schema(
     isArchived: { type: Boolean, default: false },
     // Technician earnings calculation fields (GENAC Fix)
     // Fixed Labour Payment = labourUnits × BDT 800
-    labourUnits: { type: Number, default: 1, min: 0 }, // Number of labour units for earnings calculation
+    labourUnits: { type: Number, default: null, min: 0 }, // Explicit labour units for earnings calculation
     servicingCharge: { type: Number, default: 0, min: 0 }, // Customer's servicing charge
     totalTechnicianEarnings: { type: Number, default: 0, min: 0 }, // (labourUnits × 800) + (servicingCharge × 0.45)
+    beforeInspectionNotes: { type: String, trim: true, maxlength: 2000, default: "" },
+    finalCondition: { type: String, trim: true, maxlength: 2000, default: "" },
+    attachmentCount: { type: Number, default: 0, min: 0 },
+    attachmentTotalBytes: { type: Number, default: 0, min: 0 },
+    attachmentQuotaInitialized: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
