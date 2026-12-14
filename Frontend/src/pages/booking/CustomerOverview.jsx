@@ -175,7 +175,7 @@ export default function CustomerOverview() {
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl" role="alert">
+      <div className="bg-rose-50 border border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900/60 dark:text-rose-400 p-4 rounded-2xl" role="alert">
         {error}
       </div>
     );
@@ -183,6 +183,43 @@ export default function CustomerOverview() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-ink-primary">
+            Welcome back, {user?.name?.split(" ")[0] || "there"}
+          </h2>
+          <p className="text-sm text-ink-secondary mt-1">
+            A clear view of your equipment, service visits, and latest updates.
+          </p>
+        </div>
+        <Link
+          to="/dashboard/book"
+          className="btn-pill-primary !py-2.5 !px-5 self-start sm:self-auto"
+        >
+          <PlusCircle className="w-4 h-4" />
+          Book Service
+        </Link>
+      </div>
+
+      <div className="rounded-2xl bg-pastel-lavender/70 border border-surface-border px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 text-sm text-ink-primary">
+          <span className="w-9 h-9 rounded-xl bg-surface-card border border-surface-border flex items-center justify-center shrink-0 text-brand">
+            <Home className="w-4 h-4" />
+          </span>
+          <span>
+            {activeCount > 0
+              ? `You have ${activeCount} active service request${activeCount === 1 ? "" : "s"} to keep an eye on.`
+              : "Your service overview is up to date. Book a visit whenever you need one."}
+          </span>
+        </div>
+        <Link
+          to="/dashboard/requests"
+          className="px-3.5 py-1.5 rounded-xl bg-surface-card border border-surface-border text-xs font-semibold text-ink-primary hover:bg-surface-subtle"
+        >
+          View bookings
+        </Link>
+      </div>
+
       {/* Top Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, idx) => (
@@ -198,11 +235,11 @@ export default function CustomerOverview() {
       </div>
 
       {/* Main Dashboard Grid: 3 columns */}
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Column: Stacked Cards */}
-        <div className="lg:col-span-1 space-y-6">
+        <div className="lg:col-span-3 space-y-5">
           {/* Equipment Distribution */}
-          <BentoCard variant="white" className="h-full">
+          <BentoCard variant="mint" className="h-full">
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-base font-display font-bold text-ink-primary">
@@ -249,7 +286,7 @@ export default function CustomerOverview() {
           </BentoCard>
 
           {/* Service Status Distribution */}
-          <BentoCard variant="white" className="h-full">
+          <BentoCard variant="amber" className="h-full">
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-base font-display font-bold text-ink-primary">
@@ -356,7 +393,7 @@ export default function CustomerOverview() {
         </div>
 
         {/* Center Column: Upcoming Service Bookings */}
-        <div className="lg:col-span-1 space-y-6">
+        <div className="lg:col-span-5 space-y-5">
           <BentoCard variant="white" className="h-full flex flex-col">
             <div className="flex items-center justify-between mb-5 flex-shrink-0">
               <div>
@@ -420,8 +457,8 @@ export default function CustomerOverview() {
         </div>
 
         {/* Right Column: Recent Activity */}
-        <div className="lg:col-span-1 space-y-6">
-          <BentoCard variant="white" className="h-full flex flex-col">
+        <div className="lg:col-span-4 space-y-5">
+          <BentoCard variant="lavender" className="h-full flex flex-col">
             <div className="flex items-center justify-between mb-5 flex-shrink-0">
               <div>
                 <h3 className="text-base font-display font-bold text-ink-primary">

@@ -17,9 +17,9 @@ export default function StatCard({
   const iconTone = {
     default: "bg-surface-subtle text-ink-secondary",
     brand: "bg-brand-soft text-brand dark:text-blue-400",
-    success: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400",
-    warning: "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400",
-    danger: "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400",
+    success: "bg-pastel-mint text-emerald-700 dark:text-emerald-300",
+    warning: "bg-pastel-amber text-amber-800 dark:text-amber-300",
+    danger: "bg-pastel-rose text-rose-700 dark:text-rose-300",
   }[tone] || "bg-surface-subtle text-ink-secondary";
 
   return (

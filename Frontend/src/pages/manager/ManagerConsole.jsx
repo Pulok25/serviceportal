@@ -232,6 +232,30 @@ export default function ManagerConsole({
 
       {isJobsWorkspace && (
         <>
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-ink-primary">
+                Service Operations
+              </h2>
+              <p className="text-sm text-ink-secondary mt-1">
+                Review, dispatch, and track service work across your teams.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-xl bg-pastel-mint text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
+              <Activity className="w-4 h-4" />
+              {metrics.active} active jobs
+            </span>
+          </div>
+
+          <div className="rounded-2xl bg-pastel-lavender/70 border border-surface-border px-4 py-3 flex items-center gap-3 text-sm text-ink-primary">
+            <span className="w-9 h-9 rounded-xl bg-surface-card border border-surface-border flex items-center justify-center shrink-0 text-brand">
+              <Wrench className="w-4 h-4" />
+            </span>
+            <span className="min-w-0">
+              Dispatch desk <span className="text-ink-secondary">· Review incoming jobs and select a request to manage its workflow.</span>
+            </span>
+          </div>
+
           {/* Main 3-column bento grid matching Admin layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Column 1: Stacked metric cards (lg:col-span-3) */}
@@ -269,7 +293,7 @@ export default function ManagerConsole({
               />
 
               {/* Category Distribution Mini Card */}
-              <BentoCard variant="white" className="p-5">
+              <BentoCard variant="amber" className="p-5">
                 <h4 className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-3">
                   Service Category Split
                 </h4>
@@ -312,7 +336,7 @@ export default function ManagerConsole({
 
             {/* Column 2: Service Jobs List + Sub-tabs (lg:col-span-5) */}
             <div className="lg:col-span-5 space-y-4">
-              <BentoCard variant="white" className="p-5 sm:p-6 space-y-4">
+              <BentoCard variant="lavender" className="p-5 sm:p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="text-base font-display font-bold text-ink-primary">
@@ -336,11 +360,12 @@ export default function ManagerConsole({
                 {jobTabs.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 p-1 bg-surface-subtle rounded-2xl border border-surface-border/50">
                     {jobTabs.map((t) => {
-                      const isActive = tab === t.key || (t.key === "all" && !tab) || (t.key === "" && !tab);
+                      const tabKey = t.key ?? t.id;
+                      const isActive = tab === tabKey || (tabKey === "all" && !tab) || (tabKey === "" && !tab);
                       return (
                         <button
-                          key={t.key}
-                          onClick={() => setTab(t.key === "all" ? "" : t.key)}
+                          key={tabKey}
+                          onClick={() => setTab(tabKey === "all" ? "" : tabKey)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                             isActive
                               ? "bg-surface-card text-ink-primary shadow-sm border border-surface-border"

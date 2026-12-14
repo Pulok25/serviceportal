@@ -1,6 +1,28 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronDown, ExternalLink, LogOut, Menu, X } from "lucide-react";
+import {
+  BarChart2,
+  ChevronDown,
+  ClipboardList,
+  Cpu,
+  DollarSign,
+  ExternalLink,
+  FileText,
+  History,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  PlusCircle,
+  Settings,
+  ShoppingCart,
+  Tags,
+  UserCog,
+  Users,
+  Wrench,
+  X,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import ThemeToggle from "../ui/ThemeToggle";
 import logoImg from "../../../Assets/logo.jpg";
@@ -12,6 +34,25 @@ const ROLE_LABELS = {
   generator_manager: "Generator Manager",
   owner: "Owner Executive",
   super_admin: "Super Admin",
+};
+
+const NAV_ICONS = {
+  BarChart2,
+  ClipboardList,
+  Cpu,
+  DollarSign,
+  FileText,
+  History,
+  Home,
+  LayoutDashboard,
+  Package,
+  PlusCircle,
+  Settings,
+  ShoppingCart,
+  Tags,
+  UserCog,
+  Users,
+  Wrench,
 };
 
 export default function AppShell({
@@ -47,7 +88,8 @@ export default function AppShell({
   }
 
   function renderNavItem(item) {
-    const Icon = item.icon;
+    const itemKey = item.key ?? item.id ?? item.to ?? item.label;
+    const Icon = typeof item.icon === "string" ? NAV_ICONS[item.icon] : item.icon;
     const baseCls =
       "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150";
     const activeCls =
@@ -58,7 +100,7 @@ export default function AppShell({
     if (item.to) {
       return (
         <NavLink
-          key={item.to}
+          key={itemKey}
           to={item.to}
           end={item.end}
           onClick={() => setSidebarOpen(false)}
@@ -72,13 +114,13 @@ export default function AppShell({
       );
     }
 
-    const isActive = activeTab === item.key;
+    const isActive = activeTab === itemKey;
     return (
       <button
-        key={item.key}
+        key={itemKey}
         type="button"
         onClick={() => {
-          onSelectTab?.(item.key);
+          onSelectTab?.(itemKey);
           setSidebarOpen(false);
         }}
         className={`${baseCls} text-left ${isActive ? activeCls : inactiveCls}`}

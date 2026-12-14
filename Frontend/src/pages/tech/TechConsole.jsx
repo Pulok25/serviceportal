@@ -118,8 +118,23 @@ export default function TechConsole() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-ink-primary">
+            My Workday
+          </h2>
+          <p className="text-sm text-ink-secondary mt-1">
+            Review assigned service jobs and keep your availability up to date.
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-xl bg-pastel-mint text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
+          <CheckCircle2 className="w-4 h-4" />
+          {metrics.assigned} assigned
+        </span>
+      </div>
+
       {/* Top Bar - Availability */}
-      <BentoCard variant="white" className="p-5 flex flex-wrap items-center justify-between gap-4">
+      <BentoCard variant="lavender" className="p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <TechnicianAvatar technician={user} size="lg" />
           <div>
@@ -132,7 +147,7 @@ export default function TechConsole() {
           <select
             value={availability}
             onChange={(e) => changeAvailability(e.target.value)}
-            className="mt-1 block px-3 py-2 rounded-xl border border-surface-border text-sm bg-surface-card"
+            className="mt-1 block px-3 py-2 rounded-xl border border-surface-border text-sm bg-surface-card text-ink-primary"
           >
             {AVAILABILITY.map((a) => (
               <option key={a}>{a}</option>
@@ -154,7 +169,7 @@ export default function TechConsole() {
 
         {/* Column 2: Job List (lg:col-span-5) */}
         <div className="lg:col-span-5">
-            <BentoCard variant="white" className="p-5 h-full">
+            <BentoCard variant="mint" className="p-5 h-full">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="font-display font-bold text-ink-primary">Assigned Jobs</h3>
                     <button onClick={loadJobs} className="p-1.5 rounded-xl border border-surface-border text-ink-muted hover:text-ink-primary hover:bg-surface-subtle transition-colors">
@@ -192,8 +207,8 @@ export default function TechConsole() {
             <BentoCard variant="white" className="p-5 h-full space-y-4">
                 <h3 className="font-display font-bold text-ink-primary border-b border-surface-border pb-4">Job Workspace</h3>
 
-                {error && <div role="alert" className="p-3.5 rounded-2xl border border-rose-200 text-xs text-rose-700 bg-rose-50">{error}</div>}
-                {message && <div className="p-3.5 rounded-2xl border border-emerald-200 text-xs text-emerald-700 bg-emerald-50">{message}</div>}
+                {error && <div role="alert" className="p-3.5 rounded-2xl border border-rose-200 text-xs text-rose-700 bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:bg-rose-950/40">{error}</div>}
+                {message && <div className="p-3.5 rounded-2xl border border-emerald-200 text-xs text-emerald-700 bg-emerald-50 dark:border-emerald-900/60 dark:text-emerald-400 dark:bg-emerald-950/40">{message}</div>}
 
                 {!selected ? (
                     <div className="text-center py-16 text-ink-secondary text-xs">Select a job to work on it.</div>
@@ -213,9 +228,9 @@ export default function TechConsole() {
                         {s === "Inspecting" && (
                             <div className="space-y-3 pt-2">
                                 <h4 className="text-xs font-bold text-ink-primary">Diagnosis</h4>
-                                <textarea placeholder="Problem found..." value={diag.problemFound} onChange={(e) => setDiag({ ...diag, problemFound: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-surface-border text-xs" rows={2} />
-                                <textarea placeholder="Root cause..." value={diag.rootCause} onChange={(e) => setDiag({ ...diag, rootCause: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-surface-border text-xs" rows={2} />
-                                <input type="number" placeholder="Estimated labour (BDT)" value={diag.estimatedLabour} onChange={(e) => setDiag({ ...diag, estimatedLabour: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-surface-border text-xs" />
+                                <textarea placeholder="Problem found..." value={diag.problemFound} onChange={(e) => setDiag({ ...diag, problemFound: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary placeholder:text-ink-muted text-xs" rows={2} />
+                                <textarea placeholder="Root cause..." value={diag.rootCause} onChange={(e) => setDiag({ ...diag, rootCause: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary placeholder:text-ink-muted text-xs" rows={2} />
+                                <input type="number" placeholder="Estimated labour (BDT)" value={diag.estimatedLabour} onChange={(e) => setDiag({ ...diag, estimatedLabour: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary placeholder:text-ink-muted text-xs" />
                                 <button disabled={busy || diag.problemFound.length < 5 || diag.rootCause.length < 5 || diag.estimatedLabour === ""} onClick={() => act("/diagnosis", { problemFound: diag.problemFound, rootCause: diag.rootCause, estimatedLabour: Number(diag.estimatedLabour), recommendedParts: [] }, "Diagnosis submitted.")} className="w-full py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-hover">
                                     Submit diagnosis
                                 </button>

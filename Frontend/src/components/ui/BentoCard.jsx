@@ -1,8 +1,9 @@
 const VARIANT_CLASSES = {
-  neutral: "bg-surface-subtle border border-transparent",
-  lavender: "bg-pastel-lavender border border-transparent",
-  mint: "bg-pastel-mint border border-transparent",
-  rose: "bg-pastel-rose border border-transparent",
+  neutral: "bg-surface-subtle border border-surface-border/70",
+  lavender: "bg-pastel-lavender border border-surface-border/70",
+  mint: "bg-pastel-mint border border-surface-border/70",
+  rose: "bg-pastel-rose border border-surface-border/70",
+  amber: "bg-pastel-amber border border-surface-border/70",
   white: "bg-surface-card border border-surface-border",
 };
 
@@ -18,7 +19,7 @@ export default function BentoCard({
   const surfaceClass = VARIANT_CLASSES[variant] || VARIANT_CLASSES.white;
   return (
     <div
-      className={`rounded-3xl p-6 sm:p-8 ${surfaceClass} ${className}`}
+      className={`rounded-2xl p-5 sm:p-6 shadow-card ${surfaceClass} ${className}`}
       {...props}
     >
       {children}

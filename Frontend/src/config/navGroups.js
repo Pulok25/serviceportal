@@ -2,11 +2,11 @@ export const CUSTOMER_NAV_GROUPS = [
   {
     label: "Dashboard",
     items: [
-      { id: "overview", label: "Overview", icon: "Home" },
-      { id: "equipment", label: "My Equipment", icon: "Cpu" },
-      { id: "book", label: "Book Service", icon: "PlusCircle" },
-      { id: "requests", label: "My Bookings", icon: "ClipboardList" },
-      { id: "quotes", label: "Quotes / Invoices / AMC", icon: "FileText" },
+      { id: "overview", to: "/dashboard", end: true, label: "Overview", icon: "Home" },
+      { id: "equipment", to: "/dashboard/equipment", label: "My Equipment", icon: "Cpu" },
+      { id: "book", to: "/dashboard/book", label: "Book Service", icon: "PlusCircle" },
+      { id: "requests", to: "/dashboard/requests", label: "My Bookings", icon: "ClipboardList" },
+      { id: "quotes", to: "/dashboard/business", label: "Quotes / Invoices / AMC", icon: "FileText" },
     ],
   },
 ];
@@ -75,12 +75,12 @@ export const SUPER_ADMIN_NAV_GROUPS = [
 // Sub-tabs for Manager's Service Jobs workspace
 export const MANAGER_JOB_TABS = [
   { id: "all", label: "All" },
-  { id: "pending", label: "Pending" },
-  { id: "assigned", label: "Assigned" },
-  { id: "in_progress", label: "In Progress" },
-  { id: "on_hold", label: "On Hold" },
-  { id: "completed", label: "Completed" },
-  { id: "cancelled", label: "Cancelled" },
+  { id: "Pending", label: "Pending" },
+  { id: "Assigned", label: "Assigned" },
+  { id: "In Progress", label: "In Progress" },
+  { id: "Waiting for Parts", label: "On Hold" },
+  { id: "Completed", label: "Completed" },
+  { id: "Cancelled", label: "Cancelled" },
 ];
 
 // Sub-tabs for Technician job detail view (handled internally in TechConsole)
