@@ -20,13 +20,17 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const ManagerConsole = lazy(() => import("./pages/manager/ManagerConsole"));
 const TechConsole = lazy(() => import("./pages/tech/TechConsole"));
 const OwnerConsole = lazy(() => import("./pages/owner/OwnerConsole"));
-const AdminConsole = lazy(() => import("./pages/admin/AdminConsole"));
+const AdminPortal = lazy(() => import("./pages/booking/AdminPortal"));
+const ManagerPortal = lazy(() => import("./pages/booking/ManagerPortal"));
+const OwnerPortal = lazy(() => import("./pages/booking/OwnerPortal"));
 const CustomerOverview = lazy(() => import("./pages/booking/CustomerOverview"));
 const EquipmentPage = lazy(() => import("./pages/booking/EquipmentPage"));
 const BookService = lazy(() => import("./pages/booking/BookService"));
 const BookingList = lazy(() => import("./pages/booking/BookingList"));
 const BookingDetail = lazy(() => import("./pages/booking/BookingDetail"));
 const CustomerBusinessPage = lazy(() => import("./pages/booking/CustomerBusinessPage"));
+const TechPortal = lazy(() => import("./pages/booking/TechPortal"));
+const CustomerPortal = lazy(() => import("./pages/booking/CustomerPortal"));
 
 function RouteFallback() {
   return (
@@ -59,74 +63,22 @@ export default function App() {
                 <Route path="/setup" element={<SetupSuperAdmin />} />
               </Route>
 
-              {/* Customer Portal */}
+              {/* Customer Portal - using unified AppShell via CustomerPortal */}
               <Route
-                path="/dashboard"
+                path="/dashboard/*"
                 element={
                   <ProtectedRoute allowedRoles={["customer"]}>
-                    <DashboardLayout>
-                      <CustomerOverview />
-                    </DashboardLayout>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/dashboard/equipment"
-                element={
-                  <ProtectedRoute allowedRoles={["customer"]}>
-                    <DashboardLayout>
-                      <EquipmentPage />
-                    </DashboardLayout>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/dashboard/book"
-                element={
-                  <ProtectedRoute allowedRoles={["customer"]}>
-                    <DashboardLayout>
-                      <BookService />
-                    </DashboardLayout>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/dashboard/requests"
-                element={
-                  <ProtectedRoute allowedRoles={["customer"]}>
-                    <DashboardLayout>
-                      <BookingList />
-                    </DashboardLayout>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/dashboard/requests/:id"
-                element={
-                  <ProtectedRoute allowedRoles={["customer"]}>
-                    <DashboardLayout>
-                      <BookingDetail />
-                    </DashboardLayout>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/dashboard/business"
-                element={
-                  <ProtectedRoute allowedRoles={["customer"]}>
-                    <DashboardLayout>
-                      <CustomerBusinessPage />
-                    </DashboardLayout>
+                    <CustomerPortal />
                   </ProtectedRoute>
                 }
               />
 
-              {/* Technician, Manager, and Super Admin portals */}
+              {/* Technician Portal - using unified AppShell via TechPortal */}
               <Route
                 path="/tech/*"
                 element={
                   <ProtectedRoute allowedRoles={["technician"]}>
-                    <TechConsole />
+                    <TechPortal />
                   </ProtectedRoute>
                 }
               />
@@ -134,7 +86,7 @@ export default function App() {
                 path="/manager/*"
                 element={
                   <ProtectedRoute allowedRoles={["ac_manager", "generator_manager"]}>
-                    <ManagerConsole />
+                    <ManagerPortal />
                   </ProtectedRoute>
                 }
               />
@@ -142,7 +94,7 @@ export default function App() {
                 path="/owner/*"
                 element={
                   <ProtectedRoute allowedRoles={["owner"]}>
-                    <OwnerConsole />
+                    <OwnerPortal />
                   </ProtectedRoute>
                 }
               />
@@ -150,7 +102,7 @@ export default function App() {
                 path="/admin/*"
                 element={
                   <ProtectedRoute allowedRoles={["super_admin"]}>
-                    <AdminConsole />
+                    <AdminPortal />
                   </ProtectedRoute>
                 }
               />

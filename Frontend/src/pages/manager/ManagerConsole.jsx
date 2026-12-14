@@ -6,15 +6,6 @@ import ProcurementPanel from "../../components/portal/ProcurementPanel";
 import BusinessOpsPanel from "../../components/portal/BusinessOpsPanel";
 import TechnicianAvatar from "../../components/portal/TechnicianAvatar";
 
-const TABS = [
-  { key: "", label: "All" },
-  { key: "Submitted", label: "Visit fee to verify" },
-  { key: "Approved", label: "Assign technician" },
-  { key: "Inspecting", label: "Awaiting diagnosis" },
-  { key: "Quote Sent", label: "Awaiting customer" },
-  { key: "Completed", label: "Ready to close" },
-];
-
 function Notice({ tone, children }) {
   const cls =
     tone === "error"
@@ -23,9 +14,15 @@ function Notice({ tone, children }) {
   return <div role="alert" className={`p-3 rounded-xl border text-sm ${cls}`}>{children}</div>;
 }
 
-export default function ManagerConsole() {
-  const [workspace, setWorkspace] = useState("requests");
-  const [tab, setTab] = useState("");
+export default function ManagerConsole({
+  initialWorkspace = "requests",
+  onWorkspaceChange,
+  initialJobTab = "",
+  onJobTabChange,
+  jobTabs = []
+}) {
+  const [workspace, setWorkspace] = useState(initialWorkspace);
+  const [tab, setTab] = useState(initialJobTab);
   const [requests, setRequests] = useState([]);
   const [selected, setSelected] = useState(null);
   const [technicians, setTechnicians] = useState([]);
@@ -64,6 +61,14 @@ export default function ManagerConsole() {
   useEffect(() => {
     loadList();
   }, [tab]);
+
+  useEffect(() => {
+    if (onWorkspaceChange) onWorkspaceChange(workspace);
+  }, [workspace, onWorkspaceChange]);
+
+  useEffect(() => {
+    if (onJobTabChange) onJobTabChange(tab);
+  }, [tab, onJobTabChange]);
 
   useEffect(() => {
     api("/api/bookings/technicians").then((r) => setTechnicians(r.technicians)).catch(() => {});
@@ -124,34 +129,6 @@ export default function ManagerConsole() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-display font-bold text-brand-navy">Manager console</h1>
-          <p className="text-sm text-slate-500">Operational management, service jobs, stock, and customer billing.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {[
-            { key: "requests", label: "Service Jobs" },
-            { key: "inventory", label: "Products & Stock" },
-            { key: "procurement", label: "Parts Requests" },
-            { key: "operations", label: "Customers, Quotes, AMC & Reports" },
-          ].map((w) => (
-            <button
-              key={w.key}
-              type="button"
-              onClick={() => setWorkspace(w.key)}
-              className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition ${
-                workspace === w.key
-                  ? "bg-ink-primary text-white border-ink-primary"
-                  : "bg-white text-ink-secondary border-surface-border hover:border-ink-primary"
-              }`}
-            >
-              {w.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {workspace === "inventory" && <InventoryPanel role="generator_manager" />}
       {workspace === "procurement" && <ProcurementPanel role="generator_manager" />}
       {workspace === "operations" && <BusinessOpsPanel role="generator_manager" />}
@@ -159,7 +136,7 @@ export default function ManagerConsole() {
       {workspace === "requests" && (
         <>
           <div className="flex flex-wrap gap-2">
-        {TABS.map((t) => (
+        {jobTabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}

@@ -99,11 +99,11 @@ export default function TechConsole() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* Availability dropdown in content area to preserve workflow */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <TechnicianAvatar technician={user} size="lg" />
           <div>
-            <h1 className="text-2xl font-display font-bold text-brand-navy">Technician workspace</h1>
             <p className="text-sm text-slate-500">Only jobs assigned to you appear here.</p>
           </div>
         </div>

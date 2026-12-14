@@ -7,7 +7,7 @@ function formatBdt(n) {
   return `৳${Number(n || 0).toLocaleString("en-BD")}`;
 }
 
-export default function OwnerConsole() {
+export default function OwnerConsole({ initialTab = "financial", onTabChange }) {
   const [financial, setFinancial] = useState(null);
   const [operational, setOperational] = useState(null);
   const [bookings, setBookings] = useState([]);
@@ -45,6 +45,10 @@ export default function OwnerConsole() {
     };
   }, []);
 
+  useEffect(() => {
+    if (onTabChange) onTabChange(initialTab);
+  }, [initialTab, onTabChange]);
+
   async function openJob(id) {
     setError("");
     try {
@@ -57,14 +61,6 @@ export default function OwnerConsole() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-display font-bold text-brand-navy">
-          Owner Executive Overview
-        </h1>
-        <p className="text-sm text-slate-500">
-          Business-wide financial &amp; operational visibility across AC and Generator services.
-        </p>
-      </div>
 
       {error && (
         <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">

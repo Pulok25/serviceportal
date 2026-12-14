@@ -85,16 +85,27 @@ function formatBdt(value) {
   return `৳ ${num.toLocaleString("en-US")}`;
 }
 
-export default function AdminConsole() {
+export default function AdminConsole({ initialTab = "dashboard", onTabChange }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [tab, setTab] = useState("dashboard");
+  const [tab, setTab] = useState(initialTab);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [photoVersion, setPhotoVersion] = useState(0);
+
+  useEffect(() => {
+    if (initialTab && initialTab !== tab) {
+      setTab(initialTab);
+    }
+  }, [initialTab]);
+
+  const changeTab = (newTab) => {
+    setTab(newTab);
+    onTabChange?.(newTab);
+  };
 
   // Core data states
   const [parts, setParts] = useState([]);
@@ -561,7 +572,7 @@ export default function AdminConsole() {
                       key={item.key}
                       type="button"
                       onClick={() => {
-                        setTab(item.key);
+                        changeTab(item.key);
                         setSidebarOpen(false);
                       }}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
@@ -610,7 +621,7 @@ export default function AdminConsole() {
               <button
                 type="button"
                 onClick={() => {
-                  setTab("settings");
+                  changeTab("settings");
                   setSidebarOpen(false);
                 }}
                 className="w-full flex items-center justify-between text-xs text-ink-primary hover:text-brand py-1 font-medium"
@@ -667,7 +678,7 @@ export default function AdminConsole() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setTab("products")}
+                      onClick={() => changeTab("products")}
                       className="px-3.5 py-1.5 rounded-xl bg-white border border-surface-border text-xs font-semibold text-ink-primary hover:bg-surface-subtle"
                     >
                       Open Catalog
@@ -797,7 +808,7 @@ export default function AdminConsole() {
                     <div className="px-5 py-2.5 border-t border-surface-border bg-surface-muted/40">
                       <button
                         type="button"
-                        onClick={() => setTab("products")}
+                        onClick={() => changeTab("products")}
                         className="text-xs font-semibold text-brand hover:underline"
                       >
                         View all {parts.length} products →
@@ -1289,7 +1300,7 @@ export default function AdminConsole() {
                           type="button"
                           onClick={() => {
                             setProductCategoryFilter(cat);
-                            setTab("products");
+                            changeTab("products");
                           }}
                           className="btn-pill-outline !py-1.5 !px-3.5 text-xs"
                         >
