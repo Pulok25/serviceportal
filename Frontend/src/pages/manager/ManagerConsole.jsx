@@ -143,7 +143,7 @@ export default function ManagerConsole({
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
               tab === t.key
                 ? "bg-brand text-white border-brand"
-                : "bg-white text-slate-700 border-surface-border hover:bg-slate-50"
+                : "bg-surface-card text-ink-primary border-surface-border hover:bg-surface-subtle"
             }`}
           >
             {t.label}
@@ -152,26 +152,26 @@ export default function ManagerConsole({
       </div>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
-        <div className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-hidden">
+        <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden">
           {loading ? (
-            <p className="p-6 text-sm text-slate-500">Loading requests...</p>
+            <p className="p-6 text-sm text-ink-secondary">Loading requests...</p>
           ) : requests.length === 0 ? (
-            <p className="p-6 text-sm text-slate-500">No requests in this view.</p>
+            <p className="p-6 text-sm text-ink-secondary">No requests in this view.</p>
           ) : (
             <ul className="divide-y divide-surface-border">
               {requests.map((r) => (
                 <li key={r._id}>
                   <button
                     onClick={() => open(r._id)}
-                    className={`w-full text-left p-4 hover:bg-slate-50 ${
+                    className={`w-full text-left p-4 hover:bg-surface-subtle ${
                       selected?._id === r._id ? "bg-brand-soft" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm font-bold text-brand-navy">{r.requestId}</span>
+                      <span className="font-mono text-sm font-bold text-ink-primary">{r.requestId}</span>
                       <StatusBadge status={r.status} />
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-ink-secondary mt-1">
                       {r.serviceType} · {r.bookingType}
                       {r.bookingType === "emergency" && (
                         <span className="ml-1.5 text-red-600 font-semibold">EMERGENCY</span>
@@ -184,19 +184,19 @@ export default function ManagerConsole({
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-surface-border shadow-sm p-6 space-y-5">
+        <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm p-6 space-y-5">
           {error && <Notice tone="error">{error}</Notice>}
           {message && <Notice>{message}</Notice>}
 
-          {!selected && <p className="text-sm text-slate-500">Select a request to act on it.</p>}
+          {!selected && <p className="text-sm text-ink-secondary">Select a request to act on it.</p>}
 
           {selected && (
             <>
               <div className="flex items-center justify-between">
-                <span className="font-mono font-bold text-brand-navy">{selected.requestId}</span>
+                <span className="font-mono font-bold text-ink-primary">{selected.requestId}</span>
                 <StatusBadge status={s} />
               </div>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-ink-secondary">
                 Visit fee: {selected.visitFeePayment?.trxId ? `TrxID ${selected.visitFeePayment.trxId}` : "not submitted"}
                 {payStatus ? ` (${payStatus})` : ""}
               </p>
@@ -235,7 +235,7 @@ export default function ManagerConsole({
                   <button
                     disabled={busy}
                     onClick={() => act("/review", { action: "under_review" }, "Marked under review.")}
-                    className="px-4 py-2 rounded-xl border border-surface-border text-sm font-semibold hover:bg-slate-50"
+                    className="px-4 py-2 rounded-xl border border-surface-border text-sm font-semibold hover:bg-surface-subtle"
                   >
                     Mark under review
                   </button>
@@ -245,7 +245,7 @@ export default function ManagerConsole({
               {(s === "Under Review" || s === "Submitted") && (
                 <div className="space-y-3 border-t border-surface-border pt-4">
                   <div className="grid sm:grid-cols-2 gap-3">
-                    <label className="block text-xs font-semibold text-slate-600">
+                    <label className="block text-xs font-semibold text-ink-secondary">
                       Scheduled time
                       <input
                         type="datetime-local"
@@ -254,7 +254,7 @@ export default function ManagerConsole({
                         className="mt-1 w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
                       />
                     </label>
-                    <label className="block text-xs font-semibold text-slate-600">
+                    <label className="block text-xs font-semibold text-ink-secondary">
                       Est. duration (mins)
                       <input
                         type="number"
@@ -286,7 +286,7 @@ export default function ManagerConsole({
                     >
                       Approve
                     </button>
-                    <p className="text-xs text-slate-500">Approval needs a verified visit fee.</p>
+                    <p className="text-xs text-ink-secondary">Approval needs a verified visit fee.</p>
                   </div>
                   <div className="flex gap-2">
                     <input
@@ -314,7 +314,7 @@ export default function ManagerConsole({
 
               {(s === "Approved" || s === "Assigned") && (
                 <div className="space-y-3 border-t border-surface-border pt-4">
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Technician
                     <select
                       value={assignTech}
@@ -371,14 +371,14 @@ export default function ManagerConsole({
               )}
 
               {s === "Inspecting" && (
-                <p className="text-sm text-slate-600 border-t border-surface-border pt-4">
+                <p className="text-sm text-ink-secondary border-t border-surface-border pt-4">
                   Waiting for the technician's diagnosis report.
                 </p>
               )}
 
               {(s === "Inspecting" || s === "Quote Sent") && (
                 <div className="space-y-3 border-t border-surface-border pt-4">
-                  <h3 className="text-sm font-bold text-brand-navy">Quotation</h3>
+                  <h3 className="text-sm font-bold text-ink-primary">Quotation</h3>
                   {quoteItems.map((line, i) => (
                     <div key={i} className="flex gap-2">
                       <select
@@ -405,7 +405,7 @@ export default function ManagerConsole({
                   <button onClick={addQuoteLine} className="text-xs font-semibold text-brand">
                     + Add part
                   </button>
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block text-xs font-semibold text-ink-secondary">
                     Labour charge (BDT)
                     <input
                       type="number"

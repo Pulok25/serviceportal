@@ -104,10 +104,10 @@ export default function TechConsole() {
         <div className="flex items-center gap-3.5">
           <TechnicianAvatar technician={user} size="lg" />
           <div>
-            <p className="text-sm text-slate-500">Only jobs assigned to you appear here.</p>
+            <p className="text-sm text-ink-secondary">Only jobs assigned to you appear here.</p>
           </div>
         </div>
-        <label className="text-xs font-semibold text-slate-600">
+        <label className="text-xs font-semibold text-ink-secondary">
           Availability
           <select
             value={availability}
@@ -125,24 +125,24 @@ export default function TechConsole() {
       {message && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">{message}</div>}
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
-        <div className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-hidden">
+        <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden">
           {loading ? (
-            <p className="p-6 text-sm text-slate-500">Loading jobs...</p>
+            <p className="p-6 text-sm text-ink-secondary">Loading jobs...</p>
           ) : jobs.length === 0 ? (
-            <p className="p-6 text-sm text-slate-500">No assigned jobs.</p>
+            <p className="p-6 text-sm text-ink-secondary">No assigned jobs.</p>
           ) : (
             <ul className="divide-y divide-surface-border">
               {jobs.map((j) => (
                 <li key={j._id}>
                   <button
                     onClick={() => openJob(j._id)}
-                    className={`w-full text-left p-4 hover:bg-slate-50 ${selected?._id === j._id ? "bg-brand-soft" : ""}`}
+                    className={`w-full text-left p-4 hover:bg-surface-subtle ${selected?._id === j._id ? "bg-brand-soft" : ""}`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm font-bold text-brand-navy">{j.requestId}</span>
+                      <span className="font-mono text-sm font-bold text-ink-primary">{j.requestId}</span>
                       <StatusBadge status={j.status} />
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-ink-secondary mt-1">
                       {j.serviceType} · {j.bookingType}
                     </p>
                   </button>
@@ -152,13 +152,13 @@ export default function TechConsole() {
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-surface-border shadow-sm p-6 space-y-5">
-          {!selected && <p className="text-sm text-slate-500">Select a job to work on it.</p>}
+        <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm p-6 space-y-5">
+          {!selected && <p className="text-sm text-ink-secondary">Select a job to work on it.</p>}
 
           {selected && (
             <>
               <div className="flex items-center justify-between">
-                <span className="font-mono font-bold text-brand-navy">{selected.requestId}</span>
+                <span className="font-mono font-bold text-ink-primary">{selected.requestId}</span>
                 <StatusBadge status={s} />
               </div>
 
@@ -174,7 +174,7 @@ export default function TechConsole() {
 
               {s === "Inspecting" && (
                 <div className="space-y-3 border-t border-surface-border pt-4">
-                  <h3 className="text-sm font-bold text-brand-navy">Diagnosis report</h3>
+                  <h3 className="text-sm font-bold text-ink-primary">Diagnosis report</h3>
                   <textarea
                     placeholder="What is wrong with the equipment?"
                     value={diag.problemFound}
@@ -220,7 +220,7 @@ export default function TechConsole() {
 
               {s === "In Progress" && (
                 <div className="space-y-3 border-t border-surface-border pt-4">
-                  <h3 className="text-sm font-bold text-brand-navy">Log installed part</h3>
+                  <h3 className="text-sm font-bold text-ink-primary">Log installed part</h3>
                   <select
                     value={part.partId}
                     onChange={(e) => setPart({ ...part, partId: e.target.value })}
@@ -239,7 +239,7 @@ export default function TechConsole() {
                     onChange={(e) => setPart({ ...part, serialOrBatchNumber: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-surface-border text-sm"
                   />
-                  <label className="flex items-center gap-2 text-sm text-slate-600">
+                  <label className="flex items-center gap-2 text-sm text-ink-secondary">
                     <input
                       type="checkbox"
                       checked={part.oldPartReturnedToCustomer}
@@ -250,13 +250,13 @@ export default function TechConsole() {
                   <button
                     disabled={busy || !part.partId || !part.serialOrBatchNumber}
                     onClick={() => act("/parts", part, "Part recorded.")}
-                    className="px-4 py-2 rounded-xl border border-surface-border text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl border border-surface-border text-sm font-semibold hover:bg-surface-subtle disabled:opacity-50"
                   >
                     Record part
                   </button>
 
                   <div className="space-y-3 border-t border-surface-border pt-4">
-                    <h3 className="text-sm font-bold text-brand-navy">Request parts for this job</h3>
+                    <h3 className="text-sm font-bold text-ink-primary">Request parts for this job</h3>
                     <div className="flex gap-2">
                       <input
                         placeholder="Part name / OEM #"
@@ -295,7 +295,7 @@ export default function TechConsole() {
                             setBusy(false);
                           }
                         }}
-                        className="px-3 py-2 rounded-xl border border-surface-border text-xs font-semibold hover:bg-slate-50"
+                        className="px-3 py-2 rounded-xl border border-surface-border text-xs font-semibold hover:bg-surface-subtle"
                       >
                         Request
                       </button>
@@ -303,11 +303,11 @@ export default function TechConsole() {
                   </div>
 
                   <div className="space-y-3 border-t border-surface-border pt-4">
-                    <h3 className="text-sm font-bold text-brand-navy">Completion report</h3>
+                    <h3 className="text-sm font-bold text-ink-primary">Completion report</h3>
                     <div className="space-y-2">
                       <div className="grid sm:grid-cols-2 gap-2">
                         <div>
-                          <label htmlFor="labour-units" className="block text-sm font-medium text-slate-600">
+                          <label htmlFor="labour-units" className="block text-sm font-medium text-ink-secondary">
                             Labour Units (integer ≥ 0)
                           </label>
                           <input
@@ -320,10 +320,10 @@ export default function TechConsole() {
                             onChange={(e) => setLabourUnits(e.target.value)}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm"
                           />
-                          <p className="text-xs text-slate-500 mt-1">৳800 fixed payment per labour unit</p>
+                          <p className="text-xs text-ink-secondary mt-1">৳800 fixed payment per labour unit</p>
                         </div>
                         <div>
-                          <label htmlFor="servicing-charge" className="block text-sm font-medium text-slate-600">
+                          <label htmlFor="servicing-charge" className="block text-sm font-medium text-ink-secondary">
                             Servicing Charge (BDT)
                           </label>
                           <input
@@ -335,7 +335,7 @@ export default function TechConsole() {
                             onChange={(e) => setServicingCharge(e.target.value)}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm"
                           />
-                          <p className="text-xs text-slate-500 mt-1">45% commission applies to this amount</p>
+                          <p className="text-xs text-ink-secondary mt-1">45% commission applies to this amount</p>
                         </div>
                       </div>
                       <input
@@ -371,7 +371,7 @@ export default function TechConsole() {
                       const fixedLabour = validLabour ? parsedLabour * 800 : 0;
                       const commission = validCharge ? Math.round(parsedCharge * 0.45) : 0;
                       return (
-                        <div className="mt-3 p-3 rounded-xl bg-slate-50 text-sm text-slate-800">
+                        <div className="mt-3 p-3 rounded-xl bg-surface-subtle text-sm text-slate-800">
                           <div className="font-medium">
                             Fixed Labour Payment:{" "}
                             {validLabour ? `৳${fixedLabour} (${parsedLabour} × ৳800)` : "Enter labour units"}
@@ -379,7 +379,7 @@ export default function TechConsole() {
                           <div className="mt-1">
                             Servicing Commission: {validCharge ? `৳${commission}` : "Enter servicing charge"}
                           </div>
-                          <div className="mt-2 font-bold text-brand-navy">
+                          <div className="mt-2 font-bold text-ink-primary">
                             Total Technician Earnings:{" "}
                             {validLabour && validCharge ? `৳${fixedLabour + commission}` : "—"}
                           </div>
@@ -418,7 +418,7 @@ export default function TechConsole() {
               )}
 
               {(s === "Quote Sent" || s === "Pending") && (
-                <p className="text-sm text-slate-600 border-t border-surface-border pt-4">
+                <p className="text-sm text-ink-secondary border-t border-surface-border pt-4">
                   Waiting on the customer or manager. No action needed.
                 </p>
               )}
