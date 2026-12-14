@@ -26,7 +26,7 @@ export default function SegmentedTabs({
             onClick={() => onChange(opt.value)}
             className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
               active
-                ? "bg-ink-primary text-white shadow-sm"
+                ? "bg-ink-primary text-surface-canvas shadow-sm"
                 : "text-ink-secondary hover:text-ink-primary"
             }`}
           >

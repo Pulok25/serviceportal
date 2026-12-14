@@ -10,8 +10,30 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var key = "genacfix-theme";
+          var stored = localStorage.getItem(key);
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark =
+            stored === "dark" ||
+            ((!stored || stored === "system") && prefersDark);
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add("dark");
+            root.style.colorScheme = "dark";
+          } else {
+            root.classList.remove("dark");
+            root.style.colorScheme = "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-surface-canvas text-ink-primary antialiased selection:bg-pastel-lavender selection:text-ink-primary">
+  <body class="bg-surface-canvas text-ink-primary antialiased selection:bg-pastel-lavender selection:text-ink-primary transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

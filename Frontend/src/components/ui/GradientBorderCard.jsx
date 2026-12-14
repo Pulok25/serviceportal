@@ -9,7 +9,7 @@ export default function GradientBorderCard({
   return (
     <div className={`gradient-border-card shadow-float ${className}`}>
       <div
-        className={`bg-white rounded-[calc(1.5rem-2px)] p-6 sm:p-8 ${innerClassName}`}
+        className={`bg-surface-card rounded-[calc(1.5rem-2px)] p-6 sm:p-8 ${innerClassName}`}
       >
         {children}
       </div>

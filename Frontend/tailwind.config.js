@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
@@ -8,25 +9,26 @@ export default {
           navy: "#0F2744",
           DEFAULT: "#0B5FFF",
           hover: "#0046CC",
-          soft: "#EEF4FF",
+          soft: "rgb(var(--brand-soft) / <alpha-value>)",
         },
         ink: {
-          primary: "#000000",
-          secondary: "#6B6B6B",
-          muted: "#737373",
+          primary: "rgb(var(--text-primary) / <alpha-value>)",
+          secondary: "rgb(var(--text-secondary) / <alpha-value>)",
+          muted: "rgb(var(--text-muted) / <alpha-value>)",
         },
         pastel: {
-          lavender: "#EFE9FF",
-          mint: "#DFF4EC",
-          rose: "#FCE8E8",
-          amber: "#FEF3C7",
+          lavender: "rgb(var(--pastel-lavender) / <alpha-value>)",
+          mint: "rgb(var(--pastel-mint) / <alpha-value>)",
+          rose: "rgb(var(--pastel-rose) / <alpha-value>)",
+          amber: "rgb(var(--pastel-amber) / <alpha-value>)",
         },
         surface: {
-          canvas: "#FFFFFF",
-          card: "#FFFFFF",
-          subtle: "#F4F4F4",
-          muted: "#F5F5F5",
-          border: "#E5E5E5",
+          canvas: "rgb(var(--bg-canvas) / <alpha-value>)",
+          app: "rgb(var(--bg-app) / <alpha-value>)",
+          card: "rgb(var(--bg-card) / <alpha-value>)",
+          subtle: "rgb(var(--bg-subtle) / <alpha-value>)",
+          muted: "rgb(var(--bg-muted) / <alpha-value>)",
+          border: "rgb(var(--border-subtle) / <alpha-value>)",
         },
       },
       fontFamily: {
@@ -36,7 +38,8 @@ export default {
         mono: ['"JetBrains Mono"', "monospace"],
       },
       boxShadow: {
-        float: "0 12px 32px rgba(0, 0, 0, 0.08)",
+        card: "var(--shadow-card)",
+        float: "var(--shadow-float)",
       },
       keyframes: {
         marquee: {

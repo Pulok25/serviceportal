@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Menu, X, PhoneCall, LogOut, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import ThemeToggle from "./ui/ThemeToggle";
 import logoImg from "../../Assets/logo.jpg";
 
 function roleHomePath(role) {
@@ -15,12 +16,7 @@ function roleHomePath(role) {
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  if (location.pathname.startsWith("/admin")) {
-    return <>{children}</>;
-  }
 
   async function handleLogout() {
     await logout();
@@ -37,7 +33,7 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-surface-canvas text-ink-primary">
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-surface-border">
+      <header className="sticky top-0 z-40 bg-surface-card/95 backdrop-blur border-b border-surface-border">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-[68px] flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-3 lg:gap-5 min-w-0">
             <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -86,6 +82,7 @@ export default function Layout({ children }) {
           </div>
 
           <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+            <ThemeToggle />
             {user ? (
               <>
                 <Link
@@ -122,6 +119,7 @@ export default function Layout({ children }) {
           </div>
 
           <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle />
             {user ? (
               <Link
                 to={roleHomePath(user.role)}
@@ -150,7 +148,7 @@ export default function Layout({ children }) {
         </div>
 
         {mobileOpen && (
-          <div className="lg:hidden border-t border-surface-border bg-white px-4 py-5 space-y-2">
+          <div className="lg:hidden border-t border-surface-border bg-surface-card px-4 py-5 space-y-2">
             <NavLink
               to="/"
               end
@@ -177,6 +175,19 @@ export default function Layout({ children }) {
               }
             >
               Services &amp; Pricing
+            </NavLink>
+            <NavLink
+              to="/products"
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) =>
+                `block px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-surface-muted text-ink-primary font-semibold"
+                    : "text-ink-secondary hover:text-ink-primary hover:bg-surface-muted/60"
+                }`
+              }
+            >
+              Parts Catalog
             </NavLink>
             <NavLink
               to="/about"
@@ -247,9 +258,9 @@ export default function Layout({ children }) {
         )}
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">{children || <Outlet />}</main>
 
-      <footer className="bg-white border-t border-surface-border mt-20">
+      <footer className="bg-surface-card border-t border-surface-border mt-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8">
           <div className="md:col-span-5 space-y-3">
             <Link to="/" className="inline-flex items-center gap-2.5 text-ink-primary font-display font-bold text-lg">

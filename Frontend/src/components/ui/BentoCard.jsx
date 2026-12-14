@@ -3,11 +3,11 @@ const VARIANT_CLASSES = {
   lavender: "bg-pastel-lavender border border-transparent",
   mint: "bg-pastel-mint border border-transparent",
   rose: "bg-pastel-rose border border-transparent",
-  white: "bg-white border border-surface-border",
+  white: "bg-surface-card border border-surface-border",
 };
 
 /**
- * Rounded Bento container matching the reference pastel and neutral card system.
+ * Rounded Bento container matching the pastel and neutral card system.
  */
 export default function BentoCard({
   variant = "white",

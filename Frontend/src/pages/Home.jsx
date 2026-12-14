@@ -179,7 +179,7 @@ export default function Home() {
       };
 
   return (
-    <div className="bg-white text-ink-primary overflow-x-hidden font-sans">
+    <div className="bg-surface-canvas text-ink-primary overflow-x-hidden font-sans">
       {/* SaaS Hero with Announcement Badge */}
       <section className="relative pt-16 pb-20 sm:pt-24 sm:pb-32 overflow-hidden">
         {/* Background Decorative Blob */}
@@ -269,7 +269,7 @@ export default function Home() {
             transition={{ duration: 0.8, delay: 0.4, ease: EASE_EDITORIAL }}
             className="mt-20 relative max-w-5xl mx-auto"
           >
-            <div className="bg-white rounded-[2rem] border border-surface-border shadow-2xl overflow-hidden aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.4/1]">
+            <div className="bg-surface-card rounded-[2rem] border border-surface-border shadow-2xl overflow-hidden aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.4/1]">
               <img
                 src={heroImg}
                 alt="GenacFix Service"
@@ -278,7 +278,7 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
               {/* Overlapping Info Card */}
-              <div className="absolute bottom-6 left-6 right-6 sm:bottom-10 sm:left-10 p-6 sm:p-8 bg-white/95 backdrop-blur-md rounded-2xl border border-white/20 shadow-xl max-w-md hidden sm:block">
+              <div className="absolute bottom-6 left-6 right-6 sm:bottom-10 sm:left-10 p-6 sm:p-8 bg-surface-card/95 backdrop-blur-md rounded-2xl border border-surface-border shadow-xl max-w-md hidden sm:block">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="px-2.5 py-1 rounded-md bg-brand/10 text-brand text-[10px] font-bold tracking-wider uppercase">
                     Live Diagnostics
@@ -300,7 +300,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-6">Expertise in both major systems</h2>
-            <div className="inline-flex p-1 bg-white rounded-full border border-surface-border shadow-sm">
+            <div className="inline-flex p-1 bg-surface-card rounded-full border border-surface-border shadow-sm">
               <button
                 onClick={() => setActiveTab("AC")}
                 className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${activeTab === "AC" ? "bg-brand text-white shadow-md" : "text-ink-secondary hover:text-brand"}`}
@@ -324,7 +324,7 @@ export default function Home() {
               transition={{ duration: 0.5 }}
               className="space-y-6"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-surface-border text-xs font-bold text-brand uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-card border border-surface-border text-xs font-bold text-brand dark:text-blue-400 uppercase tracking-wider">
                 {activeTab === "AC" ? <Snowflake className="w-3 h-3" /> : <Zap className="w-3 h-3" />}
                 {activeTab === "AC" ? "HVAC Engineering" : "Power Engineering"}
               </div>
@@ -389,7 +389,7 @@ export default function Home() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((step, idx) => (
             <RevealOnScroll key={step.num} delay={idx * 100} className="h-full">
-              <div className="group h-full p-8 bg-white border border-surface-border rounded-[2rem] hover:border-brand/40 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+              <div className="group h-full p-8 bg-surface-card border border-surface-border rounded-[2rem] hover:border-brand/40 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="w-12 h-12 rounded-2xl bg-surface-muted flex items-center justify-center text-brand font-bold text-xl group-hover:bg-brand group-hover:text-white transition-colors">
                     {step.num}
@@ -442,7 +442,7 @@ export default function Home() {
                 Join 1,200+ facility managers and homeowners who trust GenacFix for transparent repair workflows.
               </p>
               <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
-                <Link to="/register" className="btn-pill-primary bg-white text-ink-primary hover:bg-neutral-200 w-full sm:w-auto px-8 py-4">
+                <Link to="/register" className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-slate-900 font-medium text-sm hover:bg-neutral-200 transition-all w-full sm:w-auto px-8 py-4">
                   Book Service Now
                 </Link>
                 {whatsappDigits && (
@@ -464,7 +464,7 @@ export default function Home() {
                 <img src={teamInstallImg} alt="Team" className="w-full h-80 object-cover" />
               </div>
               {/* Floating Badge */}
-              <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-2xl shadow-2xl border border-surface-border">
+              <div className="absolute -bottom-6 -left-6 bg-surface-card p-6 rounded-2xl shadow-2xl border border-surface-border">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-full bg-brand/10 flex items-center justify-center text-brand">
                     <ShieldCheck className="w-6 h-6" />

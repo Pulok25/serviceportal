@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import Layout from "./components/Layout";
 import DashboardLayout from "./components/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -30,31 +31,33 @@ const CustomerBusinessPage = lazy(() => import("./pages/booking/CustomerBusiness
 function RouteFallback() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-primary border-t-transparent" />
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand border-t-transparent" />
     </div>
   );
 }
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Layout>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
-              {/* Public routes */}
-              <Route path="/" element={<Home />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/products" element={<Products />} />
-              <Route path="/emergency" element={<Emergency />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/legal/agreement" element={<Legal mode="agreement" />} />
-              <Route path="/legal/privacy" element={<Legal mode="privacy" />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/setup" element={<SetupSuperAdmin />} />
+              {/* Public & Auth routes wrapped in Public Layout */}
+              <Route element={<Layout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/products" element={<Products />} />
+                <Route path="/emergency" element={<Emergency />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/legal/agreement" element={<Legal mode="agreement" />} />
+                <Route path="/legal/privacy" element={<Legal mode="privacy" />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/setup" element={<SetupSuperAdmin />} />
+              </Route>
 
               {/* Customer Portal */}
               <Route
@@ -155,8 +158,8 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
-        </Layout>
-      </AuthProvider>
-    </BrowserRouter>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
