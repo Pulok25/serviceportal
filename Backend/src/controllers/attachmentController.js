@@ -118,7 +118,7 @@ export const uploadJobAttachments = asyncHandler(async (req, res) => {
     throw new AppError("Forbidden: only the assigned technician can upload job attachments", 403);
   }
 
-  if (!["Assigned", "Inspecting", "In Progress"].includes(sr.status)) {
+  if (!["Assigned", "Inspecting", "Inspection Report Submitted", "In Progress"].includes(sr.status)) {
     throw new AppError(
       "Attachments can only be uploaded while the job is Assigned, Inspecting, or In Progress",
       400
@@ -322,7 +322,14 @@ export const getJobAttachmentContent = asyncHandler(async (req, res) => {
   });
   if (!attachment) throw new AppError("Attachment not found", 404);
 
-  return sendPrivateAttachment(res, attachment);
+  const { download } = z
+    .object({ download: z.enum(["0", "1"]).optional() })
+    .parse(req.query);
+
+  return sendPrivateAttachment(res, attachment, {
+    download: download === "1",
+    rangeHeader: req.headers.range || "",
+  });
 });
 
 export const deleteJobAttachment = asyncHandler(async (req, res) => {
@@ -338,7 +345,10 @@ export const deleteJobAttachment = asyncHandler(async (req, res) => {
     throw new AppError("Forbidden: not authorized to delete this attachment", 403);
   }
 
-  if (isAssignedTech && !["Assigned", "Inspecting", "In Progress"].includes(sr.status)) {
+  if (
+    isAssignedTech &&
+    !["Assigned", "Inspecting", "Inspection Report Submitted", "In Progress"].includes(sr.status)
+  ) {
     throw new AppError("Cannot delete attachments after job completion", 400);
   }
 

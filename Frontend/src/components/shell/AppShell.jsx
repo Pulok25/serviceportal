@@ -142,7 +142,7 @@ export default function AppShell({
           <img
             src={logoImg}
             alt="GenacFix Logo"
-            className="w-7 h-7 rounded-lg object-contain bg-white border border-surface-border p-0.5 shrink-0"
+            className="w-7 h-7 rounded-lg object-contain bg-surface-card border border-surface-border p-0.5 shrink-0"
           />
           <span className="font-display font-bold text-sm tracking-tight text-ink-primary whitespace-nowrap">
             GENAC <span className="editorial-accent text-base">Fix</span>

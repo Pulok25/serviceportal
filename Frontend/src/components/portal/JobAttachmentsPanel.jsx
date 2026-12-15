@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Download, ExternalLink, FileText, Image, Play } from "lucide-react";
 import { api } from "../../api/client";
 
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
@@ -149,30 +150,31 @@ function StageSection({
   }
 
   const stageAttachments = (attachments || []).filter((a) => a.stage === stage);
+  const canPreview = !canEdit;
 
   return (
-    <div className="rounded-xl border border-surface-border p-4 space-y-3 bg-slate-50/50">
+    <div className="rounded-xl border border-surface-border p-4 space-y-3 bg-surface-subtle/50">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-sm font-bold text-brand-navy">{meta.title}</h4>
-        <span className="text-xs text-slate-500">
+        <h4 className="text-sm font-bold text-ink-primary">{meta.title}</h4>
+        <span className="text-xs text-ink-muted">
           {stageAttachments.length} attachment{stageAttachments.length === 1 ? "" : "s"}
         </span>
       </div>
 
       {error && (
-        <div role="alert" className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+        <div role="alert" className="p-2.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
       {success && (
-        <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-700">
+        <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-xs text-emerald-700 dark:text-emerald-300">
           {success}
         </div>
       )}
 
       {canEdit ? (
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-slate-600">
+          <label className="block text-xs font-semibold text-ink-secondary">
             {meta.descriptionLabel}
             <div className="mt-1 flex gap-2">
               <textarea
@@ -180,13 +182,13 @@ function StageSection({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={meta.descriptionPlaceholder}
-                className="flex-1 px-3 py-2 rounded-xl border border-surface-border text-xs bg-white"
+                className="flex-1 px-3 py-2 rounded-xl border border-surface-border text-xs bg-surface-card"
               />
               <button
                 type="button"
                 disabled={savingNote || !description.trim()}
                 onClick={saveDescription}
-                className="self-end px-3 py-2 rounded-xl border border-surface-border bg-white text-xs font-semibold hover:bg-slate-50 disabled:opacity-50"
+                className="self-end px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-xs font-semibold hover:bg-surface-subtle disabled:opacity-50"
               >
                 {savingNote ? "Saving..." : "Save note"}
               </button>
@@ -194,9 +196,9 @@ function StageSection({
           </label>
 
           <div className="grid sm:grid-cols-3 gap-2 pt-1">
-            <label className="block text-xs font-medium text-slate-600 bg-white border border-surface-border rounded-xl p-2.5 cursor-pointer hover:bg-slate-50">
-              <span className="block font-semibold text-brand-navy">Images (multi)</span>
-              <span className="block text-[11px] text-slate-400">JPG, PNG, WebP · max 10MB</span>
+            <label className="block text-xs font-medium text-ink-secondary bg-surface-card border border-surface-border rounded-xl p-2.5 cursor-pointer hover:bg-surface-subtle">
+              <span className="block font-semibold text-ink-primary">Images (multi)</span>
+              <span className="block text-[11px] text-ink-muted">JPG, PNG, WebP · max 10MB</span>
               <input
                 type="file"
                 multiple
@@ -210,9 +212,9 @@ function StageSection({
               />
             </label>
 
-            <label className="block text-xs font-medium text-slate-600 bg-white border border-surface-border rounded-xl p-2.5 cursor-pointer hover:bg-slate-50">
-              <span className="block font-semibold text-brand-navy">Video</span>
-              <span className="block text-[11px] text-slate-400">MP4, WebM, MOV · max 50MB</span>
+            <label className="block text-xs font-medium text-ink-secondary bg-surface-card border border-surface-border rounded-xl p-2.5 cursor-pointer hover:bg-surface-subtle">
+              <span className="block font-semibold text-ink-primary">Video</span>
+              <span className="block text-[11px] text-ink-muted">MP4, WebM, MOV · max 50MB</span>
               <input
                 type="file"
                 accept={ACCEPT_BY_KIND.video}
@@ -225,9 +227,9 @@ function StageSection({
               />
             </label>
 
-            <label className="block text-xs font-medium text-slate-600 bg-white border border-surface-border rounded-xl p-2.5 cursor-pointer hover:bg-slate-50">
-              <span className="block font-semibold text-brand-navy">PDF / Document</span>
-              <span className="block text-[11px] text-slate-400">PDF · max 15MB</span>
+            <label className="block text-xs font-medium text-ink-secondary bg-surface-card border border-surface-border rounded-xl p-2.5 cursor-pointer hover:bg-surface-subtle">
+              <span className="block font-semibold text-ink-primary">PDF / Document</span>
+              <span className="block text-[11px] text-ink-muted">PDF · max 15MB</span>
               <input
                 type="file"
                 accept={ACCEPT_BY_KIND.document}
@@ -243,11 +245,11 @@ function StageSection({
 
           {progress !== null && (
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-slate-600">
+              <div className="flex justify-between text-[11px] text-ink-secondary">
                 <span>Uploading...</span>
                 <span>{progress}%</span>
               </div>
-              <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-surface-border rounded-full overflow-hidden">
                 <div
                   className="h-full bg-brand transition-all duration-150"
                   style={{ width: `${progress}%` }}
@@ -258,8 +260,8 @@ function StageSection({
         </div>
       ) : (
         initialDescription && (
-          <p className="text-xs text-slate-700 bg-white rounded-lg p-2.5 border border-surface-border">
-            <span className="font-semibold text-slate-500">{meta.descriptionLabel}: </span>
+          <p className="text-xs text-ink-secondary bg-surface-card rounded-lg p-2.5 border border-surface-border">
+            <span className="font-semibold text-ink-muted">{meta.descriptionLabel}: </span>
             {initialDescription}
           </p>
         )
@@ -269,52 +271,92 @@ function StageSection({
         <div className="grid sm:grid-cols-2 gap-3 pt-1">
           {stageAttachments.map((att) => {
             const url = `${API_BASE}${att.contentUrl}`;
+            const downloadUrl = `${url}${url.includes("?") ? "&" : "?"}download=1`;
             return (
               <div
                 key={att.id}
-                className="rounded-xl border border-surface-border bg-white p-2.5 space-y-2"
+                className="rounded-xl border border-surface-border bg-surface-card p-2.5 space-y-2 min-w-0"
               >
                 {att.category === "image" && (
-                  <img
-                    src={url}
-                    alt={att.originalFilename}
-                    className="w-full h-36 object-cover rounded-lg bg-slate-100"
-                    loading="lazy"
-                  />
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group block rounded-lg overflow-hidden bg-surface-subtle"
+                    aria-label={`Open ${att.originalFilename}`}
+                  >
+                    <img
+                      src={url}
+                      alt={att.originalFilename}
+                      className="w-full h-36 object-cover group-hover:opacity-90 transition-opacity"
+                      loading="lazy"
+                    />
+                  </a>
                 )}
                 {att.category === "video" && (
-                  <video
-                    src={url}
-                    controls
-                    preload="metadata"
-                    className="w-full h-36 rounded-lg bg-black"
-                  />
+                  <div className="relative">
+                    <video
+                      src={url}
+                      controls
+                      preload="metadata"
+                      className="w-full h-36 rounded-lg bg-black"
+                      aria-label={att.originalFilename}
+                    />
+                    <span className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-semibold text-white">
+                      <Play className="w-3 h-3" />
+                      Video
+                    </span>
+                  </div>
                 )}
                 {att.category === "document" && (
                   <a
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-surface-border text-xs font-semibold text-brand hover:underline"
+                    className="flex min-h-36 items-center justify-center gap-2 rounded-lg bg-surface-subtle border border-surface-border text-xs font-semibold text-brand hover:bg-surface-border/60 transition-colors"
                   >
-                    <span>PDF Document</span>
-                    <span>Open</span>
+                    <FileText className="w-6 h-6" />
+                    <span>Open PDF</span>
                   </a>
                 )}
 
-                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <span className="truncate" title={att.originalFilename}>
-                    {att.originalFilename} ({formatBytes(att.sizeBytes)})
-                  </span>
-                  {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(att.id)}
-                      className="text-rose-600 hover:underline font-semibold shrink-0"
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2 text-[11px] text-ink-muted">
+                    <span className="truncate" title={att.originalFilename}>
+                      {att.originalFilename}
+                    </span>
+                    <span className="shrink-0">{formatBytes(att.sizeBytes)}</span>
+                  </div>
+                  <div className="flex items-center justify-end gap-2">
+                    {canPreview && (
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2 py-1 text-[11px] font-semibold text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+                      >
+                        {att.category === "image" ? <Image className="w-3 h-3" /> : <ExternalLink className="w-3 h-3" />}
+                        Preview
+                      </a>
+                    )}
+                    <a
+                      href={downloadUrl}
+                      download={att.originalFilename}
+                      className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2 py-1 text-[11px] font-semibold text-brand hover:bg-brand-soft"
                     >
-                      Remove
-                    </button>
-                  )}
+                      <Download className="w-3 h-3" />
+                      Download
+                    </a>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(att.id)}
+                        className="text-rose-600 dark:text-rose-400 hover:underline font-semibold shrink-0 text-[11px]"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );
@@ -335,7 +377,7 @@ export default function JobAttachmentsPanel({
 }) {
   return (
     <div className="space-y-3 border-t border-surface-border pt-4">
-      <h3 className="text-sm font-bold text-brand-navy">
+      <h3 className="text-sm font-bold text-ink-primary">
         Before &amp; After Inspection Evidence
       </h3>
       <StageSection

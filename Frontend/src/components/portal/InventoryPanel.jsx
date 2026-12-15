@@ -136,7 +136,7 @@ export default function InventoryPanel({ role }) {
           className={`px-4 py-1.5 rounded-full text-xs font-medium border ${
             subTab === "catalog"
               ? "bg-ink-primary text-white border-ink-primary"
-              : "bg-white text-ink-secondary border-surface-border"
+              : "bg-surface-card text-ink-secondary border-surface-border"
           }`}
         >
           Products &amp; Stock ({parts.length})
@@ -147,21 +147,21 @@ export default function InventoryPanel({ role }) {
           className={`px-4 py-1.5 rounded-full text-xs font-medium border ${
             subTab === "movements"
               ? "bg-ink-primary text-white border-ink-primary"
-              : "bg-white text-ink-secondary border-surface-border"
+              : "bg-surface-card text-ink-secondary border-surface-border"
           }`}
         >
           Stock Movements ({movements.length})
         </button>
       </div>
 
-      {error && <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>}
-      {message && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">{message}</div>}
+      {error && <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300">{error}</div>}
+      {message && <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-sm text-emerald-700 dark:text-emerald-300">{message}</div>}
 
       {subTab === "catalog" && (
         <div className="space-y-5">
           {isSuperAdmin && (
             <div className="grid lg:grid-cols-2 gap-5">
-              <form onSubmit={createProduct} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+              <form onSubmit={createProduct} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
                 <h3 className="font-display font-bold text-base">Add Product / Spare Part</h3>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <input required placeholder="Product Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input-rounded" />
@@ -183,7 +183,7 @@ export default function InventoryPanel({ role }) {
                 </button>
               </form>
 
-              <form onSubmit={submitAdjustment} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+              <form onSubmit={submitAdjustment} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
                 <h3 className="font-display font-bold text-base">Adjust Stock Quantity</h3>
                 <select required value={adjust.partId} onChange={(e) => setAdjust({ ...adjust, partId: e.target.value })} className="input-rounded">
                   <option value="">Select Product</option>
@@ -204,7 +204,7 @@ export default function InventoryPanel({ role }) {
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-surface-border overflow-x-auto">
+          <div className="bg-surface-card rounded-2xl border border-surface-border overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-surface-subtle text-xs uppercase text-ink-secondary">
                 <tr>
@@ -253,14 +253,14 @@ export default function InventoryPanel({ role }) {
                       <td className="p-3">{p.stockQuantity}</td>
                       <td className="p-3">{p.reservedQuantity}</td>
                       <td className="p-3">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${avail > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${avail > 0 ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300" : "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"}`}>
                           {avail > 0 ? avail : "Out of Stock"}
                         </span>
                       </td>
                       <td className="p-3 font-semibold">৳{Number(p.unitPrice || 0).toLocaleString()}</td>
                       {isSuperAdmin && (
                         <td className="p-3">
-                          <button type="button" onClick={() => deactivateProduct(p._id)} className="text-xs text-red-600 hover:underline">
+                          <button type="button" onClick={() => deactivateProduct(p._id)} className="text-xs text-red-600 dark:text-red-400 hover:underline">
                             Deactivate
                           </button>
                         </td>
@@ -276,7 +276,7 @@ export default function InventoryPanel({ role }) {
       )}
 
       {subTab === "movements" && (
-        <div className="bg-white rounded-2xl border border-surface-border overflow-x-auto">
+        <div className="bg-surface-card rounded-2xl border border-surface-border overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-surface-subtle text-xs uppercase text-ink-secondary">
               <tr>

@@ -21,7 +21,7 @@ export default function ManagerPortal() {
       subtitle="Operational management, service jobs, stock, and customer billing"
       roleLabel="AC Manager / Generator Manager"
     >
-      <Suspense fallback={<div className="flex h-64 items-center justify-center text-slate-500">Loading Manager console…</div>}>
+      <Suspense fallback={<div className="flex h-64 items-center justify-center text-ink-muted">Loading Manager console…</div>}>
         <ManagerConsole
           initialWorkspace={activeTab}
           onWorkspaceChange={setActiveTab}

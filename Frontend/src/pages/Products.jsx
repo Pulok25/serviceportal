@@ -144,7 +144,7 @@ export default function Products() {
             className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition ${
               brand === b
                 ? "bg-ink-primary text-white border-ink-primary"
-                : "bg-white text-ink-secondary border-surface-border hover:border-ink-primary"
+                : "bg-surface-card text-ink-secondary border-surface-border hover:border-ink-primary"
             }`}
           >
             {b}
@@ -153,12 +153,12 @@ export default function Products() {
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+        <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
       {notice && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-sm text-emerald-700 dark:text-emerald-300">
           {notice}
         </div>
       )}
@@ -184,7 +184,7 @@ export default function Products() {
             return (
               <div
                 key={p._id}
-                className="bg-white rounded-2xl border border-surface-border p-5 flex flex-col justify-between gap-4 hover:shadow-sm transition"
+                className="bg-surface-card rounded-2xl border border-surface-border p-5 flex flex-col justify-between gap-4 hover:shadow-sm transition"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
@@ -194,8 +194,8 @@ export default function Products() {
                     <span
                       className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${
                         inStock
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-red-50 text-red-700"
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                          : "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"
                       }`}
                     >
                       {inStock ? <PackageCheck className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
@@ -241,7 +241,7 @@ export default function Products() {
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <form
             onSubmit={submitInquiry}
-            className="bg-white rounded-2xl border border-surface-border max-w-md w-full p-6 space-y-4 shadow-float"
+            className="bg-surface-card rounded-2xl border border-surface-border max-w-md w-full p-6 space-y-4 shadow-float"
           >
             <h3 className="font-display font-bold text-lg">
               Inquire: {inquiryTarget.name}

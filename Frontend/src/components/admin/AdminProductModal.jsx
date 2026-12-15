@@ -152,9 +152,9 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-modal-title"
-        className="bg-white rounded-3xl border border-surface-border shadow-float w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+        className="bg-surface-card rounded-3xl border border-surface-border shadow-float w-full max-w-2xl max-h-[90vh] overflow-y-auto"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-border sticky top-0 bg-white z-10 rounded-t-3xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-border sticky top-0 bg-surface-card z-10 rounded-t-3xl">
           <div>
             <h2 id="product-modal-title" className="text-lg font-display font-bold text-ink-primary">
               {isEdit ? "Edit Product" : "Add New Product"}
@@ -175,14 +175,14 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {error && (
-            <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+            <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300">
               {error}
             </div>
           )}
 
           {/* Image Upload & Preview */}
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center p-4 rounded-2xl bg-surface-muted border border-surface-border">
-            <div className="w-24 h-24 rounded-2xl bg-white border border-surface-border flex items-center justify-center overflow-hidden shrink-0">
+            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-surface-border flex items-center justify-center overflow-hidden shrink-0">
               {form.imageUrl ? (
                 <img src={form.imageUrl} alt="Product preview" className="w-full h-full object-cover" />
               ) : (
@@ -200,7 +200,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                   <button
                     type="button"
                     onClick={() => setForm((prev) => ({ ...prev, imageUrl: "" }))}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700 px-2 py-1"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:text-red-300 px-2 py-1"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Remove
@@ -212,7 +212,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="Or paste an image URL (https://...)"
                 value={form.imageUrl.startsWith("data:") ? "" : form.imageUrl}
                 onChange={(e) => setForm((prev) => ({ ...prev, imageUrl: e.target.value }))}
-                className="w-full rounded-xl bg-white border border-surface-border px-3 py-2 text-xs text-ink-primary placeholder:text-ink-secondary focus:border-ink-primary focus:outline-none"
+                className="w-full rounded-xl bg-surface-card border border-surface-border px-3 py-2 text-xs text-ink-primary placeholder:text-ink-secondary focus:border-ink-primary focus:outline-none"
               />
             </div>
           </div>
@@ -225,7 +225,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="e.g. Cummins Oil Filter LF9009"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -236,7 +236,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="Short product specifications, compatibility, or notes..."
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border resize-none"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border resize-none"
               />
             </label>
 
@@ -249,7 +249,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="0"
                 value={form.unitPrice}
                 onChange={(e) => setForm({ ...form, unitPrice: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -258,7 +258,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               >
                 <option value="Generator">Generator</option>
                 <option value="AC">AC</option>
@@ -272,7 +272,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="e.g. Cummins"
                 value={form.brand}
                 onChange={(e) => setForm({ ...form, brand: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -282,7 +282,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="e.g. GEN-LF9009"
                 value={form.sku}
                 onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -292,7 +292,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="OEM Part Number"
                 value={form.oemPartNumber}
                 onChange={(e) => setForm({ ...form, oemPartNumber: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -302,7 +302,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="Model Number"
                 value={form.modelNumber}
                 onChange={(e) => setForm({ ...form, modelNumber: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -313,7 +313,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 min={0}
                 value={form.warrantyMonths}
                 onChange={(e) => setForm({ ...form, warrantyMonths: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -324,7 +324,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="e.g. GenacFix Imports"
                 value={form.importerName}
                 onChange={(e) => setForm({ ...form, importerName: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -335,7 +335,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                 placeholder="Batch Number"
                 value={form.batchNumber}
                 onChange={(e) => setForm({ ...form, batchNumber: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -347,7 +347,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
                   min={0}
                   value={form.stockQuantity}
                   onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })}
-                  className="mt-1.5 input-rounded bg-white border-surface-border"
+                  className="mt-1.5 input-rounded bg-surface-card border-surface-border"
                 />
               </label>
             )}

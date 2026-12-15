@@ -16,7 +16,7 @@ export default function OwnerPortal() {
       subtitle="Business-wide financial & operational visibility across AC and Generator services"
       roleLabel="Owner"
     >
-      <Suspense fallback={<div className="flex h-64 items-center justify-center text-slate-500">Loading Owner console…</div>}>
+      <Suspense fallback={<div className="flex h-64 items-center justify-center text-ink-muted">Loading Owner console…</div>}>
         <OwnerConsole initialTab={activeTab} onTabChange={setActiveTab} />
       </Suspense>
     </AppShell>

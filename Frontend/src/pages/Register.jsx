@@ -55,23 +55,23 @@ export default function Register() {
 
   return (
     <div className="max-w-lg mx-auto px-4 py-12">
-      <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold text-brand-navy">Create Customer Account</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-2xl font-extrabold text-ink-primary">Create Customer Account</h1>
+          <p className="text-sm text-ink-secondary">
             Register your ACs and generators to book scheduled or emergency services.
           </p>
         </div>
 
         {generalError && (
-          <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700">
+          <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs sm:text-sm text-red-700 dark:text-red-300">
             {generalError}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label htmlFor="reg-name" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="reg-name" className="block text-sm font-medium text-ink-secondary">
               Full Name
             </label>
             <input
@@ -82,12 +82,12 @@ export default function Register() {
               onChange={(e) => updateField("name", e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
             />
-            {fieldErrors.name && <p className="text-xs text-red-600">{fieldErrors.name}</p>}
+            {fieldErrors.name && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.name}</p>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label htmlFor="reg-email" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="reg-email" className="block text-sm font-medium text-ink-secondary">
                 Email
               </label>
               <input
@@ -98,11 +98,11 @@ export default function Register() {
                 onChange={(e) => updateField("email", e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
               />
-              {fieldErrors.email && <p className="text-xs text-red-600">{fieldErrors.email}</p>}
+              {fieldErrors.email && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.email}</p>}
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="reg-phone" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="reg-phone" className="block text-sm font-medium text-ink-secondary">
                 Mobile Number
               </label>
               <input
@@ -114,12 +114,12 @@ export default function Register() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
                 placeholder="01XXXXXXXXX"
               />
-              {fieldErrors.phone && <p className="text-xs text-red-600">{fieldErrors.phone}</p>}
+              {fieldErrors.phone && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.phone}</p>}
             </div>
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="reg-address" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="reg-address" className="block text-sm font-medium text-ink-secondary">
               Primary Service Address (Dhaka)
             </label>
             <input
@@ -131,11 +131,11 @@ export default function Register() {
               className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
               placeholder="House, Road, Block, Area"
             />
-            {fieldErrors.address && <p className="text-xs text-red-600">{fieldErrors.address}</p>}
+            {fieldErrors.address && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.address}</p>}
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="reg-password" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="reg-password" className="block text-sm font-medium text-ink-secondary">
               Password (min 8 characters)
             </label>
             <input
@@ -147,16 +147,16 @@ export default function Register() {
               onChange={(e) => updateField("password", e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
             />
-            {fieldErrors.password && <p className="text-xs text-red-600">{fieldErrors.password}</p>}
+            {fieldErrors.password && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.password}</p>}
           </div>
 
           <div className="pt-1 space-y-1">
-            <label className="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-xs text-ink-secondary cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.acceptAgreement}
                 onChange={(e) => updateField("acceptAgreement", e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-brand focus:ring-brand"
+                className="mt-0.5 rounded border-surface-border text-brand focus:ring-brand"
               />
               <span>
                 I accept the{" "}
@@ -171,7 +171,7 @@ export default function Register() {
               </span>
             </label>
             {fieldErrors.acceptAgreement && (
-              <p className="text-xs text-red-600">{fieldErrors.acceptAgreement}</p>
+              <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.acceptAgreement}</p>
             )}
           </div>
 
@@ -184,7 +184,7 @@ export default function Register() {
           </button>
         </form>
 
-        <p className="text-xs text-center text-slate-600">
+        <p className="text-xs text-center text-ink-secondary">
           Already registered?{" "}
           <Link to="/login" className="text-brand font-semibold hover:underline">
             Sign in

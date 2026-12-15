@@ -40,7 +40,7 @@ export default function Layout({ children }) {
               <img
                 src={logoImg}
                 alt="GenacFix Logo"
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-contain bg-white border border-surface-border p-0.5 shrink-0"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-contain bg-surface-card border border-surface-border p-0.5 shrink-0"
               />
               <span className="font-display font-bold text-base sm:text-lg tracking-tight text-ink-primary whitespace-nowrap">
                 GENAC <span className="editorial-accent text-lg sm:text-xl">Fix</span>
@@ -70,8 +70,8 @@ export default function Layout({ children }) {
                 className={({ isActive }) =>
                   `relative py-1 inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap transition-colors ${
                     isActive
-                      ? "text-red-600 after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[2px] after:bg-red-600 after:rounded-full"
-                      : "text-red-600 hover:text-red-700"
+                      ? "text-red-600 dark:text-red-400 after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[2px] after:bg-red-600 after:rounded-full"
+                      : "text-red-600 dark:text-red-400 hover:text-red-700 dark:text-red-300"
                   }`
                 }
               >
@@ -208,8 +208,8 @@ export default function Layout({ children }) {
               className={({ isActive }) =>
                 `flex items-center gap-2 px-3.5 py-2.5 rounded-full text-sm font-semibold transition-colors ${
                   isActive
-                    ? "bg-pastel-rose text-red-700"
-                    : "text-red-600 hover:bg-pastel-rose/50"
+                    ? "bg-pastel-rose text-red-700 dark:text-red-300"
+                    : "text-red-600 dark:text-red-400 hover:bg-pastel-rose/50"
                 }`
               }
             >
@@ -267,7 +267,7 @@ export default function Layout({ children }) {
               <img
                 src={logoImg}
                 alt="GenacFix"
-                className="w-9 h-9 rounded-xl object-contain bg-white border border-surface-border p-0.5"
+                className="w-9 h-9 rounded-xl object-contain bg-surface-card border border-surface-border p-0.5"
               />
               <span>
                 GENAC <span className="editorial-accent text-xl">Fix</span>

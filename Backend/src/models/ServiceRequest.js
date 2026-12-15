@@ -7,6 +7,7 @@ export const REQUEST_STATUSES = [
   "Approved",
   "Assigned",
   "Inspecting",
+  "Inspection Report Submitted",
   "Quote Sent",
   "In Progress",
   "Waiting for Parts",
@@ -108,6 +109,18 @@ const serviceRequestSchema = new mongoose.Schema(
     totalTechnicianEarnings: { type: Number, default: 0, min: 0 }, // (labourUnits × 800) + (servicingCharge × 0.45)
     beforeInspectionNotes: { type: String, trim: true, maxlength: 2000, default: "" },
     finalCondition: { type: String, trim: true, maxlength: 2000, default: "" },
+    inspectionReportSubmittedAt: { type: Date, default: null },
+    inspectionReportSubmittedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    completionReportSubmittedAt: { type: Date, default: null },
+    completionReportSubmittedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
     attachmentCount: { type: Number, default: 0, min: 0 },
     attachmentTotalBytes: { type: Number, default: 0, min: 0 },
     attachmentQuotaInitialized: { type: Boolean, default: false },

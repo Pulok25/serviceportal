@@ -52,7 +52,7 @@ export default function SetupSuperAdmin() {
   if (checking) {
     return (
       <div className="max-w-md mx-auto px-4 py-14">
-        <div className="bg-white rounded-2xl border border-surface-border p-8 text-sm text-slate-500">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-sm text-ink-muted">
           Checking setup status...
         </div>
       </div>
@@ -62,9 +62,9 @@ export default function SetupSuperAdmin() {
   if (initialized) {
     return (
       <div className="max-w-md mx-auto px-4 py-14">
-        <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-4">
-          <h1 className="text-xl font-extrabold text-brand-navy">Super Admin Already Configured</h1>
-          <p className="text-sm text-slate-600">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-4">
+          <h1 className="text-xl font-extrabold text-ink-primary">Super Admin Already Configured</h1>
+          <p className="text-sm text-ink-secondary">
             The one-time Super Admin setup has already been completed. Please sign in to continue.
           </p>
           <Link
@@ -80,10 +80,10 @@ export default function SetupSuperAdmin() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-14">
-      <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold text-brand-navy">First-Time Super Admin Setup</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-2xl font-extrabold text-ink-primary">First-Time Super Admin Setup</h1>
+          <p className="text-sm text-ink-secondary">
             Create the initial Super Admin account. This page locks automatically once created.
           </p>
         </div>
@@ -91,7 +91,7 @@ export default function SetupSuperAdmin() {
         {error && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700"
+            className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs sm:text-sm text-red-700 dark:text-red-300"
           >
             {error}
           </div>
@@ -99,7 +99,7 @@ export default function SetupSuperAdmin() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="setup-name" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="setup-name" className="block text-sm font-medium text-ink-secondary">
               Full Name
             </label>
             <input
@@ -115,7 +115,7 @@ export default function SetupSuperAdmin() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="setup-email" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="setup-email" className="block text-sm font-medium text-ink-secondary">
               Email address
             </label>
             <input
@@ -130,7 +130,7 @@ export default function SetupSuperAdmin() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="setup-phone" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="setup-phone" className="block text-sm font-medium text-ink-secondary">
               Phone (optional)
             </label>
             <input
@@ -144,7 +144,7 @@ export default function SetupSuperAdmin() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="setup-password" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="setup-password" className="block text-sm font-medium text-ink-secondary">
               Password (min 8 chars)
             </label>
             <input
@@ -160,7 +160,7 @@ export default function SetupSuperAdmin() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="setup-key" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="setup-key" className="block text-sm font-medium text-ink-secondary">
               Setup Key
             </label>
             <input
@@ -184,7 +184,7 @@ export default function SetupSuperAdmin() {
           </button>
         </form>
 
-        <p className="text-xs text-center text-slate-600">
+        <p className="text-xs text-center text-ink-secondary">
           Already set up?{" "}
           <Link to="/login" className="text-brand font-semibold hover:underline">
             Sign in

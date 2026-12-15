@@ -71,8 +71,8 @@ const NAV_ITEMS = [
 function Notice({ tone, children }) {
   const cls =
     tone === "error"
-      ? "bg-red-50 border-red-200 text-red-700"
-      : "bg-emerald-50 border-emerald-200 text-emerald-700";
+      ? "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300"
+      : "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300";
   return (
     <div role="alert" className={`p-3.5 rounded-2xl border text-sm ${cls}`}>
       {children}
@@ -371,21 +371,21 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
       value: services.length,
       sub: "AC & Generator catalog",
       icon: Wrench,
-      tone: "bg-pastel-mint text-emerald-700",
+      tone: "bg-pastel-mint text-emerald-700 dark:text-emerald-300",
     },
     {
       label: "Total Orders",
       value: opReport?.totalRequests ?? "—",
       sub: `${opReport?.openRequests ?? 0} open requests`,
       icon: ClipboardList,
-      tone: "bg-pastel-lavender text-indigo-700",
+      tone: "bg-pastel-lavender text-indigo-700 dark:text-indigo-300",
     },
     {
       label: "Total Revenue",
       value: finReport ? formatBdt(finReport.totalCollected) : "—",
       sub: finReport ? `${formatBdt(finReport.totalInvoiced)} invoiced` : "Financial summary",
       icon: TrendingUp,
-      tone: "bg-pastel-amber text-amber-800",
+      tone: "bg-pastel-amber text-amber-800 dark:text-amber-300",
     },
   ];
 
@@ -412,7 +412,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
   return (
     <div className="min-h-screen bg-surface-subtle/60 text-ink-primary flex flex-col">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 h-16 bg-white border-b border-surface-border px-4 sm:px-6 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 h-16 bg-surface-card border-b border-surface-border px-4 sm:px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -427,7 +427,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
             <img
               src={logoImg}
               alt="GenacFix Logo"
-              className="w-8 h-8 rounded-xl object-contain bg-white border border-surface-border p-0.5"
+              className="w-8 h-8 rounded-xl object-contain bg-surface-card border border-surface-border p-0.5"
             />
             <span className="font-display font-bold text-base tracking-tight text-ink-primary whitespace-nowrap">
               GENAC <span className="editorial-accent text-lg">Fix</span>
@@ -454,7 +454,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                 setProfileOpen(false);
               }}
               aria-label="Notifications"
-              className="relative p-2 rounded-full border border-surface-border bg-white text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle transition-colors"
+              className="relative p-2 rounded-full border border-surface-border bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle transition-colors"
             >
               <Bell className="w-4 h-4" />
               {unreadNotifs > 0 && (
@@ -465,7 +465,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-surface-border shadow-float p-3 z-50 space-y-2">
+              <div className="absolute right-0 mt-2 w-80 bg-surface-card rounded-2xl border border-surface-border shadow-float p-3 z-50 space-y-2">
                 <div className="flex items-center justify-between px-1 pb-1 border-b border-surface-border">
                   <span className="text-xs font-semibold text-ink-primary">Notifications</span>
                   <span className="text-[11px] text-ink-secondary">{notifications.length} total</span>
@@ -479,7 +479,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                         key={n._id}
                         className={`p-2.5 rounded-xl text-xs border ${
                           n.isRead
-                            ? "bg-white border-surface-border text-ink-secondary"
+                            ? "bg-surface-card border-surface-border text-ink-secondary"
                             : "bg-brand-soft/60 border-brand/20 text-ink-primary"
                         }`}
                       >
@@ -501,9 +501,9 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                 setProfileOpen((v) => !v);
                 setNotifOpen(false);
               }}
-              className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-surface-border bg-white hover:bg-surface-subtle transition-colors"
+              className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-surface-border bg-surface-card hover:bg-surface-subtle transition-colors"
             >
-              <span className="w-7 h-7 rounded-full bg-brand-navy text-white text-xs font-bold flex items-center justify-center">
+              <span className="w-7 h-7 rounded-full bg-brand text-white text-xs font-bold flex items-center justify-center">
                 {initials}
               </span>
               <span className="hidden md:block text-xs font-semibold text-ink-primary max-w-[120px] truncate">
@@ -513,7 +513,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl border border-surface-border shadow-float p-2 z-50">
+              <div className="absolute right-0 mt-2 w-56 bg-surface-card rounded-2xl border border-surface-border shadow-float p-2 z-50">
                 <div className="px-3 py-2 border-b border-surface-border">
                   <p className="text-xs font-semibold text-ink-primary truncate">{user?.name}</p>
                   <p className="text-[11px] text-ink-secondary truncate">{user?.email}</p>
@@ -532,7 +532,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Log out
@@ -554,7 +554,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
 
         {/* Left Sidebar */}
         <aside
-          className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-surface-border flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 ${
+          className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-surface-card border-r border-surface-border flex flex-col justify-between transition-transform duration-200 lg:translate-x-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -577,7 +577,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                       }}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
                         active
-                          ? "bg-brand-soft text-brand-navy font-semibold"
+                          ? "bg-brand-soft text-ink-primary font-semibold"
                           : "text-ink-secondary font-medium hover:bg-surface-muted hover:text-ink-primary"
                       }`}
                     >
@@ -668,7 +668,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
               {!bannerDismissed && (
                 <div className="rounded-2xl bg-pastel-lavender/60 border border-surface-border px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 text-sm text-ink-primary">
-                    <span className="w-8 h-8 rounded-full bg-white border border-surface-border flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-full bg-surface-card border border-surface-border flex items-center justify-center shrink-0">
                       <Sparkles className="w-4 h-4 text-brand" />
                     </span>
                     <span>
@@ -679,7 +679,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                     <button
                       type="button"
                       onClick={() => changeTab("products")}
-                      className="px-3.5 py-1.5 rounded-xl bg-white border border-surface-border text-xs font-semibold text-ink-primary hover:bg-surface-subtle"
+                      className="px-3.5 py-1.5 rounded-xl bg-surface-card border border-surface-border text-xs font-semibold text-ink-primary hover:bg-surface-subtle"
                     >
                       Open Catalog
                     </button>
@@ -698,7 +698,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
               {/* 3-Column Bento Grid: Stacked Metrics + Catalog Distribution & Products + Activity */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* Left Column: Stacked Summary Metric Card */}
-                <div className="lg:col-span-3 bg-white rounded-2xl border border-surface-border shadow-sm overflow-hidden border-l-4 border-l-brand">
+                <div className="lg:col-span-3 bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden border-l-4 border-l-brand">
                   <div className="divide-y divide-surface-border">
                     {stats.map((s) => {
                       const Icon = s.icon;
@@ -721,7 +721,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                 </div>
 
                 {/* Center Column: Product Management Overview + Category Mix */}
-                <section className="lg:col-span-5 bg-white rounded-2xl border border-surface-border shadow-sm overflow-hidden flex flex-col">
+                <section className="lg:col-span-5 bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden flex flex-col">
                   <div className="px-5 py-4 border-b border-surface-border flex items-center justify-between gap-3">
                     <div>
                       <h2 className="text-base font-display font-bold text-ink-primary">
@@ -794,7 +794,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                               disabled={busy}
                               onClick={() => handleDeleteProduct(p)}
                               aria-label={`Delete ${p.name}`}
-                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 disabled:opacity-50"
+                              className="p-1.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-50"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -818,7 +818,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                 </section>
 
                 {/* Right Column: Activity & Action Items Card */}
-                <section className="lg:col-span-4 bg-white rounded-2xl border border-surface-border shadow-sm p-5 flex flex-col justify-between gap-4">
+                <section className="lg:col-span-4 bg-surface-card rounded-2xl border border-surface-border shadow-sm p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
@@ -894,7 +894,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
               </div>
 
               {/* Bottom Row: Service Management Overview */}
-              <section className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-hidden">
+              <section className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden">
                 <div className="px-5 py-4 border-b border-surface-border flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-base font-display font-bold text-ink-primary">
@@ -947,7 +947,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                         </div>
 
                         <div className="flex items-center gap-3 shrink-0">
-                          <span className="text-sm font-mono font-semibold text-brand-navy">
+                          <span className="text-sm font-mono font-semibold text-ink-primary">
                             {s.indicativePrice || "Not set"}
                           </span>
                           <button
@@ -984,7 +984,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
               </div>
 
               {/* Search & Category Filter */}
-              <div className="bg-white rounded-2xl border border-surface-border p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+              <div className="bg-surface-card rounded-2xl border border-surface-border p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                 <div className="relative flex-1 max-w-md">
                   <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -992,7 +992,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                     placeholder="Search by product name, brand, SKU, or OEM #..."
                     value={productQuery}
                     onChange={(e) => setProductQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-muted border border-surface-border text-sm focus:bg-white focus:border-ink-primary focus:outline-none"
+                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-muted border border-surface-border text-sm focus:bg-surface-card focus:border-ink-primary focus:outline-none"
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -1004,7 +1004,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                       className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                         productCategoryFilter === cat
                           ? "bg-ink-primary text-white border-ink-primary"
-                          : "bg-white text-ink-secondary border-surface-border hover:text-ink-primary"
+                          : "bg-surface-card text-ink-secondary border-surface-border hover:text-ink-primary"
                       }`}
                     >
                       {cat}
@@ -1014,7 +1014,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
               </div>
 
               {/* Products Table */}
-              <div className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-x-auto">
+              <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-surface-muted text-left text-xs text-ink-secondary border-b border-surface-border">
                     <tr>
@@ -1065,7 +1065,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                             <td className="p-4">
                               <span
                                 className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                                  avail > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
+                                  avail > 0 ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300" : "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"
                                 }`}
                               >
                                 {avail} in stock
@@ -1087,7 +1087,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                                 type="button"
                                 disabled={busy}
                                 onClick={() => handleDeleteProduct(p)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 dark:border-red-900/60 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-50"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 Delete
@@ -1105,14 +1105,14 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
               <div className="grid lg:grid-cols-2 gap-6">
                 <form
                   onSubmit={submitAdjustment}
-                  className="bg-white rounded-2xl border border-surface-border p-5 space-y-3"
+                  className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3"
                 >
                   <h2 className="text-base font-display font-bold text-ink-primary">Manual Stock Adjustment</h2>
                   <select
                     required
                     value={adjust.partId}
                     onChange={(e) => setAdjust({ ...adjust, partId: e.target.value })}
-                    className="input-rounded bg-white border-surface-border"
+                    className="input-rounded bg-surface-card border-surface-border"
                   >
                     <option value="">Select Product...</option>
                     {parts.map((p) => (
@@ -1128,14 +1128,14 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                       placeholder="Delta (+10 or -2)"
                       value={adjust.delta}
                       onChange={(e) => setAdjust({ ...adjust, delta: e.target.value })}
-                      className="input-rounded bg-white border-surface-border"
+                      className="input-rounded bg-surface-card border-surface-border"
                     />
                     <input
                       required
                       placeholder="Reason (e.g. Audit count)"
                       value={adjust.reason}
                       onChange={(e) => setAdjust({ ...adjust, reason: e.target.value })}
-                      className="input-rounded bg-white border-surface-border"
+                      className="input-rounded bg-surface-card border-surface-border"
                     />
                   </div>
                   <button type="submit" disabled={busy} className="btn-pill-outline !py-2 !px-5">
@@ -1143,7 +1143,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                   </button>
                 </form>
 
-                <div className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+                <div className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
                   <h2 className="text-base font-display font-bold text-ink-primary">Recent Stock Movements</h2>
                   <div className="max-h-52 overflow-y-auto divide-y divide-surface-border text-xs">
                     {movements.length === 0 ? (
@@ -1157,7 +1157,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                           </div>
                           <span
                             className={`font-mono font-bold ${
-                              m.quantityDelta > 0 ? "text-emerald-700" : "text-red-700"
+                              m.quantityDelta > 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-700 dark:text-red-300"
                             }`}
                           >
                             {m.quantityDelta > 0 ? `+${m.quantityDelta}` : m.quantityDelta}
@@ -1196,7 +1196,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                       serviceCategoryFilter === cat
                         ? "bg-ink-primary text-white border-ink-primary"
-                        : "bg-white text-ink-secondary border-surface-border hover:text-ink-primary"
+                        : "bg-surface-card text-ink-secondary border-surface-border hover:text-ink-primary"
                     }`}
                   >
                     {cat}
@@ -1204,7 +1204,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                 ))}
               </div>
 
-              <div className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-x-auto">
+              <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-surface-muted text-left text-xs text-ink-secondary border-b border-surface-border">
                     <tr>
@@ -1239,7 +1239,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                           </td>
                           <td className="p-4 font-mono text-xs text-ink-secondary">{s.code}</td>
                           <td className="p-4 text-xs text-ink-secondary">{s.defaultDurationMinutes} min</td>
-                          <td className="p-4 font-mono font-semibold text-brand-navy">
+                          <td className="p-4 font-mono font-semibold text-ink-primary">
                             {s.indicativePrice || "Not set"}
                           </td>
                           <td className="p-4 text-right">
@@ -1277,7 +1277,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                   return (
                     <div
                       key={cat}
-                      className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-4"
+                      className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-4"
                     >
                       <div className="flex items-center justify-between">
                         <h2 className="text-lg font-display font-bold text-ink-primary">{cat} Division</h2>
@@ -1339,7 +1339,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                 </p>
               </div>
               <div className="grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-6">
-                <div className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-x-auto">
+                <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead className="bg-surface-muted text-left text-xs text-ink-secondary border-b border-surface-border">
                       <tr>
@@ -1367,7 +1367,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                           <td className="p-3.5">
                             <span
                               className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                                m.isActive ? "bg-emerald-50 text-emerald-700" : "bg-neutral-100 text-neutral-600"
+                                m.isActive ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300" : "bg-surface-subtle text-ink-secondary"
                               }`}
                             >
                               {m.isActive ? "Active" : "Inactive"}
@@ -1411,7 +1411,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
 
                 <form
                   onSubmit={createStaff}
-                  className="bg-white rounded-2xl border border-surface-border shadow-sm p-6 space-y-3"
+                  className="bg-surface-card rounded-2xl border border-surface-border shadow-sm p-6 space-y-3"
                 >
                   <h2 className="text-base font-display font-bold text-ink-primary">Create Staff Account</h2>
                   <input
@@ -1419,7 +1419,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                     placeholder="Full name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="input-rounded bg-white border-surface-border"
+                    className="input-rounded bg-surface-card border-surface-border"
                   />
                   <input
                     required
@@ -1427,14 +1427,14 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                     placeholder="Email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="input-rounded bg-white border-surface-border"
+                    className="input-rounded bg-surface-card border-surface-border"
                   />
                   <input
                     required
                     placeholder="Phone"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="input-rounded bg-white border-surface-border"
+                    className="input-rounded bg-surface-card border-surface-border"
                   />
                   <input
                     required
@@ -1443,12 +1443,12 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                     placeholder="Temporary password (min 8)"
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="input-rounded bg-white border-surface-border"
+                    className="input-rounded bg-surface-card border-surface-border"
                   />
                   <select
                     value={form.role}
                     onChange={(e) => setForm({ ...form, role: e.target.value })}
-                    className="input-rounded bg-white border-surface-border"
+                    className="input-rounded bg-surface-card border-surface-border"
                   >
                     <option value="technician">Technician</option>
                     <option value="ac_manager">AC Manager</option>
@@ -1496,7 +1496,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
               </div>
               <form
                 onSubmit={saveSettings}
-                className="bg-white rounded-2xl border border-surface-border shadow-sm p-6 grid sm:grid-cols-2 gap-4"
+                className="bg-surface-card rounded-2xl border border-surface-border shadow-sm p-6 grid sm:grid-cols-2 gap-4"
               >
                 {[
                   ["scheduledVisitFee", "Scheduled visit fee (BDT)", "number"],
@@ -1514,7 +1514,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                       type={type}
                       value={settings[key] ?? ""}
                       onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
-                      className="mt-1.5 input-rounded bg-white border-surface-border font-normal text-ink-primary"
+                      className="mt-1.5 input-rounded bg-surface-card border-surface-border font-normal text-ink-primary"
                     />
                   </label>
                 ))}
@@ -1536,7 +1536,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                   Immutable trail of administrative, catalog, and security actions.
                 </p>
               </div>
-              <div className="bg-white rounded-2xl border border-surface-border shadow-sm overflow-x-auto">
+              <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead className="bg-surface-muted text-left text-ink-secondary border-b border-surface-border">
                     <tr>

@@ -112,8 +112,8 @@ export default function CustomerBusinessPage() {
             onClick={() => setTab(t.key)}
             className={`px-4 py-2 rounded-full text-sm font-medium border transition ${
               tab === t.key
-                ? "bg-ink-primary text-white border-ink-primary"
-                : "bg-white text-ink-secondary border-surface-border hover:border-ink-primary"
+                ? "bg-brand text-white border-brand"
+                : "bg-surface-card text-ink-secondary border-surface-border hover:border-ink-primary"
             }`}
           >
             {t.label}
@@ -122,12 +122,12 @@ export default function CustomerBusinessPage() {
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+        <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
       {message && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-sm text-emerald-700 dark:text-emerald-300">
           {message}
         </div>
       )}
@@ -136,7 +136,7 @@ export default function CustomerBusinessPage() {
         <div className="space-y-6">
           <form
             onSubmit={submitQuoteRequest}
-            className="bg-white rounded-2xl border border-surface-border p-5 space-y-4"
+            className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-4"
           >
             <h2 className="font-display font-bold text-lg">Request a Quotation</h2>
             <div className="grid sm:grid-cols-3 gap-3">
@@ -192,7 +192,7 @@ export default function CustomerBusinessPage() {
             {quotations.map((q) => (
               <div
                 key={q._id}
-                className="bg-white rounded-2xl border border-surface-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="bg-surface-card rounded-2xl border border-surface-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -234,7 +234,7 @@ export default function CustomerBusinessPage() {
             <p className="text-sm text-ink-secondary">No invoices yet.</p>
           ) : (
             invoices.map((inv) => (
-              <div key={inv._id} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+              <div key={inv._id} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="font-mono font-bold">{inv.invoiceNumber}</span>
@@ -260,6 +260,12 @@ export default function CustomerBusinessPage() {
                   <p className="font-semibold text-ink-primary">
                     Total: ৳{inv.totalAmount ?? inv.subtotal} · Due: ৳{inv.balanceDue}
                   </p>
+                  {inv.labourWarrantyEndAt && (
+                    <p>Labour warranty until {new Date(inv.labourWarrantyEndAt).toLocaleDateString()}</p>
+                  )}
+                  {inv.partsWarrantyEndAt && (
+                    <p>Parts warranty until {new Date(inv.partsWarrantyEndAt).toLocaleDateString()}</p>
+                  )}
                 </div>
               </div>
             ))
@@ -275,7 +281,7 @@ export default function CustomerBusinessPage() {
               <p className="text-sm text-ink-secondary">No AMC contracts found.</p>
             ) : (
               amcContracts.map((c) => (
-                <div key={c._id} className="bg-white rounded-2xl border border-surface-border p-4 space-y-1">
+                <div key={c._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-sm">{c.contractNumber}</span>
                     <StatusBadge status={c.status} />
@@ -295,7 +301,7 @@ export default function CustomerBusinessPage() {
               <p className="text-sm text-ink-secondary">No maintenance schedules found.</p>
             ) : (
               maintenance.map((m) => (
-                <div key={m._id} className="bg-white rounded-2xl border border-surface-border p-4 space-y-1">
+                <div key={m._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 space-y-1">
                   <p className="font-semibold text-sm">
                     {m.equipmentId?.brand} {m.equipmentId?.model} — {m.checklistRef || m.maintenanceType}
                   </p>

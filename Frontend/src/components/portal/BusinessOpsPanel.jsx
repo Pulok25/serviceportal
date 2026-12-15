@@ -197,7 +197,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
             className={`px-4 py-1.5 rounded-full text-xs font-medium border ${
               section === s.key
                 ? "bg-ink-primary text-white border-ink-primary"
-                : "bg-white text-ink-secondary border-surface-border"
+                : "bg-surface-card text-ink-secondary border-surface-border"
             }`}
           >
             {s.label}
@@ -205,12 +205,12 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
         ))}
       </div>
 
-      {error && <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>}
-      {message && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">{message}</div>}
+      {error && <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300">{error}</div>}
+      {message && <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-sm text-emerald-700 dark:text-emerald-300">{message}</div>}
 
       {section === "customers" && (
         <div className="space-y-5">
-          <form onSubmit={registerGenerator} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+          <form onSubmit={registerGenerator} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
             <h3 className="font-display font-bold text-base">Register Customer Generator</h3>
             <div className="grid sm:grid-cols-3 gap-3">
               <select required value={genForm.ownerId} onChange={(e) => setGenForm({ ...genForm, ownerId: e.target.value })} className="input-rounded">
@@ -231,7 +231,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
 
           <div className="grid sm:grid-cols-2 gap-3">
             {equipment.map((eq) => (
-              <div key={eq._id} className="bg-white rounded-2xl border border-surface-border p-4 space-y-1 text-sm">
+              <div key={eq._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 space-y-1 text-sm">
                 <div className="flex justify-between">
                   <strong>{eq.brand} {eq.model}</strong>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-surface-subtle">{eq.currentHourMeter || 0}h</span>
@@ -250,7 +250,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
 
       {section === "finance" && (
         <div className="space-y-5">
-          <form onSubmit={createInvoice} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+          <form onSubmit={createInvoice} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
             <h3 className="font-display font-bold text-base">Create Invoice (Auto-applies Head Tech &amp; Labour Rates)</h3>
             <div className="grid sm:grid-cols-3 gap-3">
               <select required value={invForm.customerId} onChange={(e) => setInvForm({ ...invForm, customerId: e.target.value })} className="input-rounded">
@@ -273,7 +273,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
 
           <div className="space-y-3">
             {invoices.map((inv) => (
-              <div key={inv._id} className="bg-white rounded-2xl border border-surface-border p-4 flex flex-wrap items-center justify-between gap-3">
+              <div key={inv._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-sm">{inv.invoiceNumber}</span>
@@ -298,7 +298,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
 
       {section === "amc" && (
         <div className="space-y-5">
-          <form onSubmit={createAmc} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+          <form onSubmit={createAmc} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
             <h3 className="font-display font-bold text-base">Create AMC Contract</h3>
             <div className="grid sm:grid-cols-3 gap-3">
               <select required value={amcForm.customerId} onChange={(e) => setAmcForm({ ...amcForm, customerId: e.target.value })} className="input-rounded">
@@ -322,7 +322,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
 
           <div className="grid sm:grid-cols-2 gap-3">
             {maintenance.map((m) => (
-              <div key={m._id} className="bg-white rounded-2xl border border-surface-border p-4 flex items-center justify-between gap-2">
+              <div key={m._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 flex items-center justify-between gap-2">
                 <div>
                   <p className="font-semibold text-sm">{m.equipmentId?.brand} {m.equipmentId?.model}</p>
                   <p className="text-xs text-ink-secondary">{m.checklistRef || m.maintenanceType} · Due: {new Date(m.nextServiceAt).toLocaleDateString()}</p>
@@ -341,7 +341,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
           <div className="space-y-2">
             <h3 className="font-display font-bold text-base">Product Inquiries ({inquiries.length})</h3>
             {inquiries.map((iq) => (
-              <div key={iq._id} className="bg-white rounded-2xl border border-surface-border p-4 text-sm space-y-1">
+              <div key={iq._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 text-sm space-y-1">
                 <div className="flex justify-between">
                   <span className="font-mono font-bold">{iq.inquiryNumber}</span>
                   <StatusBadge status={iq.status} />
@@ -354,7 +354,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
           <div className="space-y-2">
             <h3 className="font-display font-bold text-base">Notifications ({notifications.length})</h3>
             {notifications.map((n) => (
-              <div key={n._id} className={`rounded-2xl border p-3 text-sm ${n.isRead ? "bg-white border-surface-border" : "bg-brand-soft border-brand/30"}`}>
+              <div key={n._id} className={`rounded-2xl border p-3 text-sm ${n.isRead ? "bg-surface-card border-surface-border" : "bg-brand-soft border-brand/30"}`}>
                 <p className="font-semibold">{n.title}</p>
                 <p className="text-xs text-ink-secondary">{n.message}</p>
               </div>
@@ -366,7 +366,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
       {section === "reports" && (
         <div className="space-y-5">
           {opReport && (
-            <div className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+            <div className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
               <h3 className="font-display font-bold text-base">Operational Summary</h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                 <div className="p-3 rounded-xl bg-surface-subtle"><p className="text-xs text-ink-secondary">Total Requests</p><p className="text-xl font-bold">{opReport.totalRequests}</p></div>
@@ -378,13 +378,13 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
           )}
 
           {isSuperAdmin && finReport && (
-            <div className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+            <div className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
               <h3 className="font-display font-bold text-base">Financial Report (Super Admin Only)</h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                 <div className="p-3 rounded-xl bg-surface-subtle"><p className="text-xs text-ink-secondary">Customer Invoiced</p><p className="text-xl font-bold">৳{finReport.totalInvoiced.toLocaleString()}</p></div>
                 <div className="p-3 rounded-xl bg-surface-subtle"><p className="text-xs text-ink-secondary">Customer Collected</p><p className="text-xl font-bold">৳{finReport.totalCollected.toLocaleString()}</p></div>
                 <div className="p-3 rounded-xl bg-surface-subtle"><p className="text-xs text-ink-secondary">Supplier Purchases</p><p className="text-xl font-bold">৳{finReport.totalPurchaseCost.toLocaleString()}</p></div>
-                <div className="p-3 rounded-xl bg-emerald-50"><p className="text-xs text-emerald-700">Est. Gross Margin</p><p className="text-xl font-bold text-emerald-800">৳{finReport.estimatedGrossMargin.toLocaleString()}</p></div>
+                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40"><p className="text-xs text-emerald-700 dark:text-emerald-300">Est. Gross Margin</p><p className="text-xl font-bold text-emerald-800 dark:text-emerald-200">৳{finReport.estimatedGrossMargin.toLocaleString()}</p></div>
               </div>
             </div>
           )}

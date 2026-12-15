@@ -79,8 +79,8 @@ export default function EquipmentPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy">My Equipment</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-ink-primary">My Equipment</h1>
+          <p className="text-sm text-ink-secondary">
             Register your ACs and generators to track service history and book repairs.
           </p>
         </div>
@@ -95,7 +95,7 @@ export default function EquipmentPage() {
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700">
+        <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs sm:text-sm text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
@@ -103,19 +103,19 @@ export default function EquipmentPage() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-4"
+          className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-4"
         >
-          <h2 className="font-bold text-brand-navy">Register New Equipment</h2>
+          <h2 className="font-bold text-ink-primary">Register New Equipment</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label htmlFor="eq-cat" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="eq-cat" className="block text-sm font-medium text-ink-secondary">
                 Category
               </label>
               <select
                 id="eq-cat"
                 value={form.category}
                 onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-white focus:border-brand focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-surface-card focus:border-brand focus:outline-none"
               >
                 <option value="AC">AC (Air Conditioner)</option>
                 <option value="Generator">Generator</option>
@@ -123,7 +123,7 @@ export default function EquipmentPage() {
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="eq-cap" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="eq-cap" className="block text-sm font-medium text-ink-secondary">
                 Capacity ({form.category === "Generator" ? "kVA, e.g. 100 kVA" : "Ton, e.g. 1.5 ton"})
               </label>
               <input
@@ -137,7 +137,7 @@ export default function EquipmentPage() {
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="eq-brand" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="eq-brand" className="block text-sm font-medium text-ink-secondary">
                 Brand
               </label>
               <input
@@ -149,11 +149,11 @@ export default function EquipmentPage() {
                 placeholder={form.category === "Generator" ? "Caterpillar / Perkins" : "Gree / Daikin"}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
               />
-              {fieldErrors.brand && <p className="text-xs text-red-600">{fieldErrors.brand}</p>}
+              {fieldErrors.brand && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.brand}</p>}
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="eq-model" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="eq-model" className="block text-sm font-medium text-ink-secondary">
                 Model
               </label>
               <input
@@ -164,12 +164,12 @@ export default function EquipmentPage() {
                 onChange={(e) => setForm((p) => ({ ...p, model: e.target.value }))}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
               />
-              {fieldErrors.model && <p className="text-xs text-red-600">{fieldErrors.model}</p>}
+              {fieldErrors.model && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.model}</p>}
             </div>
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="eq-loc" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="eq-loc" className="block text-sm font-medium text-ink-secondary">
               Installation Location / Address
             </label>
             <input
@@ -181,7 +181,7 @@ export default function EquipmentPage() {
               placeholder="e.g. Apt 4B, House 12, Road 7, Banani"
               className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
             />
-            {fieldErrors.location && <p className="text-xs text-red-600">{fieldErrors.location}</p>}
+            {fieldErrors.location && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.location}</p>}
           </div>
 
           <button
@@ -195,13 +195,13 @@ export default function EquipmentPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-2xl border border-surface-border p-8 text-sm text-slate-500">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-sm text-ink-muted">
           Loading equipment...
         </div>
       ) : equipment.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-surface-border p-8 text-center space-y-2">
-          <p className="font-semibold text-brand-navy text-sm">No equipment registered yet</p>
-          <p className="text-xs text-slate-500">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-center space-y-2">
+          <p className="font-semibold text-ink-primary text-sm">No equipment registered yet</p>
+          <p className="text-xs text-ink-muted">
             Click &ldquo;Add Equipment&rdquo; above to register your first AC or Generator.
           </p>
         </div>
@@ -210,14 +210,14 @@ export default function EquipmentPage() {
           {equipment.map((eq) => (
             <div
               key={eq._id}
-              className="bg-white rounded-2xl border border-surface-border p-5 shadow-sm flex items-start justify-between gap-4"
+              className="bg-surface-card rounded-2xl border border-surface-border p-5 shadow-sm flex items-start justify-between gap-4"
             >
               <div className="flex items-start gap-3">
                 <span
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                     eq.category === "Generator"
-                      ? "bg-amber-50 text-amber-600"
-                      : "bg-sky-50 text-sky-600"
+                      ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+                      : "bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-300"
                   }`}
                 >
                   {eq.category === "Generator" ? (
@@ -227,21 +227,21 @@ export default function EquipmentPage() {
                   )}
                 </span>
                 <div className="space-y-1">
-                  <p className="font-bold text-brand-navy text-sm">
+                  <p className="font-bold text-ink-primary text-sm">
                     {eq.brand} {eq.model}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-muted">
                     {eq.category}
                     {eq.capacity ? ` • ${eq.capacity}` : ""}
                   </p>
-                  <p className="text-xs text-slate-600">{eq.location}</p>
+                  <p className="text-xs text-ink-secondary">{eq.location}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleArchive(eq._id)}
                 aria-label={`Archive ${eq.brand} ${eq.model}`}
-                className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                className="p-2 rounded-lg text-ink-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
               </button>

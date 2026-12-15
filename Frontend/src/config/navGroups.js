@@ -7,6 +7,7 @@ export const CUSTOMER_NAV_GROUPS = [
       { id: "book", to: "/dashboard/book", label: "Book Service", icon: "PlusCircle" },
       { id: "requests", to: "/dashboard/requests", label: "My Bookings", icon: "ClipboardList" },
       { id: "quotes", to: "/dashboard/business", label: "Quotes / Invoices / AMC", icon: "FileText" },
+      { id: "account", to: "/dashboard/account", label: "Account / Support", icon: "Settings" },
     ],
   },
 ];

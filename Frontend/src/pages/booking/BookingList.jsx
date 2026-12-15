@@ -26,8 +26,8 @@ export default function BookingList() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy">My Bookings</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-ink-primary">My Bookings</h1>
+          <p className="text-sm text-ink-secondary">
             Track live service progress, visit fee verification, and quotations.
           </p>
         </div>
@@ -40,19 +40,19 @@ export default function BookingList() {
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700">
+        <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs sm:text-sm text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="bg-white rounded-2xl border border-surface-border p-8 text-sm text-slate-500">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-sm text-ink-muted">
           Loading bookings...
         </div>
       ) : requests.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-surface-border p-8 text-center space-y-2">
-          <p className="font-semibold text-brand-navy text-sm">No service requests yet</p>
-          <p className="text-xs text-slate-500">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-center space-y-2">
+          <p className="font-semibold text-ink-primary text-sm">No service requests yet</p>
+          <p className="text-xs text-ink-muted">
             Create your first booking to get started.
           </p>
         </div>
@@ -63,29 +63,29 @@ export default function BookingList() {
             return (
               <div
                 key={r._id}
-                className="bg-white rounded-2xl border border-surface-border p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="bg-surface-card rounded-2xl border border-surface-border p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-brand-navy bg-slate-100 px-2 py-0.5 rounded">
+                    <span className="font-mono text-xs font-bold text-ink-primary bg-surface-subtle px-2 py-0.5 rounded">
                       {r.requestId}
                     </span>
                     <StatusBadge status={r.status} />
                     {r.bookingType === "emergency" && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900/60">
                         Emergency
                       </span>
                     )}
                   </div>
-                  <p className="text-sm font-semibold text-brand-navy">
+                  <p className="text-sm font-semibold text-ink-primary">
                     {r.equipmentId
                       ? `${r.equipmentId.brand} ${r.equipmentId.model} (${r.category})`
                       : r.category}{" "}
                     — <span className="capitalize">{r.serviceType.replace("_", " ")}</span>
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-muted">
                     Visit Fee: <span className="font-mono">৳{r.visitFeeAmount}</span> • Payment:{" "}
-                    <span className="font-medium text-slate-700">
+                    <span className="font-medium text-ink-secondary">
                       {PAYMENT_LABELS[payStatus] || payStatus}
                     </span>
                   </p>
@@ -102,7 +102,7 @@ export default function BookingList() {
                   )}
                   <Link
                     to={`/dashboard/requests/${r._id}`}
-                    className="px-3.5 py-2 rounded-xl border border-surface-border text-xs font-semibold text-brand-navy hover:bg-slate-50"
+                    className="px-3.5 py-2 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:bg-surface-subtle"
                   >
                     View Details
                   </Link>

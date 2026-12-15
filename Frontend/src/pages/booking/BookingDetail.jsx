@@ -105,7 +105,7 @@ export default function BookingDetail() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-surface-border p-8 text-sm text-slate-500">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-sm text-ink-muted">
         Loading booking details...
       </div>
     );
@@ -113,7 +113,7 @@ export default function BookingDetail() {
 
   if (!booking) {
     return (
-      <div className="bg-white rounded-2xl border border-surface-border p-8 text-sm text-red-600">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-sm text-red-600 dark:text-red-400">
         {error || "Booking not found"}
       </div>
     );
@@ -126,31 +126,31 @@ export default function BookingDetail() {
     <div className="space-y-6">
       <Link
         to="/dashboard/requests"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-brand-navy"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary hover:text-ink-primary"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         Back to My Bookings
       </Link>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700">
+        <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs sm:text-sm text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-5">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-surface-border pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-sm font-bold text-brand-navy">
+              <span className="font-mono text-sm font-bold text-ink-primary">
                 {booking.requestId}
               </span>
               <StatusBadge status={booking.status} />
             </div>
-            <h1 className="text-lg font-bold text-brand-navy capitalize">
+            <h1 className="text-lg font-bold text-ink-primary capitalize">
               {booking.category} • {booking.serviceType.replace("_", " ")} ({booking.bookingType})
             </h1>
-            <p className="text-xs text-slate-500">Address: {booking.address}</p>
+            <p className="text-xs text-ink-muted">Address: {booking.address}</p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -170,7 +170,7 @@ export default function BookingDetail() {
                 type="button"
                 disabled={actionBusy}
                 onClick={handleCancel}
-                className="px-3.5 py-2 rounded-xl border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50 disabled:opacity-60"
+                className="px-3.5 py-2 rounded-xl border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 text-xs font-semibold hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-60"
               >
                 Cancel Booking
               </button>
@@ -180,15 +180,15 @@ export default function BookingDetail() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
-            <p className="text-xs font-semibold uppercase text-slate-400">Equipment</p>
-            <p className="text-slate-800 mt-0.5">
+            <p className="text-xs font-semibold uppercase text-ink-muted">Equipment</p>
+            <p className="text-ink-primary mt-0.5">
               {booking.equipmentId?.brand} {booking.equipmentId?.model}{" "}
               {booking.equipmentId?.capacity ? `(${booking.equipmentId.capacity})` : ""}
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase text-slate-400">Visit Fee Payment</p>
-            <p className="text-slate-800 mt-0.5 font-mono text-xs">
+            <p className="text-xs font-semibold uppercase text-ink-muted">Visit Fee Payment</p>
+            <p className="text-ink-primary mt-0.5 font-mono text-xs">
               ৳{booking.visitFeeAmount} BDT • {payStatus}
               {booking.visitFeePayment?.trxId ? ` (${booking.visitFeePayment.trxId})` : ""}
             </p>
@@ -196,13 +196,13 @@ export default function BookingDetail() {
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase text-slate-400">Problem Description</p>
-          <p className="text-sm text-slate-700 mt-1">{booking.problemDescription}</p>
+          <p className="text-xs font-semibold uppercase text-ink-muted">Problem Description</p>
+          <p className="text-sm text-ink-secondary mt-1">{booking.problemDescription}</p>
         </div>
 
         {booking.status === "Quote Sent" && (
-          <div className="p-4 rounded-xl bg-purple-50 border border-purple-200 space-y-3">
-            <p className="text-sm font-semibold text-purple-900">
+          <div className="p-4 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/60 space-y-3">
+            <p className="text-sm font-semibold text-purple-900 dark:text-purple-200">
               Your quotation is ready for approval
             </p>
             <div className="flex flex-wrap gap-3">
@@ -218,7 +218,7 @@ export default function BookingDetail() {
                 type="button"
                 disabled={actionBusy}
                 onClick={() => handleQuoteDecision("decline")}
-                className="px-4 py-2 rounded-xl bg-white border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50"
+                className="px-4 py-2 rounded-xl bg-surface-card border border-rose-300 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40"
               >
                 Decline Quotation (Visit Fee Only)
               </button>
@@ -231,10 +231,10 @@ export default function BookingDetail() {
       {["unpaid", "rejected"].includes(payStatus) && booking.status !== "Cancelled" && (
         <form
           onSubmit={handlePayVisitFee}
-          className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-4"
+          className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-4"
         >
-          <h2 className="font-bold text-brand-navy text-sm">Submit Visit Fee Payment</h2>
-          <p className="text-xs text-slate-600">
+          <h2 className="font-bold text-ink-primary text-sm">Submit Visit Fee Payment</h2>
+          <p className="text-xs text-ink-secondary">
             Send <strong className="font-mono">৳{booking.visitFeeAmount} BDT</strong> via bKash or Nagad to{" "}
             <strong className="font-mono">{paymentNumber}</strong>.
           </p>
@@ -242,7 +242,7 @@ export default function BookingDetail() {
             <select
               value={paymentForm.method}
               onChange={(e) => setPaymentForm((p) => ({ ...p, method: e.target.value }))}
-              className="px-3 py-2 rounded-xl border border-surface-border text-sm bg-white"
+              className="px-3 py-2 rounded-xl border border-surface-border text-sm bg-surface-card"
             >
               <option value="bKash">bKash</option>
               <option value="Nagad">Nagad</option>
@@ -275,22 +275,22 @@ export default function BookingDetail() {
       )}
 
       {booking.diagnosis && (
-        <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
-          <h2 className="font-bold text-brand-navy text-sm">Diagnosis Report</h2>
-          <p className="text-sm text-slate-700"><span className="font-semibold">Problem found:</span> {booking.diagnosis.problemFound}</p>
-          <p className="text-sm text-slate-700"><span className="font-semibold">Root cause:</span> {booking.diagnosis.rootCause}</p>
-          <p className="text-sm text-slate-700"><span className="font-semibold">Estimated labour:</span> ৳{booking.diagnosis.estimatedLabour}</p>
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
+          <h2 className="font-bold text-ink-primary text-sm">Diagnosis Report</h2>
+          <p className="text-sm text-ink-secondary"><span className="font-semibold">Problem found:</span> {booking.diagnosis.problemFound}</p>
+          <p className="text-sm text-ink-secondary"><span className="font-semibold">Root cause:</span> {booking.diagnosis.rootCause}</p>
+          <p className="text-sm text-ink-secondary"><span className="font-semibold">Estimated labour:</span> ৳{booking.diagnosis.estimatedLabour}</p>
         </div>
       )}
 
       {booking.quotation && (
-        <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-brand-navy text-sm">Quotation</h2>
-            <span className="text-xs font-mono text-slate-500">Rev {booking.quotation.revisionNumber} · {booking.quotation.status}</span>
+            <h2 className="font-bold text-ink-primary text-sm">Quotation</h2>
+            <span className="text-xs font-mono text-ink-muted">Rev {booking.quotation.revisionNumber} · {booking.quotation.status}</span>
           </div>
           <table className="w-full text-xs">
-            <thead className="text-left text-slate-500">
+            <thead className="text-left text-ink-muted">
               <tr><th className="py-1.5">Part</th><th className="py-1.5">Qty</th><th className="py-1.5 text-right">Amount (৳)</th></tr>
             </thead>
             <tbody className="divide-y divide-surface-border">
@@ -305,6 +305,18 @@ export default function BookingDetail() {
                 <td className="py-1.5">Labour</td><td></td>
                 <td className="py-1.5 text-right font-mono">{booking.quotation.labourCharge}</td>
               </tr>
+              <tr>
+                <td className="py-1.5">Head technician</td><td></td>
+                <td className="py-1.5 text-right font-mono">{booking.quotation.headTechnicianCharge || 0}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5">Transport</td><td></td>
+                <td className="py-1.5 text-right font-mono">{booking.quotation.transportationCost || 0}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5">Additional charges</td><td></td>
+                <td className="py-1.5 text-right font-mono">{booking.quotation.otherCharges || 0}</td>
+              </tr>
             </tbody>
             <tfoot>
               <tr className="font-semibold">
@@ -317,20 +329,30 @@ export default function BookingDetail() {
       )}
 
       {booking.completionReport && (
-        <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-2">
-          <h2 className="font-bold text-brand-navy text-sm">Completion Report</h2>
-          <p className="text-sm text-slate-700">{booking.completionReport.workPerformed}</p>
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-2">
+          <h2 className="font-bold text-ink-primary text-sm">Completion Report</h2>
+          <p className="text-sm text-ink-secondary">{booking.completionReport.workPerformed}</p>
+          {booking.completionReport.finalCondition && (
+            <p className="text-sm text-ink-secondary">
+              <span className="font-semibold">Final condition:</span> {booking.completionReport.finalCondition}
+            </p>
+          )}
+          {booking.completionReport.serviceNotes && (
+            <p className="text-sm text-ink-secondary">
+              <span className="font-semibold">Service notes:</span> {booking.completionReport.serviceNotes}
+            </p>
+          )}
         </div>
       )}
 
       {booking.invoices?.length > 0 && (
-        <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
-          <h2 className="font-bold text-brand-navy text-sm">Invoices</h2>
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
+          <h2 className="font-bold text-ink-primary text-sm">Invoices</h2>
           {booking.invoices.map((inv) => (
-            <div key={inv._id} className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0">
+            <div key={inv._id} className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-3 last:border-0">
               <div>
-                <p className="font-mono text-sm font-bold text-brand-navy">{inv.invoiceNumber}</p>
-                <p className="text-xs text-slate-500">Balance due ৳{inv.balanceDue} · {inv.status}</p>
+                <p className="font-mono text-sm font-bold text-ink-primary">{inv.invoiceNumber}</p>
+                <p className="text-xs text-ink-muted">Balance due ৳{inv.balanceDue} · {inv.status}</p>
               </div>
               {inv.status === "Issued" && (
                 <form
@@ -370,7 +392,7 @@ export default function BookingDetail() {
       )}
 
       {(booking.attachments?.length > 0 || booking.beforeInspectionNotes || booking.finalCondition) && (
-        <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm">
           <JobAttachmentsPanel
             bookingId={booking._id}
             canEdit={false}
@@ -382,16 +404,16 @@ export default function BookingDetail() {
       )}
 
       {/* Status History */}
-      <div className="bg-white rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
-        <h2 className="font-bold text-brand-navy text-sm">Status History (Asia/Dhaka)</h2>
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
+        <h2 className="font-bold text-ink-primary text-sm">Status History (Asia/Dhaka)</h2>
         <ol className="space-y-2.5 text-xs">
           {(booking.statusHistory || []).map((entry, idx) => (
-            <li key={idx} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2 last:border-0">
+            <li key={idx} className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-2 last:border-0">
               <div>
-                <span className="font-semibold text-brand-navy">{entry.status}</span>
-                {entry.note && <span className="text-slate-600 ml-2">— {entry.note}</span>}
+                <span className="font-semibold text-ink-primary">{entry.status}</span>
+                {entry.note && <span className="text-ink-secondary ml-2">— {entry.note}</span>}
               </div>
-              <span className="font-mono text-slate-400">{formatDhaka(entry.changedAt)}</span>
+              <span className="font-mono text-ink-muted">{formatDhaka(entry.changedAt)}</span>
             </li>
           ))}
         </ol>

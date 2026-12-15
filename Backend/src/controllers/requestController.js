@@ -192,6 +192,7 @@ export const listRequests = asyncHandler(async (req, res) => {
   // FR-26: Emergency requests listed first
   const requests = await ServiceRequest.find(filter)
     .populate("equipmentId", "category brand model capacity location")
+    .populate("customerId", "name phone email")
     .populate("assignedTechnicianId", "name techAvailability")
     .sort({ bookingType: 1, createdAt: -1 }); // "emergency" < "scheduled" alphabetically
 
@@ -426,9 +427,22 @@ export const submitDiagnosis = asyncHandler(async (req, res) => {
   const sr = await ServiceRequest.findOne({
     _id: req.params.id,
     assignedTechnicianId: req.user._id,
-    status: "Inspecting",
+    status: { $in: ["Inspecting", "Inspection Report Submitted"] },
   });
   if (!sr) throw new AppError("Job must be in Inspecting state", 400);
+
+  const existingReport = await DiagnosisReport.findOne({ requestId: sr._id });
+  if (existingReport) {
+    throw new AppError("Before-inspection report has already been submitted", 409);
+  }
+
+  const hasBeforeInspectionAttachment = await JobAttachment.exists({
+    requestId: sr._id,
+    stage: "before_inspection",
+  });
+  if (!hasBeforeInspectionAttachment) {
+    throw new AppError("At least one before-inspection attachment is required", 400);
+  }
 
   const diagnosis = await DiagnosisReport.findOneAndUpdate(
     { requestId: sr._id },
@@ -445,6 +459,19 @@ export const submitDiagnosis = asyncHandler(async (req, res) => {
     }
   }
 
+  sr.inspectionReportSubmittedAt = new Date();
+  sr.inspectionReportSubmittedBy = req.user._id;
+  transitionStatus(sr, "Inspection Report Submitted", req.user, "Before-inspection report submitted");
+  await sr.save();
+
+  await notifyRoles({
+    roles: sr.category === "AC" ? ["ac_manager", "super_admin"] : ["generator_manager", "super_admin"],
+    type: "INSPECTION_REPORT_SUBMITTED",
+    title: `Inspection Report Ready (${sr.requestId})`,
+    message: `Technician submitted the before-inspection report and attachments for ${sr.requestId}.`,
+    relatedRequestId: sr._id,
+  });
+
   res.status(201).json({ success: true, diagnosis });
 });
 
@@ -455,6 +482,10 @@ export const sendQuotation = asyncHandler(async (req, res) => {
         .array(z.object({ partId: z.string(), quantity: z.number().int().min(1) }))
         .default([]),
       labourCharge: z.number().min(0),
+      headTechnicianCharge: z.number().min(0).default(0),
+      transportationCost: z.number().min(0).default(0),
+      otherCharges: z.number().min(0).default(0),
+      notes: z.string().trim().max(1500).optional(),
     })
     .parse(req.body);
 
@@ -462,8 +493,8 @@ export const sendQuotation = asyncHandler(async (req, res) => {
   if (!sr) throw new AppError("Service request not found", 404);
   const scope = getManagerCategoryFilter(req.user);
   if (scope && sr.category !== scope) throw new AppError("Forbidden", 403);
-  if (!["Inspecting", "Quote Sent"].includes(sr.status)) {
-    throw new AppError("Quotation can only be sent from Inspecting state", 400);
+  if (!["Inspecting", "Inspection Report Submitted", "Quote Sent"].includes(sr.status)) {
+    throw new AppError("Quotation can only be sent after an inspection report", 400);
   }
 
   const diagnosis = await DiagnosisReport.findOne({ requestId: sr._id });
@@ -495,8 +526,17 @@ export const sendQuotation = asyncHandler(async (req, res) => {
     diagnosisId: diagnosis._id,
     preparedBy: req.user._id,
     items: quotedItems,
+    headTechnicianCharge: data.headTechnicianCharge,
     labourCharge: data.labourCharge,
-    totalAmount: partsTotal + data.labourCharge,
+    transportationCost: data.transportationCost,
+    otherCharges: data.otherCharges,
+    notes: data.notes || "",
+    totalAmount:
+      partsTotal +
+      data.headTechnicianCharge +
+      data.labourCharge +
+      data.transportationCost +
+      data.otherCharges,
   });
 
   transitionStatus(sr, "Quote Sent", req.user, "Quotation sent to customer");
@@ -620,22 +660,27 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
   const sr = await ServiceRequest.findOne({
     _id: req.params.id,
     assignedTechnicianId: req.user._id,
-    status: "In Progress",
   });
-  if (!sr) throw new AppError("Job must be In Progress to submit completion report", 400);
+  if (!sr) throw new AppError("Assigned job not found", 404);
 
   const existingReport = await CompletionReport.findOne({ requestId: sr._id });
-  if (
-    existingReport &&
-    (existingReport.adminApproved ||
-      existingReport.paymentRecorded ||
-      existingReport.approvalStatus === "approved" ||
-      existingReport.approvalStatus === "rejected")
-  ) {
+  if (existingReport) {
     throw new AppError(
-      "Completion report earnings already have a terminal decision and cannot be overwritten",
+      "After-service report has already been submitted",
       409
     );
+  }
+
+  const hasAfterRepairAttachment = await JobAttachment.exists({
+    requestId: sr._id,
+    stage: "after_repair",
+  });
+  if (!hasAfterRepairAttachment) {
+    throw new AppError("At least one after-service attachment is required", 400);
+  }
+
+  if (sr.status !== "In Progress") {
+    throw new AppError("Job must be In Progress to submit completion report", 400);
   }
 
   // Explicit labourUnits resolution: never silently fall back to 1
@@ -685,6 +730,8 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
     }
   }
 
+  sr.completionReportSubmittedAt = new Date();
+  sr.completionReportSubmittedBy = req.user._id;
   transitionStatus(sr, "Completed", req.user, "Completion report submitted");
   await sr.save();
 
@@ -722,9 +769,148 @@ export const verifyAndClose = asyncHandler(async (req, res) => {
 
   if (action === "close") {
     transitionStatus(sr, "Closed", req.user, reason || "Verified and closed by manager");
+
+    const existingInvoice = await Invoice.findOne({ requestId: sr._id });
+    const settings = await getSystemSettings();
+    if (existingInvoice) {
+      if (existingInvoice.status === "Draft") {
+        const labourMonths = {
+          maintenance: settings.labourWarrantyMonths?.routine ?? 1,
+          monthly_maintenance: settings.labourWarrantyMonths?.routine ?? 1,
+          yearly_maintenance: settings.labourWarrantyMonths?.routine ?? 1,
+          repair: settings.labourWarrantyMonths?.repair ?? 3,
+          installation: settings.labourWarrantyMonths?.installation ?? 6,
+        }[sr.serviceType] || 0;
+        const now = new Date();
+        if (labourMonths > 0) {
+          existingInvoice.labourWarrantyEndAt = new Date(
+            now.getFullYear(),
+            now.getMonth() + labourMonths,
+            now.getDate()
+          );
+        }
+        const hasInstalledParts = await PartInstallation.exists({ requestId: sr._id });
+        if (hasInstalledParts) {
+          existingInvoice.partsWarrantyEndAt = new Date(
+            now.getFullYear(),
+            now.getMonth() + (settings.partsWarrantyMonths ?? 6),
+            now.getDate()
+          );
+        }
+        existingInvoice.status = "Issued";
+        await existingInvoice.save();
+        await notifyUser({
+          userId: sr.customerId,
+          type: "JOB_CLOSED_INVOICE_READY",
+          title: `Job ${sr.requestId} Completed`,
+          message: `Your completed service report, invoice, and warranty information are now available.`,
+          relatedRequestId: sr._id,
+        });
+      }
+    } else {
+      const quote = await Quotation.findOne({ requestId: sr._id, status: "accepted" });
+      if (!quote) throw new AppError("Accepted quotation is required before closing the job", 400);
+
+      const items = quote.items.map((item) => ({
+        description: item.name,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        total: item.quantity * item.unitPrice,
+      }));
+      const partsCost = items.reduce((sum, item) => sum + item.total, 0);
+      const subtotal =
+        partsCost +
+        (quote.headTechnicianCharge || 0) +
+        (quote.labourCharge || 0) +
+        (quote.transportationCost || 0) +
+        (quote.otherCharges || 0);
+      const vatRate = settings.vatRate ?? 0;
+      const vatAmount = Math.round((subtotal * vatRate) / 100);
+      const totalAmount = subtotal + vatAmount;
+      const seq = await nextSequence("invoice");
+      const invoiceNumber = `INV-${String(seq).padStart(6, "0")}`;
+      const labourMonths = {
+        maintenance: settings.labourWarrantyMonths?.routine ?? 1,
+        monthly_maintenance: settings.labourWarrantyMonths?.routine ?? 1,
+        yearly_maintenance: settings.labourWarrantyMonths?.routine ?? 1,
+        repair: settings.labourWarrantyMonths?.repair ?? 3,
+        installation: settings.labourWarrantyMonths?.installation ?? 6,
+      }[sr.serviceType] || 0;
+      const now = new Date();
+      const labourWarrantyEndAt =
+        labourMonths > 0
+          ? new Date(now.getFullYear(), now.getMonth() + labourMonths, now.getDate())
+          : null;
+      const hasInstalledParts = await PartInstallation.exists({ requestId: sr._id });
+      const partsWarrantyEndAt = hasInstalledParts
+        ? new Date(
+            now.getFullYear(),
+            now.getMonth() + (settings.partsWarrantyMonths ?? 6),
+            now.getDate()
+          )
+        : null;
+
+      await Invoice.create({
+        invoiceNumber,
+        invoiceType: partsCost > 0 ? "combined" : "service",
+        requestId: sr._id,
+        quotationId: quote._id,
+        customerId: sr.customerId,
+        status: "Issued",
+        paymentStatus: sr.visitFeeAmount >= totalAmount ? "Paid" : "Unpaid",
+        items,
+        headTechnicianCharge: quote.headTechnicianCharge || 0,
+        labourCharge: quote.labourCharge || 0,
+        partsCost,
+        transportationCost: quote.transportationCost || 0,
+        otherCharges: quote.otherCharges || 0,
+        chargeRatesSnapshot: {
+          headTechnicianCharge: settings.headTechnicianCharge ?? 1000,
+          labourCharge: settings.labourCharge ?? 800,
+        },
+        visitFeeCredited: sr.visitFeeAmount,
+        subtotal,
+        vatRate,
+        vatAmount,
+        totalAmount,
+        paidAmount: sr.visitFeeAmount >= totalAmount ? totalAmount : 0,
+        balanceDue: Math.max(0, totalAmount - sr.visitFeeAmount),
+        labourWarrantyEndAt,
+        partsWarrantyEndAt,
+      });
+
+      await notifyUser({
+        userId: sr.customerId,
+        type: "JOB_CLOSED_INVOICE_READY",
+        title: `Job ${sr.requestId} Completed`,
+        message: `Your completed service report, invoice, and warranty information are now available.`,
+        relatedRequestId: sr._id,
+      });
+    }
+
+    await recordAudit({
+      actorId: req.user._id,
+      actorRole: req.user.role,
+      action: "JOB_VERIFIED_AND_CLOSED",
+      entityType: "ServiceRequest",
+      entityId: sr.requestId,
+      newValues: { status: "Closed", invoiceGenerated: !existingInvoice },
+      isSuperAdminOverride: req.user.role === "super_admin",
+      ip: req.ip || "",
+    });
   } else {
     if (!reason) throw new AppError("Rework reason is required", 400);
     transitionStatus(sr, "In Progress", req.user, reason);
+    await recordAudit({
+      actorId: req.user._id,
+      actorRole: req.user.role,
+      action: "JOB_SENT_FOR_REWORK",
+      entityType: "ServiceRequest",
+      entityId: sr.requestId,
+      newValues: { status: "In Progress", reason },
+      isSuperAdminOverride: req.user.role === "super_admin",
+      ip: req.ip || "",
+    });
   }
   await sr.save();
   res.json({ success: true, booking: sr });
@@ -1068,13 +1254,47 @@ export const listAssignableTechnicians = asyncHandler(async (req, res) => {
     .sort({ name: 1 })
     .lean();
 
-  const technicians = rows.map(({ profilePhotoKey, ...rest }) => ({
-    ...rest,
-    hasProfilePhoto: Boolean(profilePhotoKey),
-    profilePhotoUrl: profilePhotoKey
-      ? `/api/bookings/technicians/${rest._id}/photo`
-      : null,
-  }));
+  const technicianIds = rows.map((row) => row._id);
+  const jobCounts = await ServiceRequest.aggregate([
+    { $match: { assignedTechnicianId: { $in: technicianIds }, isArchived: false } },
+    {
+      $group: {
+        _id: "$assignedTechnicianId",
+        assigned: { $sum: { $cond: [{ $eq: ["$status", "Assigned"] }, 1, 0] } },
+        active: {
+          $sum: {
+            $cond: [
+              { $in: ["$status", ["Inspecting", "Inspection Report Submitted", "Quote Sent", "In Progress", "Waiting for Parts", "Pending"]] },
+              1,
+              0,
+            ],
+          },
+        },
+        completed: {
+          $sum: { $cond: [{ $in: ["$status", ["Completed", "Reviewed", "Closed"]] }, 1, 0] },
+        },
+        total: { $sum: 1 },
+      },
+    },
+  ]);
+  const countByTechnician = new Map(jobCounts.map((row) => [String(row._id), row]));
+
+  const technicians = rows.map(({ profilePhotoKey, ...rest }) => {
+    const counts = countByTechnician.get(String(rest._id)) || {};
+    return {
+      ...rest,
+      hasProfilePhoto: Boolean(profilePhotoKey),
+      profilePhotoUrl: profilePhotoKey
+        ? `/api/bookings/technicians/${rest._id}/photo`
+        : null,
+      jobCounts: {
+        assigned: counts.assigned || 0,
+        active: counts.active || 0,
+        completed: counts.completed || 0,
+        total: counts.total || 0,
+      },
+    };
+  });
   res.json({ success: true, technicians });
 });
 
@@ -1160,9 +1380,19 @@ export const updateJobStatus = asyncHandler(async (req, res) => {
     if (status === "Reviewed") {
       throw new AppError("Only Manager or Super Admin can mark job as Reviewed", 403);
     }
+    const allowedTechnicianStatuses = {
+      "Waiting for Parts": ["In Progress"],
+      "Pending": ["In Progress", "Waiting for Parts"],
+    };
+    if (allowedTechnicianStatuses[status]?.includes(sr.status) !== true) {
+      throw new AppError(`Invalid technician status transition from ${sr.status} to ${status}`, 400);
+    }
   } else {
     const scope = getManagerCategoryFilter(req.user);
     if (scope && sr.category !== scope) throw new AppError("Forbidden", 403);
+    if (status !== "Reviewed" || sr.status !== "Completed") {
+      throw new AppError("Managers can only mark Completed jobs as Reviewed", 400);
+    }
   }
 
   transitionStatus(sr, status, req.user, note || `Status updated to ${status}`);

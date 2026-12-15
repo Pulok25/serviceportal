@@ -73,9 +73,9 @@ export default function ResetPassword() {
   if (!token) {
     return (
       <div className="max-w-md mx-auto px-4 py-14">
-        <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-4">
-          <h1 className="text-xl font-extrabold text-brand-navy">Invalid reset link</h1>
-          <p className="text-sm text-slate-600">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-4">
+          <h1 className="text-xl font-extrabold text-ink-primary">Invalid reset link</h1>
+          <p className="text-sm text-ink-secondary">
             This password reset link is missing a token or is malformed. Please request a new reset link.
           </p>
           <Link
@@ -91,10 +91,10 @@ export default function ResetPassword() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-14">
-      <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold text-brand-navy">Set a new password</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-2xl font-extrabold text-ink-primary">Set a new password</h1>
+          <p className="text-sm text-ink-secondary">
             Choose a strong password for your GenacFix account.
           </p>
         </div>
@@ -102,7 +102,7 @@ export default function ResetPassword() {
         {error && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700"
+            className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs sm:text-sm text-red-700 dark:text-red-300"
           >
             {error}
           </div>
@@ -111,7 +111,7 @@ export default function ResetPassword() {
         {success && (
           <div
             role="status"
-            className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800"
+            className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-xs sm:text-sm text-emerald-800 dark:text-emerald-200"
           >
             {success}
           </div>
@@ -119,7 +119,7 @@ export default function ResetPassword() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="reset-password" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="reset-password" className="block text-sm font-medium text-ink-secondary">
               New Password
             </label>
             <div className="relative">
@@ -139,26 +139,26 @@ export default function ResetPassword() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-secondary"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-            <ul className="text-xs space-y-1 pt-1 text-slate-600">
-              <li className={checks.minLength ? "text-emerald-700 font-medium" : ""}>
+            <ul className="text-xs space-y-1 pt-1 text-ink-secondary">
+              <li className={checks.minLength ? "text-emerald-700 dark:text-emerald-300 font-medium" : ""}>
                 {checks.minLength ? "✓" : "•"} At least 8 characters
               </li>
-              <li className={checks.hasUpperLower ? "text-emerald-700 font-medium" : ""}>
+              <li className={checks.hasUpperLower ? "text-emerald-700 dark:text-emerald-300 font-medium" : ""}>
                 {checks.hasUpperLower ? "✓" : "•"} Uppercase and lowercase letters
               </li>
-              <li className={checks.hasNumberOrSymbol ? "text-emerald-700 font-medium" : ""}>
+              <li className={checks.hasNumberOrSymbol ? "text-emerald-700 dark:text-emerald-300 font-medium" : ""}>
                 {checks.hasNumberOrSymbol ? "✓" : "•"} At least one number or symbol
               </li>
             </ul>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="reset-confirm-password" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="reset-confirm-password" className="block text-sm font-medium text-ink-secondary">
               Confirm New Password
             </label>
             <div className="relative">
@@ -178,13 +178,13 @@ export default function ResetPassword() {
                 type="button"
                 onClick={() => setShowConfirm((v) => !v)}
                 aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-secondary"
               >
                 {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
             {confirmPassword.length > 0 && !passwordsMatch && (
-              <p className="text-xs text-red-600">Passwords do not match.</p>
+              <p className="text-xs text-red-600 dark:text-red-400">Passwords do not match.</p>
             )}
           </div>
 
@@ -197,7 +197,7 @@ export default function ResetPassword() {
           </button>
         </form>
 
-        <p className="text-xs text-center text-slate-600">
+        <p className="text-xs text-center text-ink-secondary">
           <Link to="/login" className="text-brand font-semibold hover:underline">
             Back to Sign in
           </Link>

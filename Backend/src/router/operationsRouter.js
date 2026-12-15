@@ -3,6 +3,7 @@ import {
   updateTechAvailability,
   listNotifications,
   markNotificationRead,
+  listCustomerServiceRecords,
   submitFeedback,
   updateComplaintStatus,
   createWarrantyClaim,
@@ -29,6 +30,12 @@ operationsRouter.patch(
 // Notifications
 operationsRouter.get("/notifications", listNotifications);
 operationsRouter.patch("/notifications/:id/read", markNotificationRead);
+
+operationsRouter.get(
+  "/customer/service-records",
+  authorizeRoles("customer"),
+  listCustomerServiceRecords
+);
 
 // Feedback & Complaints
 operationsRouter.post("/feedback", authorizeRoles("customer"), submitFeedback);

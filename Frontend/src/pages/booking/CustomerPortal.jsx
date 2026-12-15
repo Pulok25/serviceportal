@@ -1,5 +1,5 @@
-import { useState, Suspense, lazy } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { useEffect, useState, Suspense, lazy } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import AppShell from "../../components/shell/AppShell";
 import { CUSTOMER_NAV_GROUPS } from "../../config/navGroups";
 
@@ -9,6 +9,7 @@ const BookService = lazy(() => import("./BookService"));
 const BookingList = lazy(() => import("./BookingList"));
 const BookingDetail = lazy(() => import("./BookingDetail"));
 const CustomerBusinessPage = lazy(() => import("./CustomerBusinessPage"));
+const CustomerAccount = lazy(() => import("./CustomerAccount"));
 
 function RouteFallback() {
   return (
@@ -20,6 +21,16 @@ function RouteFallback() {
 
 export default function CustomerPortal() {
   const [activeTab, setActiveTab] = useState("overview");
+  const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+
+    const activeItem = CUSTOMER_NAV_GROUPS.flatMap((group) => group.items).find(
+      (item) => item.to === location.pathname || (!item.end && location.pathname.startsWith(`${item.to}/`))
+    );
+    if (activeItem) setActiveTab(activeItem.id);
+  }, [location.pathname]);
 
   const navGroups = CUSTOMER_NAV_GROUPS;
 
@@ -34,13 +45,14 @@ export default function CustomerPortal() {
     >
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/dashboard" element={<CustomerOverview />} />
-          <Route path="/dashboard/equipment" element={<EquipmentPage />} />
-          <Route path="/dashboard/book" element={<BookService />} />
-          <Route path="/dashboard/requests" element={<BookingList />} />
-          <Route path="/dashboard/requests/:id" element={<BookingDetail />} />
-          <Route path="/dashboard/business" element={<CustomerBusinessPage />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route index element={<CustomerOverview />} />
+          <Route path="equipment" element={<EquipmentPage />} />
+          <Route path="book" element={<BookService />} />
+          <Route path="requests" element={<BookingList />} />
+          <Route path="requests/:id" element={<BookingDetail />} />
+          <Route path="business" element={<CustomerBusinessPage />} />
+          <Route path="account" element={<CustomerAccount />} />
+          <Route path="*" element={<Navigate to=".." replace />} />
         </Routes>
       </Suspense>
     </AppShell>

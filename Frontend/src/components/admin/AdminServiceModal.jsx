@@ -84,9 +84,9 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="service-modal-title"
-        className="bg-white rounded-3xl border border-surface-border shadow-float w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        className="bg-surface-card rounded-3xl border border-surface-border shadow-float w-full max-w-lg max-h-[90vh] overflow-y-auto"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-border sticky top-0 bg-white z-10 rounded-t-3xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-border sticky top-0 bg-surface-card z-10 rounded-t-3xl">
           <div>
             <h2 id="service-modal-title" className="text-lg font-display font-bold text-ink-primary">
               {isEdit ? "Edit Service & Price" : "Add New Service"}
@@ -107,7 +107,7 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+            <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300">
               {error}
             </div>
           )}
@@ -119,7 +119,7 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
               placeholder="e.g. AC Master Overhaul & Gas Check"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="mt-1.5 input-rounded bg-white border-surface-border"
+              className="mt-1.5 input-rounded bg-surface-card border-surface-border"
             />
           </label>
 
@@ -130,7 +130,7 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
               placeholder="Scope of work, inspection checklist, or what is included..."
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="mt-1.5 input-rounded bg-white border-surface-border resize-none"
+              className="mt-1.5 input-rounded bg-surface-card border-surface-border resize-none"
             />
           </label>
 
@@ -142,7 +142,7 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
                 placeholder="e.g. BDT 2,500"
                 value={form.indicativePrice}
                 onChange={(e) => setForm({ ...form, indicativePrice: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
 
@@ -151,7 +151,7 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               >
                 <option value="AC">AC</option>
                 <option value="Generator">Generator</option>
@@ -163,7 +163,7 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
               <select
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               >
                 {SERVICE_CODES.map((c) => (
                   <option key={c.value} value={c.value}>
@@ -181,7 +181,7 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
                 max={480}
                 value={form.defaultDurationMinutes}
                 onChange={(e) => setForm({ ...form, defaultDurationMinutes: e.target.value })}
-                className="mt-1.5 input-rounded bg-white border-surface-border"
+                className="mt-1.5 input-rounded bg-surface-card border-surface-border"
               />
             </label>
           </div>

@@ -232,7 +232,7 @@ export default function Home() {
               <Link to="/services" className="btn-pill-soft w-full sm:w-auto text-base px-8 py-4">
                 Indicative Pricing
               </Link>
-              <Link to="/emergency" className="flex items-center gap-2 text-sm font-semibold text-red-600 hover:text-red-700 transition-colors">
+              <Link to="/emergency" className="flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:text-red-300 transition-colors">
                 <div className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
                 Emergency Desk
               </Link>
@@ -344,8 +344,8 @@ export default function Home() {
                   : ["Scheduled oil & coolant maintenance", "ATS & Alternator fault diagnosis", "Load testing with PDF reports"]
                 ).map(item => (
                   <li key={item} className="flex items-center gap-3 font-medium text-ink-primary">
-                    <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <div className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     </div>
                     {item}
                   </li>
@@ -442,7 +442,7 @@ export default function Home() {
                 Join 1,200+ facility managers and homeowners who trust GenacFix for transparent repair workflows.
               </p>
               <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
-                <Link to="/register" className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-slate-900 font-medium text-sm hover:bg-neutral-200 transition-all w-full sm:w-auto px-8 py-4">
+                <Link to="/register" className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-card text-ink-primary font-medium text-sm hover:bg-neutral-200 transition-all w-full sm:w-auto px-8 py-4">
                   Book Service Now
                 </Link>
                 {whatsappDigits && (

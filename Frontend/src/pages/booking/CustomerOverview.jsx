@@ -1,6 +1,11 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowRight,
+  BadgeDollarSign,
+  Bell,
+  CircleAlert,
+  ClipboardCheck,
   Wrench,
   PlusCircle,
   ClipboardList,
@@ -13,6 +18,8 @@ import {
   CheckCircle,
   Clock,
   XCircle,
+  ShieldCheck,
+  UserRound,
 } from "lucide-react";
 import { api } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
@@ -25,6 +32,11 @@ export default function CustomerOverview() {
   const [equipment, setEquipment] = useState([]);
   const [requests, setRequests] = useState([]);
   const [notifications, setNotifications] = useState([]);
+  const [invoices, setInvoices] = useState([]);
+  const [serviceRecords, setServiceRecords] = useState({
+    feedback: [],
+    warrantyClaims: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -33,11 +45,18 @@ export default function CustomerOverview() {
       api("/api/equipment"),
       api("/api/bookings"),
       api("/api/notifications?limit=10"),
+      api("/api/invoices"),
+      api("/api/customer/service-records"),
     ])
-      .then(([eqRes, reqRes, notifRes]) => {
+      .then(([eqRes, reqRes, notifRes, invoiceRes, recordsRes]) => {
         setEquipment(eqRes.equipment || []);
         setRequests(reqRes.requests || []);
         setNotifications(notifRes.notifications || []);
+        setInvoices(invoiceRes.invoices || []);
+        setServiceRecords({
+          feedback: recordsRes.feedback || [],
+          warrantyClaims: recordsRes.warrantyClaims || [],
+        });
       })
       .catch((err) => {
         setError(err.message || "Failed to load dashboard data");
@@ -58,12 +77,10 @@ export default function CustomerOverview() {
     [requests]
   );
 
-  const totalSpent = useMemo(
+  const totalPaid = useMemo(
     () =>
-      requests
-        .filter((r) => r.status === "Closed" && r.finalAmount)
-        .reduce((sum, r) => sum + Number(r.finalAmount || 0), 0),
-    [requests]
+      invoices.reduce((sum, invoice) => sum + Number(invoice.paidAmount || 0), 0),
+    [invoices]
   );
 
   const acEquipment = useMemo(
@@ -118,9 +135,9 @@ export default function CustomerOverview() {
       tone: "default",
     },
     {
-      label: "Total Spent",
-      value: formatBdt(totalSpent),
-      sub: "On completed services",
+      label: "Paid to GENAC Fix",
+      value: formatBdt(totalPaid),
+      sub: `${invoices.filter((invoice) => invoice.paymentStatus === "Paid").length} paid invoices`,
       icon: TrendingUp,
       tone: "warning",
     },
@@ -156,11 +173,29 @@ export default function CustomerOverview() {
       .slice(0, 4);
   }, [requests]);
 
+  const quotationRequests = useMemo(
+    () => requests.filter((request) => ["Quote Sent", "In Progress", "Completed", "Closed"].includes(request.status)),
+    [requests]
+  );
+
+  const repairRequests = useMemo(
+    () =>
+      requests.filter((request) =>
+        ["Inspection Report Submitted", "Quote Sent", "In Progress", "Waiting for Parts", "Pending", "Completed"].includes(request.status)
+      ),
+    [requests]
+  );
+
+  const warrantyClaims = serviceRecords.warrantyClaims;
+  const openComplaints = serviceRecords.feedback.filter(
+    (item) => item.isComplaint && item.complaintStatus !== "Resolved"
+  );
+
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div className="h-8 bg-surface-subtle animate-pulse rounded-xl" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="h-28 bg-surface-subtle animate-pulse rounded-2xl" />
           ))}
@@ -175,7 +210,7 @@ export default function CustomerOverview() {
 
   if (error) {
     return (
-      <div className="bg-rose-50 border border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900/60 dark:text-rose-400 p-4 rounded-2xl" role="alert">
+      <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 p-4 rounded-2xl" role="alert">
         {error}
       </div>
     );
@@ -234,275 +269,81 @@ export default function CustomerOverview() {
         ))}
       </div>
 
-      {/* Main Dashboard Grid: 3 columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Column: Stacked Cards */}
-        <div className="lg:col-span-3 space-y-5">
-          {/* Equipment Distribution */}
-          <BentoCard variant="mint" className="h-full">
-            <div className="flex items-center justify-between mb-5">
-              <div>
-                <h3 className="text-base font-display font-bold text-ink-primary">
-                  Equipment Breakdown
-                </h3>
-                <p className="text-xs text-ink-secondary mt-0.5">
-                  {equipment.length} registered units
-                </p>
-              </div>
-              <Cpu className="w-5 h-5 text-ink-muted" />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <BentoCard variant="white" className="flex min-h-[240px] sm:min-h-[280px] flex-col !p-4 sm:!p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-display font-bold text-ink-primary">Upcoming Services</h3>
+              <p className="text-xs text-ink-secondary mt-0.5">
+                {activeCount} active booking{activeCount !== 1 ? "s" : ""}
+              </p>
             </div>
-            {equipment.length === 0 ? (
-              <div className="text-center py-8 text-sm text-ink-secondary">
-                No equipment registered yet.
+            <Link
+              to="/dashboard/requests"
+              className="text-xs font-semibold text-brand hover:underline flex items-center gap-1 shrink-0"
+            >
+              View All <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="mt-4 flex-1 divide-y divide-surface-border overflow-y-auto max-h-72">
+            {upcomingBookings.length === 0 ? (
+              <div className="py-8 text-center text-sm text-ink-secondary">
+                No upcoming services. <Link to="/dashboard/book" className="text-brand font-semibold hover:underline">Book a service</Link> to get started.
               </div>
             ) : (
-              <div className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="text-ink-secondary">AC Units</span>
-                    <span className="font-semibold text-ink-primary">{acEquipment}</span>
-                  </div>
-                  <div className="h-2 bg-surface-subtle rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-brand rounded-full transition-all duration-500"
-                      style={{ width: `${(acEquipment / totalEquipment) * 100}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="text-ink-secondary">Generators</span>
-                    <span className="font-semibold text-ink-primary">{genEquipment}</span>
-                  </div>
-                  <div className="h-2 bg-surface-subtle rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-pastel-amber rounded-full transition-all duration-500"
-                      style={{ width: `${(genEquipment / totalEquipment) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-          </BentoCard>
-
-          {/* Service Status Distribution */}
-          <BentoCard variant="amber" className="h-full">
-            <div className="flex items-center justify-between mb-5">
-              <div>
-                <h3 className="text-base font-display font-bold text-ink-primary">
-                  Service Status
-                </h3>
-                <p className="text-xs text-ink-secondary mt-0.5">
-                  {requests.length} total bookings
-                </p>
-              </div>
-              <ClipboardList className="w-5 h-5 text-ink-muted" />
-            </div>
-            {requests.length === 0 ? (
-              <div className="text-center py-8 text-sm text-ink-secondary">
-                No service bookings yet.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-3 h-3 rounded-full bg-amber-500"
-                    title="Pending / Quote Sent"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-ink-secondary">Pending / Quote</span>
-                      <span className="font-semibold text-ink-primary">{statusCounts.pending}</span>
-                    </div>
-                    <div className="h-1.5 bg-surface-subtle rounded-full overflow-hidden mt-1">
-                      <div
-                        className="h-full bg-amber-500 rounded-full"
-                        style={{
-                          width:
-                            requests.length > 0
-                              ? `${(statusCounts.pending / requests.length) * 100}%`
-                              : 0,
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 rounded-full bg-blue-500" title="In Progress" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-ink-secondary">In Progress</span>
-                      <span className="font-semibold text-ink-primary">{statusCounts.inProgress}</span>
-                    </div>
-                    <div className="h-1.5 bg-surface-subtle rounded-full overflow-hidden mt-1">
-                      <div
-                        className="h-full bg-blue-500 rounded-full"
-                        style={{
-                          width:
-                            requests.length > 0
-                              ? `${(statusCounts.inProgress / requests.length) * 100}%`
-                              : 0,
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 rounded-full bg-emerald-500" title="Completed" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-ink-secondary">Completed</span>
-                      <span className="font-semibold text-ink-primary">{statusCounts.completed}</span>
-                    </div>
-                    <div className="h-1.5 bg-surface-subtle rounded-full overflow-hidden mt-1">
-                      <div
-                        className="h-full bg-emerald-500 rounded-full"
-                        style={{
-                          width:
-                            requests.length > 0
-                              ? `${(statusCounts.completed / requests.length) * 100}%`
-                              : 0,
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 rounded-full bg-rose-500" title="Cancelled / Rejected" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-ink-secondary">Cancelled</span>
-                      <span className="font-semibold text-ink-primary">{statusCounts.cancelled}</span>
-                    </div>
-                    <div className="h-1.5 bg-surface-subtle rounded-full overflow-hidden mt-1">
-                      <div
-                        className="h-full bg-rose-500 rounded-full"
-                        style={{
-                          width:
-                            requests.length > 0
-                              ? `${(statusCounts.cancelled / requests.length) * 100}%`
-                              : 0,
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </BentoCard>
-        </div>
-
-        {/* Center Column: Upcoming Service Bookings */}
-        <div className="lg:col-span-5 space-y-5">
-          <BentoCard variant="white" className="h-full flex flex-col">
-            <div className="flex items-center justify-between mb-5 flex-shrink-0">
-              <div>
-                <h3 className="text-base font-display font-bold text-ink-primary">
-                  Upcoming Services
-                </h3>
-                <p className="text-xs text-ink-secondary mt-0.5">
-                  {activeCount} active booking{activeCount !== 1 ? "s" : ""}
-                </p>
-              </div>
-              <Link
-                to="/dashboard/requests"
-                className="text-xs font-semibold text-brand hover:underline flex items-center gap-1"
-              >
-                View All
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-            <div className="flex-1 overflow-y-auto divide-y divide-surface-border">
-              {upcomingBookings.length === 0 ? (
-                <div className="py-8 text-center text-sm text-ink-secondary">
-                  No upcoming services. <Link to="/dashboard/book" className="text-brand font-semibold hover:underline">Book a service</Link> to get started.
-                </div>
-              ) : (
-                upcomingBookings.map((r) => (
-                  <Link
-                    key={r._id}
-                    to={`/dashboard/requests/${r._id}`}
-                    className="px-2 py-3.5 flex flex-col gap-1.5 hover:bg-surface-muted/50 transition-colors"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="font-mono text-xs font-semibold text-brand truncate">
-                          {r.requestId}
-                        </p>
-                        <p className="text-xs text-ink-secondary truncate mt-0.5">
-                          {r.category} · {r.serviceType.replace("_", " ")}
-                        </p>
-                      </div>
-                      <StatusBadge status={r.status} size="sm" />
-                    </div>
-                    {r.scheduledDate && (
-                      <div className="flex items-center gap-1.5 text-xs text-ink-secondary">
-                        <Clock className="w-3.5 h-3.5 shrink-0" />
-                        <span>
-                          {new Date(r.scheduledDate).toLocaleDateString(undefined, {
-                            weekday: "short",
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                      </div>
+              upcomingBookings.map((request) => (
+                <Link
+                  key={request._id}
+                  to={`/dashboard/requests/${request._id}`}
+                  className="py-3 flex items-start justify-between gap-3 hover:bg-surface-muted/50 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs font-semibold text-brand truncate">{request.requestId}</p>
+                    <p className="text-xs text-ink-secondary truncate mt-0.5">
+                      {request.category} · {request.serviceType.replace("_", " ")}
+                    </p>
+                    {request.scheduledAt && (
+                      <p className="mt-1 flex items-center gap-1 text-[11px] text-ink-muted">
+                        <Clock className="w-3 h-3 shrink-0" />
+                        {new Date(request.scheduledAt).toLocaleString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
                     )}
-                  </Link>
-                ))
-              )}
-            </div>
-          </BentoCard>
-        </div>
+                  </div>
+                  <StatusBadge status={request.status} size="sm" />
+                </Link>
+              ))
+            )}
+          </div>
+        </BentoCard>
 
-        {/* Right Column: Recent Activity */}
-        <div className="lg:col-span-4 space-y-5">
-          <BentoCard variant="lavender" className="h-full flex flex-col">
-            <div className="flex items-center justify-between mb-5 flex-shrink-0">
-              <div>
-                <h3 className="text-base font-display font-bold text-ink-primary">
-                  Recent Activity
-                </h3>
-                <p className="text-xs text-ink-secondary mt-0.5">
-                  Latest updates & notifications
-                </p>
-              </div>
-              {unreadNotifs > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-soft text-brand">
-                  {unreadNotifs} unread
-                </span>
-              )}
+        <BentoCard variant="lavender" className="flex min-h-[240px] sm:min-h-[280px] flex-col !p-4 sm:!p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-display font-bold text-ink-primary">Recent Activity</h3>
+              <p className="text-xs text-ink-secondary mt-0.5">Latest updates and notifications</p>
             </div>
-            <div className="flex-1 overflow-y-auto divide-y divide-surface-border">
-              {recentActivity.length === 0 ? (
-                <div className="py-8 text-center text-sm text-ink-secondary">
-                  No recent activity.
-                </div>
-              ) : (
-                recentActivity.map((a) => (
-                  <div
-                    key={a.id}
-                    className="px-2 py-3.5 flex flex-col gap-1.5 hover:bg-surface-muted/50 transition-colors"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-ink-primary truncate">
-                          {a.title}
-                        </p>
-                        <p className="text-xs text-ink-secondary truncate mt-0.5">
-                          {a.description}
-                        </p>
-                      </div>
-                      {a.type === "booking" && a.status && (
-                        <StatusBadge status={a.status} size="sm" />
-                      )}
-                      {a.type === "notification" && a.status === "unread" && (
-                        <span className="w-2 h-2 rounded-full bg-brand shrink-0 mt-1" />
-                      )}
-                    </div>
-                    <p className="text-[11px] text-ink-muted">
-                      {new Date(a.time).toLocaleString(undefined, {
+            {unreadNotifs > 0 && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-soft text-brand shrink-0">
+                {unreadNotifs} unread
+              </span>
+            )}
+          </div>
+          <div className="mt-4 flex-1 divide-y divide-surface-border overflow-y-auto max-h-72">
+            {recentActivity.length === 0 ? (
+              <div className="py-8 text-center text-sm text-ink-secondary">No recent activity.</div>
+            ) : (
+              recentActivity.map((activity) => (
+                <div key={activity.id} className="py-3 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink-primary truncate">{activity.title}</p>
+                    <p className="text-xs text-ink-secondary truncate mt-0.5">{activity.description}</p>
+                    <p className="text-[11px] text-ink-muted mt-1">
+                      {new Date(activity.time).toLocaleString(undefined, {
                         month: "short",
                         day: "numeric",
                         hour: "2-digit",
@@ -510,66 +351,236 @@ export default function CustomerOverview() {
                       })}
                     </p>
                   </div>
-                ))
-              )}
+                  {activity.type === "booking" && activity.status && (
+                    <StatusBadge status={activity.status} size="sm" />
+                  )}
+                  {activity.type === "notification" && activity.status === "unread" && (
+                    <span className="w-2 h-2 rounded-full bg-brand shrink-0 mt-1" />
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </BentoCard>
+
+        <BentoCard variant="mint" className="!p-4 sm:!p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-display font-bold text-ink-primary">Equipment Breakdown</h3>
+              <p className="text-xs text-ink-secondary mt-0.5">{equipment.length} registered units</p>
             </div>
-          </BentoCard>
-        </div>
+            <Cpu className="w-5 h-5 text-ink-muted shrink-0" />
+          </div>
+          {equipment.length === 0 ? (
+            <p className="py-6 text-sm text-ink-secondary">No equipment registered yet.</p>
+          ) : (
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-surface-card/70 border border-surface-border p-3">
+                <p className="text-xs text-ink-secondary">AC Units</p>
+                <p className="text-xl font-display font-bold text-ink-primary">{acEquipment}</p>
+              </div>
+              <div className="rounded-xl bg-surface-card/70 border border-surface-border p-3">
+                <p className="text-xs text-ink-secondary">Generators</p>
+                <p className="text-xl font-display font-bold text-ink-primary">{genEquipment}</p>
+              </div>
+            </div>
+          )}
+        </BentoCard>
+
+        <BentoCard variant="amber" className="!p-4 sm:!p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-display font-bold text-ink-primary">Service Status</h3>
+              <p className="text-xs text-ink-secondary mt-0.5">{requests.length} total bookings</p>
+            </div>
+            <ClipboardList className="w-5 h-5 text-ink-muted shrink-0" />
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {[
+              ["Pending / Quote", statusCounts.pending, "bg-amber-500"],
+              ["In Progress", statusCounts.inProgress, "bg-blue-500"],
+              ["Completed", statusCounts.completed, "bg-emerald-500"],
+              ["Cancelled", statusCounts.cancelled, "bg-rose-500"],
+            ].map(([label, count, color]) => (
+              <div key={label} className="rounded-xl bg-surface-card/70 border border-surface-border p-3">
+                <div className="flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full ${color}`} />
+                  <span className="text-[11px] text-ink-secondary">{label}</span>
+                </div>
+                <p className="mt-1 text-lg font-display font-bold text-ink-primary">{count}</p>
+              </div>
+            ))}
+          </div>
+        </BentoCard>
       </div>
 
-      {/* Bottom Row: Quick Actions / Service Management Overview */}
-      <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-surface-border flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-display font-bold text-ink-primary">
-              Quick Actions
-            </h2>
-            <p className="text-xs text-ink-secondary">
-              Common tasks for managing your equipment & services
-            </p>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <BentoCard variant="white" className="space-y-3 !p-4 sm:!p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-display font-bold text-ink-primary">Reports & Repair Tracking</h2>
+              <p className="text-xs text-ink-secondary mt-0.5">Inspection, quotation, and repair progress</p>
+            </div>
+            <ClipboardCheck className="w-5 h-5 text-brand" />
           </div>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-surface-border p-2">
+          {repairRequests.length === 0 ? (
+            <p className="text-sm text-ink-secondary py-4">No active repair workflow yet.</p>
+          ) : (
+            <div className="divide-y divide-surface-border">
+              {repairRequests.slice(0, 4).map((request) => (
+                <Link
+                  key={request._id}
+                  to={`/dashboard/requests/${request._id}`}
+                  className="py-3 flex items-center justify-between gap-3 hover:text-brand"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink-primary truncate">{request.requestId}</p>
+                    <p className="text-xs text-ink-secondary truncate">
+                      {request.equipmentId?.brand} {request.equipmentId?.model} · {request.serviceType?.replace("_", " ")}
+                    </p>
+                  </div>
+                  <StatusBadge status={request.status} size="sm" />
+                </Link>
+              ))}
+            </div>
+          )}
+          <Link to="/dashboard/requests" className="inline-flex text-xs font-semibold text-brand hover:underline">
+            View full repair history →
+          </Link>
+        </BentoCard>
+
+        <BentoCard variant="lavender" className="space-y-3 !p-4 sm:!p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-display font-bold text-ink-primary">Quotations & Invoices</h2>
+              <p className="text-xs text-ink-secondary mt-0.5">Approval, payment, and warranty information</p>
+            </div>
+            <BadgeDollarSign className="w-5 h-5 text-brand" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-3 rounded-xl bg-surface-card border border-surface-border">
+              <p className="text-lg font-display font-bold text-ink-primary">{quotationRequests.length}</p>
+              <p className="text-[11px] text-ink-secondary">Service quotations</p>
+            </div>
+            <div className="p-3 rounded-xl bg-surface-card border border-surface-border">
+              <p className="text-lg font-display font-bold text-ink-primary">{invoices.length}</p>
+              <p className="text-[11px] text-ink-secondary">Invoices</p>
+            </div>
+            <div className="p-3 rounded-xl bg-surface-card border border-surface-border">
+              <p className="text-lg font-display font-bold text-ink-primary">{invoices.filter((invoice) => invoice.balanceDue > 0).length}</p>
+              <p className="text-[11px] text-ink-secondary">Payment due</p>
+            </div>
+            <div className="p-3 rounded-xl bg-surface-card border border-surface-border">
+              <p className="text-lg font-display font-bold text-ink-primary">{warrantyClaims.length}</p>
+              <p className="text-[11px] text-ink-secondary">Warranty claims</p>
+            </div>
+          </div>
+          <Link to="/dashboard/business" className="inline-flex text-xs font-semibold text-brand hover:underline">
+            Open quotations and invoices →
+          </Link>
+        </BentoCard>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <BentoCard variant="mint" className="space-y-2 !p-4">
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-surface-card border border-surface-border flex items-center justify-center text-emerald-700 dark:text-emerald-300">
+              <ShieldCheck className="w-4 h-4" />
+            </span>
+            <div>
+              <h2 className="text-sm font-display font-bold text-ink-primary">Warranty</h2>
+              <p className="text-xs text-ink-secondary">{warrantyClaims.length} claims submitted</p>
+            </div>
+          </div>
+          <Link to="/dashboard/account" className="inline-flex text-xs font-semibold text-brand hover:underline">Manage warranty →</Link>
+        </BentoCard>
+
+        <BentoCard variant="rose" className="space-y-2 !p-4">
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-surface-card border border-surface-border flex items-center justify-center text-rose-700 dark:text-rose-300">
+              <CircleAlert className="w-4 h-4" />
+            </span>
+            <div>
+              <h2 className="text-sm font-display font-bold text-ink-primary">Complaints</h2>
+              <p className="text-xs text-ink-secondary">{openComplaints.length} open complaints</p>
+            </div>
+          </div>
+          <Link to="/dashboard/account" className="inline-flex text-xs font-semibold text-brand hover:underline">Open support →</Link>
+        </BentoCard>
+
+        <BentoCard variant="amber" className="space-y-2 !p-4">
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-surface-card border border-surface-border flex items-center justify-center text-amber-700 dark:text-amber-300">
+              <Bell className="w-4 h-4" />
+            </span>
+            <div>
+              <h2 className="text-sm font-display font-bold text-ink-primary">Notifications</h2>
+              <p className="text-xs text-ink-secondary">{unreadNotifs} unread updates</p>
+            </div>
+          </div>
+          <Link to="/dashboard/account" className="inline-flex text-xs font-semibold text-brand hover:underline">View notifications →</Link>
+        </BentoCard>
+      </div>
+
+      <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm p-4 sm:p-5">
+        <div className="grid lg:grid-cols-[minmax(220px,0.65fr)_minmax(0,1.35fr)] gap-4 lg:items-center">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0">
+              <UserRound className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-sm font-display font-bold text-ink-primary">Profile & Account</h2>
+              <p className="text-xs text-ink-secondary truncate">{user?.name} · {user?.email}</p>
+              <Link to="/dashboard/account" className="inline-flex mt-1 text-xs font-semibold text-brand hover:underline">
+                Manage account →
+              </Link>
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-2">
+              <h2 className="text-sm font-display font-bold text-ink-primary">Quick Actions</h2>
+              <p className="text-[11px] text-ink-secondary">Common tasks for managing your equipment and services</p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <Link
             to="/dashboard/book"
-            className="px-5 py-4 flex flex-col items-center gap-2 text-center hover:bg-surface-muted/50 transition-colors"
+            className="px-2 py-3 flex flex-col items-center gap-1.5 text-center rounded-xl hover:bg-surface-muted/50 transition-colors"
           >
-            <div className="w-11 h-11 rounded-xl bg-brand-soft text-brand flex items-center justify-center">
-              <PlusCircle className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center">
+              <PlusCircle className="w-4 h-4" />
             </div>
-            <span className="text-sm font-semibold text-ink-primary">Book Service</span>
-            <span className="text-xs text-ink-secondary">Schedule a new visit</span>
+            <span className="text-xs font-semibold text-ink-primary">Book Service</span>
           </Link>
           <Link
             to="/dashboard/equipment"
-            className="px-5 py-4 flex flex-col items-center gap-2 text-center hover:bg-surface-muted/50 transition-colors"
+            className="px-2 py-3 flex flex-col items-center gap-1.5 text-center rounded-xl hover:bg-surface-muted/50 transition-colors"
           >
-            <div className="w-11 h-11 rounded-xl bg-pastel-mint text-emerald-700 flex items-center justify-center">
-              <Cpu className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-pastel-mint text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+              <Cpu className="w-4 h-4" />
             </div>
-            <span className="text-sm font-semibold text-ink-primary">My Equipment</span>
-            <span className="text-xs text-ink-secondary">{equipment.length} registered</span>
+            <span className="text-xs font-semibold text-ink-primary">My Equipment</span>
           </Link>
           <Link
             to="/dashboard/requests"
-            className="px-5 py-4 flex flex-col items-center gap-2 text-center hover:bg-surface-muted/50 transition-colors"
+            className="px-2 py-3 flex flex-col items-center gap-1.5 text-center rounded-xl hover:bg-surface-muted/50 transition-colors"
           >
-            <div className="w-11 h-11 rounded-xl bg-pastel-lavender text-indigo-700 flex items-center justify-center">
-              <ClipboardList className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-pastel-lavender text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
+              <ClipboardList className="w-4 h-4" />
             </div>
-            <span className="text-sm font-semibold text-ink-primary">All Bookings</span>
-            <span className="text-xs text-ink-secondary">{requests.length} total</span>
+            <span className="text-xs font-semibold text-ink-primary">All Bookings</span>
           </Link>
           <Link
             to="/dashboard/business"
-            className="px-5 py-4 flex flex-col items-center gap-2 text-center hover:bg-surface-muted/50 transition-colors"
+            className="px-2 py-3 flex flex-col items-center gap-1.5 text-center rounded-xl hover:bg-surface-muted/50 transition-colors"
           >
-            <div className="w-11 h-11 rounded-xl bg-pastel-amber text-amber-800 flex items-center justify-center">
-              <FileText className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-pastel-amber text-amber-800 dark:text-amber-300 flex items-center justify-center">
+              <FileText className="w-4 h-4" />
             </div>
-            <span className="text-sm font-semibold text-ink-primary">Quotes / Invoices</span>
-            <span className="text-xs text-ink-secondary">AMC & payments</span>
+            <span className="text-xs font-semibold text-ink-primary">Quotes / Invoices</span>
           </Link>
+            </div>
+          </div>
         </div>
       </div>
     </div>

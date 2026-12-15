@@ -5,6 +5,7 @@ import Feedback from "../models/Feedback.js";
 import Notification from "../models/Notification.js";
 import ServiceRequest from "../models/ServiceRequest.js";
 import Invoice from "../models/Invoice.js";
+import PartInstallation from "../models/PartInstallation.js";
 import Equipment from "../models/Equipment.js";
 import ProductInquiry from "../models/ProductInquiry.js";
 import User, { TECH_AVAILABILITIES } from "../models/User.js";
@@ -28,6 +29,28 @@ export const listNotifications = asyncHandler(async (req, res) => {
     .sort({ createdAt: -1 })
     .limit(50);
   res.json({ success: true, notifications });
+});
+
+export const listCustomerServiceRecords = asyncHandler(async (req, res) => {
+  const requestIds = await ServiceRequest.find({ customerId: req.user._id }).distinct("_id");
+  const [feedback, warrantyClaims, partInstallations] = await Promise.all([
+    Feedback.find({ customerId: req.user._id })
+      .populate("requestId", "requestId status category serviceType")
+      .sort({ createdAt: -1 })
+      .lean(),
+    WarrantyClaim.find({ customerId: req.user._id })
+      .populate("requestId", "requestId status category serviceType")
+      .populate("invoiceId", "invoiceNumber status paymentStatus labourWarrantyEndAt partsWarrantyEndAt")
+      .sort({ createdAt: -1 })
+      .lean(),
+    PartInstallation.find({ requestId: { $in: requestIds } })
+      .populate("requestId", "requestId status")
+      .populate("partId", "name sku oemPartNumber")
+      .sort({ createdAt: -1 })
+      .lean(),
+  ]);
+
+  res.json({ success: true, feedback, warrantyClaims, partInstallations });
 });
 
 export const markNotificationRead = asyncHandler(async (req, res) => {
@@ -58,6 +81,11 @@ export const submitFeedback = asyncHandler(async (req, res) => {
   if (!sr) throw new AppError("Service request not found", 404);
   if (!["Completed", "Closed"].includes(sr.status)) {
     throw new AppError("Feedback can only be submitted for Completed or Closed jobs", 400);
+  }
+
+  const existing = await Feedback.findOne({ requestId: sr._id });
+  if (existing) {
+    throw new AppError("Feedback or complaint has already been submitted for this job", 409);
   }
 
   const fb = await Feedback.create({

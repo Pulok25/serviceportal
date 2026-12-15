@@ -95,7 +95,7 @@ export default function TechnicianAvatar({
       aria-label={technician?.name ? `${technician.name} default avatar` : "Default technician avatar"}
       className={`${sizeClass} rounded-full border border-surface-border shrink-0 flex items-center justify-center font-semibold select-none ${
         loading
-          ? "bg-slate-100 text-slate-400 animate-pulse"
+          ? "bg-surface-subtle text-ink-muted animate-pulse"
           : "bg-brand/10 text-brand"
       }`}
     >

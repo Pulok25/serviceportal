@@ -16,7 +16,7 @@ export default function TechPortal() {
       subtitle="Manage your assigned service jobs"
       roleLabel="Technician Workspace"
     >
-      <Suspense fallback={<div className="flex h-64 items-center justify-center text-slate-500">Loading Technician workspace…</div>}>
+      <Suspense fallback={<div className="flex h-64 items-center justify-center text-ink-muted">Loading Technician workspace…</div>}>
         <TechConsole />
       </Suspense>
     </AppShell>

@@ -156,7 +156,7 @@ export default function BookService() {
 
   if (loadingEq) {
     return (
-      <div className="bg-white rounded-2xl border border-surface-border p-8 text-sm text-slate-500">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-sm text-ink-muted">
         Loading your registered equipment...
       </div>
     );
@@ -164,9 +164,9 @@ export default function BookService() {
 
   if (equipment.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-surface-border p-8 text-center space-y-3">
-        <h1 className="text-lg font-bold text-brand-navy">Register Equipment First</h1>
-        <p className="text-sm text-slate-600">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-center space-y-3">
+        <h1 className="text-lg font-bold text-ink-primary">Register Equipment First</h1>
+        <p className="text-sm text-ink-secondary">
           Every service request must be linked to a registered AC or Generator so we can track its service history.
         </p>
         <Link
@@ -181,13 +181,13 @@ export default function BookService() {
 
   if (createdBooking) {
     return (
-      <div className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-4">
           <div>
             <span className="font-mono text-xs font-bold text-brand bg-brand-soft px-2.5 py-1 rounded-lg">
               {createdBooking.requestId}
             </span>
-            <h1 className="text-xl font-extrabold text-brand-navy mt-2">
+            <h1 className="text-xl font-extrabold text-ink-primary mt-2">
               {paymentDone ? "Payment Submitted" : "Pay Advance Visit Fee"}
             </h1>
           </div>
@@ -206,7 +206,7 @@ export default function BookService() {
 
         {paymentDone ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3 text-sm text-emerald-800">
+            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 flex items-start gap-3 text-sm text-emerald-800 dark:text-emerald-200">
               <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
               <p>
                 Payment submitted. A manager will verify it before your request is reviewed.
@@ -221,39 +221,39 @@ export default function BookService() {
           </div>
         ) : (
           <form onSubmit={handlePaymentSubmit} className="space-y-4">
-            <div className="p-4 rounded-xl bg-brand-soft border border-blue-200 text-sm text-brand-navy space-y-1">
+            <div className="p-4 rounded-xl bg-brand-soft border border-blue-200 dark:border-blue-900/60 text-sm text-ink-primary space-y-1">
               <p className="font-semibold">
                 Visit Fee Due: ৳ {createdBooking.visitFeeAmount} BDT
               </p>
-              <p className="text-xs text-slate-700">
+              <p className="text-xs text-ink-secondary">
                 Send via bKash or Nagad to:{" "}
                 <strong className="font-mono">{paymentNumber}</strong>, then enter your TrxID below.
               </p>
             </div>
 
             {error && (
-              <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700">
+              <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs sm:text-sm text-red-700 dark:text-red-300">
                 {error}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1">
-                <label htmlFor="pay-method" className="block text-sm font-medium text-slate-700">
+                <label htmlFor="pay-method" className="block text-sm font-medium text-ink-secondary">
                   Method
                 </label>
                 <select
                   id="pay-method"
                   value={paymentForm.method}
                   onChange={(e) => setPaymentForm((p) => ({ ...p, method: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-surface-card"
                 >
                   <option value="bKash">bKash</option>
                   <option value="Nagad">Nagad</option>
                 </select>
               </div>
               <div className="space-y-1">
-                <label htmlFor="pay-trx" className="block text-sm font-medium text-slate-700">
+                <label htmlFor="pay-trx" className="block text-sm font-medium text-ink-secondary">
                   Transaction ID (TrxID)
                 </label>
                 <input
@@ -267,7 +267,7 @@ export default function BookService() {
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor="pay-sender" className="block text-sm font-medium text-slate-700">
+                <label htmlFor="pay-sender" className="block text-sm font-medium text-ink-secondary">
                   Sender Number
                 </label>
                 <input
@@ -298,24 +298,24 @@ export default function BookService() {
   return (
     <form
       onSubmit={handleBookingSubmit}
-      className="bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-5"
+      className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-5"
     >
       <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-brand-navy">Book a Service</h1>
-        <p className="text-sm text-slate-600 mt-0.5">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-ink-primary">Book a Service</h1>
+        <p className="text-sm text-ink-secondary mt-0.5">
           Select your equipment, service type, and preferred schedule.
         </p>
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700">
+        <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs sm:text-sm text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label htmlFor="book-eq" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="book-eq" className="block text-sm font-medium text-ink-secondary">
             Equipment
           </label>
           <select
@@ -333,7 +333,7 @@ export default function BookService() {
                 address: eq?.location || p.address,
               }));
             }}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-surface-card"
           >
             {equipment.map((eq) => (
               <option key={eq._id} value={eq._id}>
@@ -342,19 +342,19 @@ export default function BookService() {
             ))}
           </select>
           {fieldErrors.equipmentId && (
-            <p className="text-xs text-red-600">{fieldErrors.equipmentId}</p>
+            <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.equipmentId}</p>
           )}
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="book-type" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="book-type" className="block text-sm font-medium text-ink-secondary">
             Service Type
           </label>
           <select
             id="book-type"
             value={form.serviceType}
             onChange={(e) => setForm((p) => ({ ...p, serviceType: e.target.value }))}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-surface-card"
           >
             {availableServiceTypes.map((st) => (
               <option key={st.value} value={st.value}>
@@ -367,14 +367,14 @@ export default function BookService() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label htmlFor="book-priority" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="book-priority" className="block text-sm font-medium text-ink-secondary">
             Booking Priority
           </label>
           <select
             id="book-priority"
             value={form.bookingType}
             onChange={(e) => setForm((p) => ({ ...p, bookingType: e.target.value }))}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-surface-card"
           >
             <option value="scheduled">Scheduled (৳{visitFees.scheduled} BDT visit fee)</option>
             <option value="emergency">Emergency (৳{visitFees.emergency} BDT visit fee)</option>
@@ -383,7 +383,7 @@ export default function BookService() {
 
         {form.bookingType === "scheduled" && (
           <div className="space-y-1">
-            <label htmlFor="book-date" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="book-date" className="block text-sm font-medium text-ink-secondary">
               Preferred Date &amp; Time
             </label>
             <input
@@ -394,14 +394,14 @@ export default function BookService() {
               className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm"
             />
             {fieldErrors.scheduledAt && (
-              <p className="text-xs text-red-600">{fieldErrors.scheduledAt}</p>
+              <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.scheduledAt}</p>
             )}
           </div>
         )}
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="book-address" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="book-address" className="block text-sm font-medium text-ink-secondary">
           Service Address
         </label>
         <input
@@ -412,11 +412,11 @@ export default function BookService() {
           onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
           className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm"
         />
-        {fieldErrors.address && <p className="text-xs text-red-600">{fieldErrors.address}</p>}
+        {fieldErrors.address && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.address}</p>}
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="book-desc" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="book-desc" className="block text-sm font-medium text-ink-secondary">
           Problem Description
         </label>
         <textarea
@@ -429,12 +429,12 @@ export default function BookService() {
           className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm"
         />
         {fieldErrors.problemDescription && (
-          <p className="text-xs text-red-600">{fieldErrors.problemDescription}</p>
+          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.problemDescription}</p>
         )}
       </div>
 
-      <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
-        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+      <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-100">
+        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-300" />
         <div>
           <p className="font-semibold">
             Advance Visit Fee: ৳{visitFees[form.bookingType]} BDT

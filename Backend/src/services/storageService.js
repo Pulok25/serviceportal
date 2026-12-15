@@ -331,7 +331,38 @@ export async function storePrivateAttachment({ requestId, stage, file, extension
  * Streams a private attachment to an authorized Express response from S3/R2
  * or private local disk. Never exposes public or permanent object URLs.
  */
-export async function sendPrivateAttachment(res, attachment) {
+function parseByteRange(rangeHeader, size) {
+  if (!rangeHeader || !rangeHeader.startsWith("bytes=")) return null;
+
+  const match = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
+  if (!match) return null;
+
+  let start;
+  let end;
+  if (match[1]) {
+    start = Number(match[1]);
+    end = match[2] ? Number(match[2]) : size - 1;
+  } else if (match[2]) {
+    const suffixLength = Number(match[2]);
+    if (suffixLength <= 0) return null;
+    start = Math.max(0, size - suffixLength);
+    end = size - 1;
+  } else {
+    return null;
+  }
+
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start || start >= size) {
+    return null;
+  }
+
+  return { start, end: Math.min(end, size - 1) };
+}
+
+export async function sendPrivateAttachment(
+  res,
+  attachment,
+  { download = false, rangeHeader = "" } = {}
+) {
   const safeDispositionName = String(attachment.originalFilename || "attachment")
     .replace(/[\r\n"\\]/g, "_")
     .slice(0, 200);
@@ -340,19 +371,27 @@ export async function sendPrivateAttachment(res, attachment) {
   res.set("X-Content-Type-Options", "nosniff");
   res.set("Content-Security-Policy", "default-src 'none'; sandbox");
   res.set("Content-Type", attachment.mimeType);
-  res.set("Content-Disposition", `inline; filename="${safeDispositionName}"`);
+  res.set(
+    "Content-Disposition",
+    `${download ? "attachment" : "inline"}; filename="${safeDispositionName}"`
+  );
+  res.set("Accept-Ranges", "bytes");
 
   if (attachment.storageProvider === "s3") {
     const s3 = getS3Config();
     if (!s3) {
       throw new AppError("Object storage is not configured to read this attachment", 503);
     }
-    const obj = await s3.client.send(
-      new GetObjectCommand({
-        Bucket: s3.bucket,
-        Key: attachment.storageKey,
-      })
-    );
+    const objectParams = {
+      Bucket: s3.bucket,
+      Key: attachment.storageKey,
+    };
+    if (rangeHeader) objectParams.Range = rangeHeader;
+    const obj = await s3.client.send(new GetObjectCommand(objectParams));
+    if (obj.ContentRange) {
+      res.set("Content-Range", obj.ContentRange);
+      res.status(206);
+    }
     if (obj.ContentLength) {
       res.set("Content-Length", String(obj.ContentLength));
     }
@@ -365,13 +404,23 @@ export async function sendPrivateAttachment(res, attachment) {
 
   const filePath = resolveLocalPrivatePath(attachment.storageKey);
   try {
-    await fs.access(filePath);
+    const stat = await fs.stat(filePath);
+    const range = parseByteRange(rangeHeader, stat.size);
+    if (rangeHeader && !range) {
+      res.set("Content-Range", `bytes */${stat.size}`);
+      return res.status(416).end();
+    }
+    if (range) {
+      res.set("Content-Range", `bytes ${range.start}-${range.end}/${stat.size}`);
+      res.set("Content-Length", String(range.end - range.start + 1));
+      res.status(206);
+      return createReadStream(filePath, range).pipe(res);
+    }
+    res.set("Content-Length", String(stat.size));
+    return createReadStream(filePath).pipe(res);
   } catch {
     throw new AppError("Attachment file not found in private storage", 404);
   }
-
-  res.set("Content-Length", String(attachment.sizeBytes));
-  return createReadStream(filePath).pipe(res);
 }
 
 export async function storePrivateTechnicianPhoto({

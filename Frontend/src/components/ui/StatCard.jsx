@@ -24,22 +24,22 @@ export default function StatCard({
 
   return (
     <div
-      className={`bg-surface-card rounded-2xl border border-surface-border p-4 sm:p-5 shadow-card flex items-start justify-between gap-3 ${className}`}
+      className={`bg-surface-card rounded-2xl border border-surface-border p-3 sm:p-5 shadow-card flex items-start justify-between gap-2 sm:gap-3 ${className}`}
     >
       <div className="min-w-0">
-        <p className="text-xs font-medium text-ink-secondary truncate">{label}</p>
-        <p className={`text-xl sm:text-2xl font-display font-bold mt-1.5 ${valueTone}`}>
+        <p className="text-[11px] sm:text-xs font-medium text-ink-secondary leading-tight sm:truncate">{label}</p>
+        <p className={`text-lg sm:text-2xl font-display font-bold mt-1 sm:mt-1.5 ${valueTone}`}>
           {value}
         </p>
         {subtext && (
-          <p className="text-xs text-ink-muted mt-1 truncate">{subtext}</p>
+          <p className="text-[10px] sm:text-xs text-ink-muted mt-1 leading-tight sm:truncate">{subtext}</p>
         )}
       </div>
       {Icon && (
         <div
-          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconTone}`}
+          className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${iconTone}`}
         >
-          <Icon className="w-5 h-5" />
+          <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
         </div>
       )}
     </div>

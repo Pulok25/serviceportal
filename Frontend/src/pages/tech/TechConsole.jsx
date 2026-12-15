@@ -36,9 +36,8 @@ export default function TechConsole() {
   const [servicingCharge, setServicingCharge] = useState("");
   const [workPerformed, setWorkPerformed] = useState("");
   const [finalCondition, setFinalCondition] = useState("");
+  const [serviceNotes, setServiceNotes] = useState("");
   const [hourMeterReading, setHourMeterReading] = useState("");
-  const [reqPartName, setReqPartName] = useState("");
-  const [reqPartQty, setReqPartQty] = useState(1);
 
   async function loadJobs() {
     setLoading(true);
@@ -110,10 +109,10 @@ export default function TechConsole() {
 
   const metrics = useMemo(() => {
     const total = jobs.length;
-    const assigned = jobs.filter(j => j.status === 'Assigned').length;
-    const inspecting = jobs.filter(j => j.status === 'Inspecting').length;
-    const active = jobs.filter(j => j.status === 'In Progress').length;
-    return { total, assigned, inspecting, active };
+    const pending = jobs.filter((j) => ["Assigned", "Inspecting", "Inspection Report Submitted"].includes(j.status)).length;
+    const active = jobs.filter((j) => ["Quote Sent", "In Progress", "Waiting for Parts", "Pending"].includes(j.status)).length;
+    const completed = jobs.filter((j) => ["Completed", "Reviewed", "Closed"].includes(j.status)).length;
+    return { total, pending, active, completed };
   }, [jobs]);
 
   return (
@@ -129,7 +128,7 @@ export default function TechConsole() {
         </div>
         <span className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-xl bg-pastel-mint text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
           <CheckCircle2 className="w-4 h-4" />
-          {metrics.assigned} assigned
+          {metrics.pending} pending
         </span>
       </div>
 
@@ -161,10 +160,10 @@ export default function TechConsole() {
 
         {/* Column 1: Stats (lg:col-span-3) */}
         <div className="lg:col-span-3 space-y-3">
-          <StatCard label="Assigned Jobs" value={metrics.assigned} icon={UserCheck} tone="brand" />
-          <StatCard label="Inspecting" value={metrics.inspecting} icon={Activity} tone="warning" />
+          <StatCard label="Total Assigned" value={metrics.total} icon={UserCheck} tone="brand" />
+          <StatCard label="Pending" value={metrics.pending} icon={Clock} tone="warning" />
           <StatCard label="In Progress" value={metrics.active} icon={Wrench} tone="default" />
-          <StatCard label="Total Jobs" value={metrics.total} icon={CheckCircle2} tone="success" />
+          <StatCard label="Completed" value={metrics.completed} icon={CheckCircle2} tone="success" />
         </div>
 
         {/* Column 2: Job List (lg:col-span-5) */}
@@ -195,6 +194,9 @@ export default function TechConsole() {
                                 <p className="text-xs text-ink-secondary">
                                     {j.serviceType} · {j.bookingType}
                                 </p>
+                                <p className="text-[11px] text-ink-muted mt-1 truncate">
+                                    {j.customerId?.name || "Customer"} · {j.equipmentId?.brand} {j.equipmentId?.model}
+                                </p>
                             </button>
                         ))}
                     </div>
@@ -207,8 +209,8 @@ export default function TechConsole() {
             <BentoCard variant="white" className="p-5 h-full space-y-4">
                 <h3 className="font-display font-bold text-ink-primary border-b border-surface-border pb-4">Job Workspace</h3>
 
-                {error && <div role="alert" className="p-3.5 rounded-2xl border border-rose-200 text-xs text-rose-700 bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:bg-rose-950/40">{error}</div>}
-                {message && <div className="p-3.5 rounded-2xl border border-emerald-200 text-xs text-emerald-700 bg-emerald-50 dark:border-emerald-900/60 dark:text-emerald-400 dark:bg-emerald-950/40">{message}</div>}
+                {error && <div role="alert" className="p-3.5 rounded-2xl border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40">{error}</div>}
+                {message && <div className="p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40">{message}</div>}
 
                 {!selected ? (
                     <div className="text-center py-16 text-ink-secondary text-xs">Select a job to work on it.</div>
@@ -219,6 +221,13 @@ export default function TechConsole() {
                             <StatusBadge status={s} />
                         </div>
 
+                        <div className="p-3 rounded-xl bg-surface-subtle border border-surface-border text-xs space-y-1.5">
+                            <p><span className="text-ink-muted">Customer:</span> <span className="font-semibold text-ink-primary">{selected.customerId?.name || "Customer"}</span></p>
+                            <p><span className="text-ink-muted">Phone:</span> <span className="font-semibold text-ink-primary">{selected.customerId?.phone || "—"}</span></p>
+                            <p><span className="text-ink-muted">Equipment:</span> <span className="font-semibold text-ink-primary">{selected.equipmentId?.brand} {selected.equipmentId?.model} {selected.equipmentId?.capacity || ""}</span></p>
+                            <p><span className="text-ink-muted">Location:</span> <span className="text-ink-secondary">{selected.address}</span></p>
+                        </div>
+
                         {s === "Assigned" && (
                             <button disabled={busy} onClick={() => act("/inspect", {}, "Inspection started.")} className="w-full py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-hover transition-colors">
                                 Start inspection
@@ -227,22 +236,120 @@ export default function TechConsole() {
 
                         {s === "Inspecting" && (
                             <div className="space-y-3 pt-2">
-                                <h4 className="text-xs font-bold text-ink-primary">Diagnosis</h4>
+                                <h4 className="text-xs font-bold text-ink-primary">Before-inspection report</h4>
                                 <textarea placeholder="Problem found..." value={diag.problemFound} onChange={(e) => setDiag({ ...diag, problemFound: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary placeholder:text-ink-muted text-xs" rows={2} />
                                 <textarea placeholder="Root cause..." value={diag.rootCause} onChange={(e) => setDiag({ ...diag, rootCause: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary placeholder:text-ink-muted text-xs" rows={2} />
                                 <input type="number" placeholder="Estimated labour (BDT)" value={diag.estimatedLabour} onChange={(e) => setDiag({ ...diag, estimatedLabour: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary placeholder:text-ink-muted text-xs" />
                                 <button disabled={busy || diag.problemFound.length < 5 || diag.rootCause.length < 5 || diag.estimatedLabour === ""} onClick={() => act("/diagnosis", { problemFound: diag.problemFound, rootCause: diag.rootCause, estimatedLabour: Number(diag.estimatedLabour), recommendedParts: [] }, "Diagnosis submitted.")} className="w-full py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-hover">
-                                    Submit diagnosis
+                                    Submit report to Manager
                                 </button>
                             </div>
                         )}
 
-                        {/* Parts and Completion actions omitted for brevity, but would be included here... */}
-                        <div className="p-3 rounded-xl bg-surface-subtle text-xs text-ink-muted text-center">Actions continued in full view...</div>
+                        {s === "Inspection Report Submitted" && (
+                            <div className="p-3.5 rounded-xl border border-violet-200 dark:border-violet-900/60 bg-violet-50 dark:bg-violet-950/40 text-xs text-violet-800 dark:text-violet-200">
+                                Report submitted. Wait for the Manager to review it and send the quotation.
+                            </div>
+                        )}
+
+                        {s === "In Progress" && (
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <h4 className="text-xs font-bold text-ink-primary">Record used parts</h4>
+                                    <select
+                                        value={part.partId}
+                                        onChange={(e) => setPart({ ...part, partId: e.target.value })}
+                                        className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary text-xs"
+                                    >
+                                        <option value="">Select part</option>
+                                        {catalog.map((item) => (
+                                            <option key={item._id} value={item._id}>{item.name} · {item.sku || item.oemPartNumber || "No code"}</option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        value={part.serialOrBatchNumber}
+                                        onChange={(e) => setPart({ ...part, serialOrBatchNumber: e.target.value })}
+                                        placeholder="Serial / batch number"
+                                        className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary text-xs"
+                                    />
+                                    <label className="flex items-center gap-2 text-xs text-ink-secondary">
+                                        <input
+                                            type="checkbox"
+                                            checked={part.oldPartReturnedToCustomer}
+                                            onChange={(e) => setPart({ ...part, oldPartReturnedToCustomer: e.target.checked })}
+                                        />
+                                        Old part returned to customer
+                                    </label>
+                                    <button
+                                        disabled={busy || !part.partId || !part.serialOrBatchNumber.trim()}
+                                        onClick={() => act("/parts", part, "Used part recorded.")}
+                                        className="w-full py-2 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:bg-surface-subtle disabled:opacity-50"
+                                    >
+                                        Record used part
+                                    </button>
+                                </div>
+
+                                <div className="space-y-2 border-t border-surface-border pt-4">
+                                    <h4 className="text-xs font-bold text-ink-primary">After-service report</h4>
+                                    <textarea
+                                        rows={3}
+                                        value={workPerformed}
+                                        onChange={(e) => setWorkPerformed(e.target.value)}
+                                        placeholder="Work performed..."
+                                        className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary text-xs"
+                                    />
+                                    <textarea
+                                        rows={2}
+                                        value={finalCondition}
+                                        onChange={(e) => setFinalCondition(e.target.value)}
+                                        placeholder="Final equipment condition..."
+                                        className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary text-xs"
+                                    />
+                                    <textarea
+                                        rows={2}
+                                        value={serviceNotes}
+                                        onChange={(e) => setServiceNotes(e.target.value)}
+                                        placeholder="Service notes..."
+                                        className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary text-xs"
+                                    />
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <input type="number" min={0} value={hourMeterReading} onChange={(e) => setHourMeterReading(e.target.value)} placeholder="Hour meter" className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary text-xs" />
+                                        <input type="number" min={0} value={labourUnits} onChange={(e) => setLabourUnits(e.target.value)} placeholder="Labour units" className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary text-xs" />
+                                        <input type="number" min={0} value={servicingCharge} onChange={(e) => setServicingCharge(e.target.value)} placeholder="Service charge" className="w-full px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-ink-primary text-xs" />
+                                    </div>
+                                    <button
+                                        disabled={busy || workPerformed.trim().length < 10 || servicingCharge === ""}
+                                        onClick={() =>
+                                            act(
+                                                "/complete",
+                                                {
+                                                    workPerformed: workPerformed.trim(),
+                                                    finalCondition: finalCondition.trim(),
+                                                    serviceNotes: serviceNotes.trim(),
+                                                    hourMeterReading: hourMeterReading === "" ? undefined : Number(hourMeterReading),
+                                                    labourUnits: labourUnits === "" ? undefined : Number(labourUnits),
+                                                    servicingCharge: Number(servicingCharge),
+                                                },
+                                                "After-service report submitted to Manager."
+                                            )
+                                        }
+                                        className="w-full py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-50"
+                                    >
+                                        Submit after-service report
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {["Completed", "Reviewed", "Closed"].includes(s) && (
+                            <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/40 text-xs text-emerald-800 dark:text-emerald-200">
+                                Work submitted. Final confirmation is handled by the Manager.
+                            </div>
+                        )}
 
                         <JobAttachmentsPanel
                             bookingId={selected._id}
-                            canEdit={["Assigned", "Inspecting", "In Progress"].includes(s)}
+                            canEdit={["Assigned", "Inspecting", "Inspection Report Submitted", "In Progress"].includes(s)}
                             beforeInspectionNotes={selected.beforeInspectionNotes || ""}
                             finalCondition={selected.finalCondition || ""}
                             attachments={selected.attachments || []}

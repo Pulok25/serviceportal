@@ -30,8 +30,8 @@ import StatCard from "../../components/ui/StatCard";
 function Notice({ tone, children }) {
   const cls =
     tone === "error"
-      ? "bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900/60 dark:text-rose-400"
-      : "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-900/60 dark:text-emerald-400";
+      ? "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300"
+      : "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300";
   return (
     <div role="alert" className={`p-3.5 rounded-2xl border text-sm font-medium ${cls}`}>
       {children}
@@ -70,6 +70,10 @@ export default function ManagerConsole({
   const [durationMinutes, setDurationMinutes] = useState(90);
   const [cancelReason, setCancelReason] = useState("");
   const [labour, setLabour] = useState("");
+  const [headTechnicianCharge, setHeadTechnicianCharge] = useState("");
+  const [transportationCost, setTransportationCost] = useState("");
+  const [otherCharges, setOtherCharges] = useState("");
+  const [quotationNotes, setQuotationNotes] = useState("");
   const [quoteItems, setQuoteItems] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [closeAction, setCloseAction] = useState("close");
@@ -124,6 +128,10 @@ export default function ManagerConsole({
       setSelected(res.booking);
       setQuoteItems([]);
       setLabour("");
+      setHeadTechnicianCharge("");
+      setTransportationCost("");
+      setOtherCharges("");
+      setQuotationNotes("");
       setReassignReason("");
       setReworkReason("");
       setReviewRejectReason("");
@@ -217,10 +225,21 @@ export default function ManagerConsole({
       (r) =>
         r.requestId?.toLowerCase().includes(q) ||
         r.serviceType?.toLowerCase().includes(q) ||
-        r.customer?.name?.toLowerCase().includes(q) ||
+        r.customerId?.name?.toLowerCase().includes(q) ||
         r.category?.toLowerCase().includes(q)
     );
   }, [requests, searchQuery]);
+
+  const technicianPerformance = useMemo(
+    () =>
+      technicians
+        .map((technician) => ({
+          ...technician,
+          counts: technician.jobCounts || { assigned: 0, active: 0, completed: 0, total: 0 },
+        }))
+        .sort((a, b) => b.counts.completed - a.counts.completed),
+    [technicians]
+  );
 
   const isJobsWorkspace = workspace === "jobs" || workspace === "requests";
 
@@ -332,6 +351,30 @@ export default function ManagerConsole({
                   </div>
                 </div>
               </BentoCard>
+
+              <BentoCard variant="white" className="p-5">
+                <h4 className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-3">
+                  Technician Performance
+                </h4>
+                <div className="space-y-2 max-h-56 overflow-y-auto">
+                  {technicianPerformance.length === 0 ? (
+                    <p className="text-xs text-ink-secondary">No technicians available.</p>
+                  ) : (
+                    technicianPerformance.map((technician) => (
+                      <div key={technician._id} className="flex items-center justify-between gap-3 rounded-xl border border-surface-border p-2.5">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-ink-primary truncate">{technician.name}</p>
+                          <p className="text-[10px] text-ink-muted">{technician.techAvailability}</p>
+                        </div>
+                        <div className="text-right text-[10px] text-ink-secondary whitespace-nowrap">
+                          <span className="font-semibold text-ink-primary">{technician.counts.active}</span> active ·{" "}
+                          <span className="font-semibold text-ink-primary">{technician.counts.completed}</span> done
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </BentoCard>
             </div>
 
             {/* Column 2: Service Jobs List + Sub-tabs (lg:col-span-5) */}
@@ -441,7 +484,7 @@ export default function ManagerConsole({
                           </div>
                           <div className="flex items-center justify-between text-[11px] text-ink-muted mt-2 pt-2 border-t border-surface-border/50">
                             <span>
-                              {r.customer?.name || "Customer"}
+                              {r.customerId?.name || "Customer"}
                             </span>
                             <span>
                               {new Date(r.createdAt).toLocaleDateString()}
@@ -504,7 +547,13 @@ export default function ManagerConsole({
                       <div className="flex items-center justify-between">
                         <span className="text-ink-secondary">Customer</span>
                         <span className="font-semibold text-ink-primary">
-                          {selected.customer?.name || "Customer"}
+                          {selected.customerId?.name || "Customer"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-ink-secondary">Equipment</span>
+                        <span className="font-semibold text-ink-primary">
+                          {selected.equipmentId?.brand} {selected.equipmentId?.model}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
@@ -528,8 +577,8 @@ export default function ManagerConsole({
 
                     {/* STATUS ACTION 1: Verify Payment */}
                     {s === "Submitted" && payStatus === "pending_verification" && (
-                      <div className="space-y-3 p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60">
-                        <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-400">
+                      <div className="space-y-3 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60">
+                        <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
                           <AlertCircle className="w-4 h-4" />
                           Verify Visit Fee Payment
                         </div>
@@ -558,7 +607,7 @@ export default function ManagerConsole({
                                 "Payment rejected."
                               )
                             }
-                            className="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-700 dark:border-rose-900/60 dark:text-rose-400 text-xs font-semibold disabled:opacity-50"
+                            className="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold disabled:opacity-50"
                           >
                             Reject
                           </button>
@@ -657,7 +706,7 @@ export default function ManagerConsole({
                                 "Request rejected."
                               )
                             }
-                            className="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-700 dark:border-rose-900/60 dark:text-rose-400 text-xs font-semibold disabled:opacity-50"
+                            className="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold disabled:opacity-50"
                           >
                             Reject
                           </button>
@@ -745,7 +794,7 @@ export default function ManagerConsole({
                     )}
 
                     {/* STATUS ACTION 6: Quotation Creation */}
-                    {(s === "Inspecting" || s === "Quote Sent") && (
+                    {["Inspecting", "Inspection Report Submitted", "Quote Sent"].includes(s) && (
                       <div className="space-y-3 pt-2">
                         <h4 className="text-xs font-bold text-ink-primary">
                           Cost Quotation
@@ -802,12 +851,54 @@ export default function ManagerConsole({
                           />
                         </div>
 
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <input
+                            type="number"
+                            min={0}
+                            value={headTechnicianCharge}
+                            onChange={(e) => setHeadTechnicianCharge(e.target.value)}
+                            placeholder="Head technician"
+                            className="w-full px-3 py-1.5 rounded-xl border border-surface-border text-xs bg-surface-card text-ink-primary"
+                          />
+                          <input
+                            type="number"
+                            min={0}
+                            value={transportationCost}
+                            onChange={(e) => setTransportationCost(e.target.value)}
+                            placeholder="Transport"
+                            className="w-full px-3 py-1.5 rounded-xl border border-surface-border text-xs bg-surface-card text-ink-primary"
+                          />
+                          <input
+                            type="number"
+                            min={0}
+                            value={otherCharges}
+                            onChange={(e) => setOtherCharges(e.target.value)}
+                            placeholder="Additional"
+                            className="w-full px-3 py-1.5 rounded-xl border border-surface-border text-xs bg-surface-card text-ink-primary"
+                          />
+                        </div>
+
+                        <textarea
+                          value={quotationNotes}
+                          onChange={(e) => setQuotationNotes(e.target.value)}
+                          placeholder="Quotation notes..."
+                          rows={2}
+                          className="w-full px-3 py-1.5 rounded-xl border border-surface-border text-xs bg-surface-card text-ink-primary"
+                        />
+
                         <button
                           disabled={busy || labour === "" || quoteItems.some((l) => !l.partId)}
                           onClick={() =>
                             act(
                               "/quotation",
-                              { items: quoteItems, labourCharge: Number(labour) },
+                              {
+                                items: quoteItems,
+                                labourCharge: Number(labour),
+                                headTechnicianCharge: Number(headTechnicianCharge || 0),
+                                transportationCost: Number(transportationCost || 0),
+                                otherCharges: Number(otherCharges || 0),
+                                notes: quotationNotes.trim(),
+                              },
                               "Quotation sent to customer."
                             )
                           }
@@ -816,6 +907,38 @@ export default function ManagerConsole({
                           Send Quotation
                         </button>
                       </div>
+                    )}
+
+                    {selected.diagnosis && (
+                      <div className="p-3.5 rounded-2xl border border-surface-border bg-surface-subtle/60 space-y-2 text-xs">
+                        <p className="font-semibold text-ink-primary">Before-inspection report</p>
+                        <p className="text-ink-secondary">{selected.diagnosis.problemFound}</p>
+                        <p className="text-ink-secondary">Root cause: {selected.diagnosis.rootCause}</p>
+                        <p className="text-ink-secondary">Estimated labour: ৳{selected.diagnosis.estimatedLabour}</p>
+                      </div>
+                    )}
+
+                    {selected.completionReport && (
+                      <div className="p-3.5 rounded-2xl border border-surface-border bg-surface-subtle/60 space-y-2 text-xs">
+                        <p className="font-semibold text-ink-primary">After-service report</p>
+                        <p className="text-ink-secondary">{selected.completionReport.workPerformed}</p>
+                        {selected.completionReport.finalCondition && (
+                          <p className="text-ink-secondary">Final condition: {selected.completionReport.finalCondition}</p>
+                        )}
+                        {selected.completionReport.serviceNotes && (
+                          <p className="text-ink-secondary">Notes: {selected.completionReport.serviceNotes}</p>
+                        )}
+                      </div>
+                    )}
+
+                    {selected.attachments?.length > 0 && (
+                      <JobAttachmentsPanel
+                        bookingId={selected._id}
+                        canEdit={false}
+                        beforeInspectionNotes={selected.beforeInspectionNotes || ""}
+                        finalCondition={selected.finalCondition || ""}
+                        attachments={selected.attachments}
+                      />
                     )}
 
                     {/* STATUS ACTION 7: Close / Rework Job */}
@@ -876,7 +999,7 @@ export default function ManagerConsole({
                             onClick={() =>
                               act("/cancel", { reason: cancelReason }, "Request cancelled.")
                             }
-                            className="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-700 dark:border-rose-900/60 dark:text-rose-400 text-xs font-semibold disabled:opacity-50"
+                            className="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold disabled:opacity-50"
                           >
                             Cancel
                           </button>

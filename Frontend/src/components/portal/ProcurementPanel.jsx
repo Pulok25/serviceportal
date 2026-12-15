@@ -207,7 +207,7 @@ export default function ProcurementPanel({ role }) {
             className={`px-4 py-1.5 rounded-full text-xs font-medium border ${
               subTab === t.key
                 ? "bg-ink-primary text-white border-ink-primary"
-                : "bg-white text-ink-secondary border-surface-border"
+                : "bg-surface-card text-ink-secondary border-surface-border"
             }`}
           >
             {t.label}
@@ -215,12 +215,12 @@ export default function ProcurementPanel({ role }) {
         ))}
       </div>
 
-      {error && <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>}
-      {message && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">{message}</div>}
+      {error && <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300">{error}</div>}
+      {message && <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-sm text-emerald-700 dark:text-emerald-300">{message}</div>}
 
       {subTab === "requests" && (
         <div className="space-y-5">
-          <form onSubmit={createPartsRequest} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+          <form onSubmit={createPartsRequest} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
             <h3 className="font-display font-bold text-base">Create Parts Procurement Request</h3>
             <div className="grid sm:grid-cols-3 gap-3">
               <select
@@ -252,7 +252,7 @@ export default function ProcurementPanel({ role }) {
 
           <div className="space-y-3">
             {partsRequests.map((pr) => (
-              <div key={pr._id} className="bg-white rounded-2xl border border-surface-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div key={pr._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-sm">{pr.requestNumber}</span>
@@ -283,7 +283,7 @@ export default function ProcurementPanel({ role }) {
 
       {isSuperAdmin && subTab === "suppliers" && (
         <div className="space-y-4">
-          <form onSubmit={createSupplier} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+          <form onSubmit={createSupplier} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
             <h3 className="font-display font-bold text-base">Add Supplier</h3>
             <div className="grid sm:grid-cols-3 gap-3">
               <input required placeholder="Supplier Name" value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} className="input-rounded" />
@@ -294,7 +294,7 @@ export default function ProcurementPanel({ role }) {
           </form>
           <div className="grid sm:grid-cols-2 gap-3">
             {suppliers.map((s) => (
-              <div key={s._id} className="bg-white rounded-2xl border border-surface-border p-4">
+              <div key={s._id} className="bg-surface-card rounded-2xl border border-surface-border p-4">
                 <p className="font-bold">{s.name}</p>
                 <p className="text-xs text-ink-secondary">{s.contactPerson} · {s.phone} · {s.email}</p>
               </div>
@@ -305,7 +305,7 @@ export default function ProcurementPanel({ role }) {
 
       {isSuperAdmin && subTab === "pos" && (
         <div className="space-y-4">
-          <form onSubmit={createPo} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+          <form onSubmit={createPo} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
             <h3 className="font-display font-bold text-base">Issue Purchase Order (Super Admin Only)</h3>
             <div className="grid sm:grid-cols-3 gap-3">
               <select required value={poForm.supplierId} onChange={(e) => setPoForm({ ...poForm, supplierId: e.target.value })} className="input-rounded">
@@ -329,7 +329,7 @@ export default function ProcurementPanel({ role }) {
 
           <div className="space-y-3">
             {purchaseOrders.map((po) => (
-              <div key={po._id} className="bg-white rounded-2xl border border-surface-border p-4 flex items-center justify-between gap-3">
+              <div key={po._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 flex items-center justify-between gap-3">
                 <div>
                   <span className="font-mono font-bold text-sm">{po.poNumber}</span>
                   <span className="ml-2 text-xs text-ink-secondary">{po.supplierId?.name} · ৳{po.totalAmount}</span>
@@ -349,7 +349,7 @@ export default function ProcurementPanel({ role }) {
       {isSuperAdmin && subTab === "grns" && (
         <div className="space-y-3">
           {grns.map((g) => (
-            <div key={g._id} className="bg-white rounded-2xl border border-surface-border p-4">
+            <div key={g._id} className="bg-surface-card rounded-2xl border border-surface-border p-4">
               <div className="flex justify-between">
                 <span className="font-mono font-bold text-sm">{g.grnNumber}</span>
                 <StatusBadge status={g.status} />
@@ -364,7 +364,7 @@ export default function ProcurementPanel({ role }) {
 
       {isSuperAdmin && subTab === "payments" && (
         <div className="space-y-4">
-          <form onSubmit={recordSupplierPayment} className="bg-white rounded-2xl border border-surface-border p-5 space-y-3">
+          <form onSubmit={recordSupplierPayment} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
             <h3 className="font-display font-bold text-base">Record Supplier Payment</h3>
             <div className="grid sm:grid-cols-4 gap-3">
               <select required value={payForm.supplierId} onChange={(e) => setPayForm({ ...payForm, supplierId: e.target.value })} className="input-rounded">
@@ -379,7 +379,7 @@ export default function ProcurementPanel({ role }) {
           </form>
           <div className="space-y-2">
             {payments.map((p) => (
-              <div key={p._id} className="bg-white rounded-2xl border border-surface-border p-4 flex justify-between text-sm">
+              <div key={p._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 flex justify-between text-sm">
                 <span><strong className="font-mono">{p.paymentNumber}</strong> — {p.supplierId?.name}</span>
                 <span>Paid: ৳{p.paidAmount} / ৳{p.invoiceAmount} ({p.paymentStatus})</span>
               </div>
