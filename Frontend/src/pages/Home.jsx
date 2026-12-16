@@ -13,9 +13,9 @@ import {
 import { api } from "../api/client";
 import { FaqAccordion } from "../components/ui";
 import heroImg from "../../Assets/Hero.webp";
-import acRepairImg from "../../Assets/ac-service-repair.webp";
 import acInstallImg from "../../Assets/ac-installation.webp";
-import genMaintImg from "../../Assets/generator-maintenance.webp";
+import categoryAcImg from "../../Assets/category-ac.jpg";
+import categoryGeneratorImg from "../../Assets/category-generator.jpg";
 import teamBriefingImg from "../../Assets/team-briefing.jpg";
 import teamInstallImg from "../../Assets/team-installation.jpg";
 import techMachineryImg from "../../Assets/tech-machinery.jpg";
@@ -113,7 +113,6 @@ function RevealOnScroll({
 export default function Home() {
   const reduce = useReducedMotion();
   const [info, setInfo] = useState(null);
-  const [activeTab, setActiveTab] = useState("AC");
 
   useEffect(() => {
     api("/api/public/info")
@@ -295,81 +294,116 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Segmented Category Switcher - Isomeet Pattern */}
-      <section className="py-20 bg-surface-subtle/50 border-y border-surface-border">
+      {/* Equipment categories */}
+      <section className="py-14 sm:py-16 bg-surface-subtle/50 border-y border-surface-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-6">Expertise in both major systems</h2>
-            <div className="inline-flex p-1 bg-surface-card rounded-full border border-surface-border shadow-sm">
-              <button
-                onClick={() => setActiveTab("AC")}
-                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${activeTab === "AC" ? "bg-brand text-white shadow-md" : "text-ink-secondary hover:text-brand"}`}
-              >
-                Air Conditioning
-              </button>
-              <button
-                onClick={() => setActiveTab("Generator")}
-                className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${activeTab === "Generator" ? "bg-brand text-white shadow-md" : "text-ink-secondary hover:text-brand"}`}
-              >
-                Diesel &amp; Gas Generator
-              </button>
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-7 sm:mb-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand mb-2">
+                What we work on
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                Expertise in both major systems
+              </h2>
             </div>
+            <p className="text-sm text-ink-secondary max-w-sm sm:text-right">
+              Specialist care for the equipment that keeps your space comfortable and powered.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[400px]">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, x: activeTab === "AC" ? -20 : 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-              className="space-y-6"
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-card border border-surface-border text-xs font-bold text-brand dark:text-blue-400 uppercase tracking-wider">
-                {activeTab === "AC" ? <Snowflake className="w-3 h-3" /> : <Zap className="w-3 h-3" />}
-                {activeTab === "AC" ? "HVAC Engineering" : "Power Engineering"}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+            <article className="group relative isolate min-h-[360px] sm:min-h-[330px] overflow-hidden rounded-[1.75rem] border border-sky-200/80 bg-gradient-to-br from-sky-50 via-white to-blue-100/80 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none">
+              <div className="absolute inset-y-0 right-0 w-[66%] sm:w-[58%] overflow-hidden">
+                <img
+                  src={categoryAcImg}
+                  alt="Modern white split air conditioner with cool airflow"
+                  className="h-full w-full object-cover object-[42%_center] transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-sky-50 via-sky-50/55 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-sky-100/45 via-transparent to-transparent" />
               </div>
-              <h3 className="text-3xl sm:text-4xl font-bold text-ink-primary">
-                {activeTab === "AC"
-                  ? "Precision care for Split, Cassette & VRF units"
-                  : "Reliable industrial backup power performance"}
-              </h3>
-              <p className="text-lg text-ink-secondary leading-relaxed">
-                {activeTab === "AC"
-                  ? "From deep jet-wash servicing to PCB diagnostics, our AC managers verify every inspection report before you pay for repairs."
-                  : "We handle kVA-rated backup systems—covering ATS panel wiring, lube oil servicing, and alternators with full digital reports."}
-              </p>
-              <ul className="space-y-4">
-                {(activeTab === "AC"
-                  ? ["Written on-site inspection report", "Importer-backed parts tracking", "Digital labour warranty"]
-                  : ["Scheduled oil & coolant maintenance", "ATS & Alternator fault diagnosis", "Load testing with PDF reports"]
-                ).map(item => (
-                  <li key={item} className="flex items-center gap-3 font-medium text-ink-primary">
-                    <div className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    </div>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <div className="pt-4 flex gap-4">
-                <Link to={`/services?tab=${activeTab}`} className="btn-pill-primary">View Pricing</Link>
-                <Link to="/register" className="btn-pill-outline">Book Now</Link>
+              <div className="relative z-10 flex min-h-[360px] sm:min-h-[330px] flex-col items-start p-6 sm:p-8 lg:p-7 xl:p-8">
+                <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-sky-700 shadow-sm backdrop-blur-sm">
+                  <Snowflake className="h-3.5 w-3.5" />
+                  Climate systems
+                </div>
+                <div className="mt-5 max-w-[82%] sm:max-w-[66%]">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-950">
+                    Air Conditioner <span className="text-sky-600">(AC)</span>
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    Precision installation, servicing and repair for the comfort you count on.
+                  </p>
+                  <p className="mt-4 text-xs sm:text-sm font-semibold leading-relaxed text-slate-800">
+                    Split <span className="text-sky-500">/</span> Inverter{" "}
+                    <span className="text-sky-500">/</span> Cassette{" "}
+                    <span className="text-sky-500">/</span> VRF
+                  </p>
+                </div>
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  <Link
+                    to="/services?tab=AC"
+                    className="inline-flex items-center gap-2 rounded-full bg-sky-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-sky-600/20 transition-all hover:bg-sky-700 focus-visible:outline-sky-600"
+                  >
+                    Explore AC services
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center rounded-full border border-sky-200 bg-white/85 px-4 py-2.5 text-xs font-bold text-slate-700 transition-colors hover:border-sky-400 hover:text-sky-700"
+                  >
+                    Book service
+                  </Link>
+                </div>
               </div>
-            </motion.div>
+              <div className="pointer-events-none absolute -right-10 -top-14 -z-10 h-48 w-48 rounded-full border border-sky-400/20" />
+            </article>
 
-            <motion.div
-              key={`${activeTab}-img`}
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-              className="rounded-3xl overflow-hidden aspect-[4/3] shadow-2xl border-4 border-white"
-            >
-              <img
-                src={activeTab === "AC" ? acRepairImg : genMaintImg}
-                alt={activeTab}
-                className="w-full h-full object-cover"
-              />
-            </motion.div>
+            <article className="group relative isolate min-h-[360px] sm:min-h-[330px] overflow-hidden rounded-[1.75rem] border border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-100/80 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transition-none">
+              <div className="absolute inset-y-0 right-0 w-[66%] sm:w-[58%] overflow-hidden">
+                <img
+                  src={categoryGeneratorImg}
+                  alt="Industrial standby power generator ready for reliable backup"
+                  className="h-full w-full object-cover object-[55%_center] transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-orange-50 via-orange-50/55 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-amber-100/45 via-transparent to-transparent" />
+              </div>
+              <div className="relative z-10 flex min-h-[360px] sm:min-h-[330px] flex-col items-start p-6 sm:p-8 lg:p-7 xl:p-8">
+                <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-orange-700 shadow-sm backdrop-blur-sm">
+                  <Zap className="h-3.5 w-3.5" />
+                  Power systems
+                </div>
+                <div className="mt-5 max-w-[82%] sm:max-w-[66%]">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-950">
+                    Power Generator
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    Dependable maintenance, diagnostics and load testing for critical power.
+                  </p>
+                  <p className="mt-4 text-xs sm:text-sm font-semibold leading-relaxed text-slate-800">
+                    Diesel <span className="text-orange-500">/</span> Gas{" "}
+                    <span className="text-orange-500">/</span> ATS Systems
+                  </p>
+                </div>
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  <Link
+                    to="/services?tab=Generator"
+                    className="inline-flex items-center gap-2 rounded-full bg-orange-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-orange-600/20 transition-all hover:bg-orange-700 focus-visible:outline-orange-600"
+                  >
+                    Generator services
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center rounded-full border border-orange-200 bg-white/85 px-4 py-2.5 text-xs font-bold text-slate-700 transition-colors hover:border-orange-400 hover:text-orange-700"
+                  >
+                    Book service
+                  </Link>
+                </div>
+              </div>
+              <div className="pointer-events-none absolute -right-10 -top-14 -z-10 h-48 w-48 rounded-full border border-orange-400/20" />
+            </article>
           </div>
         </div>
       </section>
