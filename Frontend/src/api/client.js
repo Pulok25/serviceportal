@@ -70,7 +70,7 @@ export async function api(path, { method = "GET", body, headers = {}, signal } =
   const url = buildApiUrl(path);
   const cacheKey = makeCacheKey(normalizedMethod, url, isFormData ? "[formdata]" : body);
   const canUseCache = normalizedMethod === "GET" && !isFormData && !shouldBypassCache(path);
-  const ttl = typeof cacheTtlMs === "number" ? cacheTtlMs : DEFAULT_GET_TTL_MS;
+  const ttl = DEFAULT_GET_TTL_MS;
 
   if (canUseCache) {
     const cached = responseCache.get(cacheKey);

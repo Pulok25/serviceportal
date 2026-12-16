@@ -200,7 +200,7 @@ export default function Home() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-brand"></span>
                 </span>
                 <span className="text-xs font-semibold text-brand tracking-wide">
-                  DHAKA'S #1 ENGINEERING PORTAL
+                 Generator Repair and service Portal
                 </span>
                 <ArrowRight className="w-3 h-3 text-brand transition-transform group-hover:translate-x-0.5" />
               </Link>
@@ -210,7 +210,7 @@ export default function Home() {
               {...heroReveal(0.08)}
               className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-ink-primary leading-[1.05]"
             >
-              Engineering-led care for your{" "}
+              Engineering care for your{" "}
               <span className="text-brand">AC &amp; Generator.</span>
             </motion.h1>
 
@@ -230,7 +230,7 @@ export default function Home() {
                 Book a Service
               </Link>
               <Link to="/services" className="btn-pill-soft w-full sm:w-auto text-base px-8 py-4">
-                Indicative Pricing
+                View Pricing
               </Link>
               <Link to="/emergency" className="flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:text-red-300 transition-colors">
                 <div className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
@@ -249,7 +249,7 @@ export default function Home() {
               </div>
               <div className="flex items-center justify-center gap-2">
                 <Zap className="w-5 h-5" />
-                <span className="text-sm font-bold tracking-tight">DHAKA COVERAGE</span>
+                <span className="text-sm font-bold tracking-tight">Emergency Technical Support</span>
               </div>
               <div className="flex items-center justify-center gap-2">
                 <Snowflake className="w-5 h-5" />
@@ -382,7 +382,7 @@ export default function Home() {
             <p className="text-lg text-ink-secondary">No repairs begin without your written approval. Transparent, start to finish.</p>
           </div>
           <div className="px-5 py-2.5 rounded-2xl bg-brand/5 border border-brand/10 text-brand font-bold text-sm">
-            Dhaka's Most Trusted Workflow
+            We Provide our service inside Dhaka
           </div>
         </div>
 
