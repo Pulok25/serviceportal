@@ -1,7 +1,92 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Snowflake, Zap, Info } from "lucide-react";
+import {
+  ArrowRight,
+  Cable,
+  Droplets,
+  Gauge,
+  Info,
+  Snowflake,
+  Wrench,
+  Zap,
+} from "lucide-react";
 import { api } from "../api/client";
+import generatorLoadTestImg from "../../Assets/generator-load-test.jpg";
+import generatorRepairImg from "../../Assets/generator-repair-overhaul.jpg";
+import generatorRoutineImg from "../../Assets/generator-routine-servicing.jpg";
+import generatorInstallationImg from "../../Assets/generator-installation-ats.jpg";
+
+const GENERATOR_SERVICES = [
+  {
+    title: "Generator Load Test",
+    description:
+      "Verify rated capacity and operating stability with a controlled load-bank test.",
+    image: generatorLoadTestImg,
+    imageAlt: "Engineer overseeing an industrial generator load test",
+    Icon: Gauge,
+  },
+  {
+    title: "Repair & Overhaul",
+    description:
+      "Diagnose and overhaul alternators, AVR, fuel injectors, starters and control panels.",
+    image: generatorRepairImg,
+    imageAlt: "Technician repairing an industrial generator",
+    Icon: Wrench,
+  },
+  {
+    title: "Routine Servicing & Lube Oil",
+    description:
+      "Maintain dependable performance with oil and filter changes, coolant checks and inspections.",
+    image: generatorRoutineImg,
+    imageAlt: "Fresh lubricant being poured during generator servicing",
+    Icon: Droplets,
+  },
+  {
+    title: "Installation & ATS Setup",
+    description:
+      "Professional generator placement, exhaust, earthing and automatic transfer switch setup.",
+    image: generatorInstallationImg,
+    imageAlt: "Technician installing and configuring an industrial generator",
+    Icon: Cable,
+  },
+];
+
+function GeneratorServiceCard({ service }) {
+  const { title, description, image, imageAlt, Icon } = service;
+
+  return (
+    <article className="group relative isolate flex min-h-[480px] flex-col overflow-hidden rounded-[22px] border border-surface-border bg-surface-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-xl motion-reduce:transition-none md:min-h-[340px]">
+      <div className="relative z-10 flex min-h-[288px] flex-1 flex-col items-start p-5 sm:p-6 md:min-h-[340px] md:w-[61%] md:p-6 lg:p-7">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-brand ring-1 ring-blue-100 transition-colors duration-300 group-hover:bg-brand group-hover:text-white dark:bg-blue-950/50 dark:ring-blue-900">
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <h3 className="mt-3 text-xl font-bold leading-tight tracking-tight text-ink-primary sm:text-[22px]">
+          {title}
+        </h3>
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-secondary">
+          {description}
+        </p>
+        <a
+          href="#service-pricing"
+          className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold text-brand transition-colors duration-200 hover:text-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          aria-label={`Learn more about ${title}`}
+        >
+          Learn More
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+        </a>
+      </div>
+      <div className="relative h-48 w-full overflow-hidden sm:h-52 md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[48%] md:[clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]">
+        <img
+          src={image}
+          alt={imageAlt}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/20 via-transparent to-transparent dark:from-slate-950/25" />
+      </div>
+    </article>
+  );
+}
 
 export default function Services() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -77,8 +162,29 @@ export default function Services() {
         </button>
       </div>
 
+      {activeTab === "Generator" && (
+        <section aria-label="Generator services">
+          <div className="mb-5">
+            <h2 className="text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">
+              Generator Services
+            </h2>
+            <p className="mt-1 text-sm text-ink-secondary">
+              Specialist support for reliable industrial and standby power.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
+            {GENERATOR_SERVICES.map((service) => (
+              <GeneratorServiceCard key={service.title} service={service} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Pricing Table */}
-      <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden">
+      <div
+        id="service-pricing"
+        className="scroll-mt-24 bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden"
+      >
         <div className="px-6 py-4 border-b border-surface-border flex flex-wrap items-center justify-between gap-4">
           <h2 className="font-bold text-ink-primary">
             {activeTab === "AC" ? "Air Conditioner" : "Power Generator"} Engineering Services
