@@ -484,3 +484,29 @@ test("9. Operational & Financial reports, Notifications, Audit logs, and Supplie
   });
   assert.equal(okSup.status, 201);
 });
+
+test("Supplier payment rejects payments exceeding the invoice balance", async () => {
+  const res = await reqJson("/api/procurement/supplier-payments", {
+    method: "POST",
+    body: {
+      supplierId: "650000000000000000000005",
+      invoiceAmount: 1000,
+      paidAmount: 1001,
+    },
+  });
+
+  assert.equal(res.status, 400);
+  assert.match(res.data.message, /cannot exceed/i);
+});
+
+test("Malformed JSON request bodies return 400", async () => {
+  const res = await fetch(`${baseUrl}/api/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{",
+  });
+
+  assert.equal(res.status, 400);
+  const data = await res.json();
+  assert.match(data.message, /invalid json/i);
+});

@@ -6,6 +6,7 @@ import PartInstallation from "../models/PartInstallation.js";
 import { nextSequence } from "../models/Counter.js";
 import { getManagerCategoryFilter } from "../middleware/auth.js";
 import { getSystemSettings } from "../services/settingsService.js";
+import { calculateInvoicePaymentState } from "../services/invoiceService.js";
 import { notifyUser } from "../services/notificationService.js";
 import { recordAudit } from "../services/auditService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -149,7 +150,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
     partsCost + headTechnicianCharge + labourCharge + transportationCost + otherCharges;
   const vatAmount = Math.round((subtotal * vatRate) / 100);
   const totalAmount = subtotal + vatAmount;
-  const balanceDue = Math.max(0, totalAmount - visitFeeCredited);
+  const paymentState = calculateInvoicePaymentState(totalAmount, visitFeeCredited);
 
   const seq = await nextSequence("invoice");
   const invoiceNumber = `INV-${String(seq).padStart(6, "0")}`;
@@ -161,7 +162,7 @@ export const createInvoice = asyncHandler(async (req, res) => {
     quotationId: data.quotationId || null,
     customerId,
     status: "Draft",
-    paymentStatus: balanceDue === 0 ? "Paid" : "Unpaid",
+    paymentStatus: paymentState.paymentStatus,
     items,
     headTechnicianCharge,
     labourCharge,
@@ -177,8 +178,8 @@ export const createInvoice = asyncHandler(async (req, res) => {
     vatRate,
     vatAmount,
     totalAmount,
-    paidAmount: 0,
-    balanceDue,
+    paidAmount: paymentState.paidAmount,
+    balanceDue: paymentState.balanceDue,
   });
 
   await notifyUser({
@@ -267,29 +268,54 @@ export const recordPayment = asyncHandler(async (req, res) => {
     throw new AppError(`Payment exceeds balance due (৳${invoice.balanceDue})`, 400);
   }
 
+  const paidAt = new Date();
+  const balanceDue = invoice.balanceDue - data.amount;
+  const paymentStatus = balanceDue === 0 ? "Paid" : "Partial";
+  const nextStatus =
+    balanceDue === 0 ? "Paid" : invoice.status === "Draft" ? "Issued" : invoice.status;
+  const updatedInvoice = await Invoice.findOneAndUpdate(
+    { _id: invoice._id, status: invoice.status, balanceDue: invoice.balanceDue },
+    {
+      $push: {
+        payments: {
+          amount: data.amount,
+          method: data.method,
+          reference: data.reference || "",
+          note: data.note || "",
+          recordedBy: req.user._id,
+          paidAt,
+        },
+      },
+      $inc: { paidAmount: data.amount, balanceDue: -data.amount },
+      $set: {
+        paymentMethod: data.method,
+        ...(data.reference ? { paymentReference: data.reference } : {}),
+        paymentStatus,
+        status: nextStatus,
+        ...(balanceDue === 0 ? { paidAt } : {}),
+      },
+    },
+    { new: true }
+  );
+  if (!updatedInvoice) {
+    throw new AppError("Invoice changed while recording payment; please retry", 409);
+  }
+
   invoice.payments.push({
     amount: data.amount,
     method: data.method,
     reference: data.reference || "",
     note: data.note || "",
     recordedBy: req.user._id,
-    paidAt: new Date(),
+    paidAt,
   });
-  invoice.paidAmount = (invoice.paidAmount || 0) + data.amount;
-  invoice.balanceDue = Math.max(0, invoice.balanceDue - data.amount);
+  invoice.paidAmount = updatedInvoice.paidAmount;
+  invoice.balanceDue = updatedInvoice.balanceDue;
   invoice.paymentMethod = data.method;
   if (data.reference) invoice.paymentReference = data.reference;
-
-  if (invoice.balanceDue === 0) {
-    invoice.paymentStatus = "Paid";
-    invoice.status = "Paid";
-    invoice.paidAt = new Date();
-  } else {
-    invoice.paymentStatus = "Partial";
-    if (invoice.status === "Draft") invoice.status = "Issued";
-  }
-
-  await invoice.save();
+  invoice.paymentStatus = paymentStatus;
+  invoice.status = nextStatus;
+  if (balanceDue === 0) invoice.paidAt = paidAt;
 
   await recordAudit({
     actorId: req.user._id,
@@ -316,9 +342,26 @@ export const submitFinalPayment = asyncHandler(async (req, res) => {
   if (!invoice) throw new AppError("Invoice not found", 404);
   if (invoice.status !== "Issued") throw new AppError("Only Issued invoices can be paid", 400);
 
+  const updatedInvoice = await Invoice.findOneAndUpdate(
+    {
+      _id: invoice._id,
+      customerId: req.user._id,
+      status: "Issued",
+      balanceDue: invoice.balanceDue,
+    },
+    {
+      $set: {
+        paymentMethod: data.paymentMethod,
+        paymentReference: data.paymentReference,
+      },
+    },
+    { new: true }
+  );
+  if (!updatedInvoice) {
+    throw new AppError("Invoice changed while submitting payment; please retry", 409);
+  }
   invoice.paymentMethod = data.paymentMethod;
   invoice.paymentReference = data.paymentReference;
-  await invoice.save();
   res.json({ success: true, invoice });
 });
 
@@ -331,12 +374,23 @@ export const markInvoicePaid = asyncHandler(async (req, res) => {
   }
   if (invoice.status !== "Issued") throw new AppError("Only Issued invoices can be marked Paid", 400);
 
-  invoice.paidAmount = (invoice.paidAmount || 0) + invoice.balanceDue;
-  invoice.balanceDue = 0;
-  invoice.paymentStatus = "Paid";
-  invoice.status = "Paid";
-  invoice.paidAt = new Date();
-  await invoice.save();
+  const paidAt = new Date();
+  const updatedInvoice = await Invoice.findOneAndUpdate(
+    { _id: invoice._id, status: "Issued", balanceDue: invoice.balanceDue },
+    {
+      $inc: { paidAmount: invoice.balanceDue },
+      $set: { balanceDue: 0, paymentStatus: "Paid", status: "Paid", paidAt },
+    },
+    { new: true }
+  );
+  if (!updatedInvoice) {
+    throw new AppError("Invoice changed while marking it paid; please retry", 409);
+  }
+  invoice.paidAmount = updatedInvoice.paidAmount;
+  invoice.balanceDue = updatedInvoice.balanceDue;
+  invoice.paymentStatus = updatedInvoice.paymentStatus;
+  invoice.status = updatedInvoice.status;
+  invoice.paidAt = paidAt;
   res.json({ success: true, invoice });
 });
 

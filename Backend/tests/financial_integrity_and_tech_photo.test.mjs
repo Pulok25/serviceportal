@@ -247,6 +247,7 @@ before(async () => {
 
   ServiceRequest.findById = async (id) =>
     String(id) === String(SR_ID) ? srState : null;
+  ServiceRequest.aggregate = async () => [];
 
   CompletionReport.findOne = async (filter) =>
     String(filter.requestId) === String(SR_ID) ? reportState : null;

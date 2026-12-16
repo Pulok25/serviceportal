@@ -33,6 +33,53 @@ export const listPartsRequests = asyncHandler(async (req, res) => {
   res.json({ success: true, partsRequests: requests });
 });
 
+export function resolveGrnItems(items, purchaseOrderItems) {
+  const usedItems = new Set();
+
+  return items.map((item) => {
+    const matches = purchaseOrderItems
+      .map((purchaseOrderItem, index) => ({ purchaseOrderItem, index }))
+      .filter(({ purchaseOrderItem }) =>
+        item.partId
+          ? purchaseOrderItem.partId && String(purchaseOrderItem.partId) === item.partId
+          : purchaseOrderItem.partName === item.partName
+      );
+
+    if (matches.length !== 1) {
+      throw new AppError("Each GRN item must match exactly one Purchase Order item", 400);
+    }
+
+    const { purchaseOrderItem, index } = matches[0];
+    if (usedItems.has(index)) {
+      throw new AppError("A Purchase Order item can only appear once per GRN", 400);
+    }
+    usedItems.add(index);
+
+    const alreadyReceived = purchaseOrderItem.receivedQuantity || 0;
+    const remainingQuantity = purchaseOrderItem.quantity - alreadyReceived;
+    if (
+      item.orderedQuantity !== purchaseOrderItem.quantity ||
+      item.receivedQuantity > remainingQuantity
+    ) {
+      throw new AppError(
+        `GRN quantity exceeds the remaining quantity for ${purchaseOrderItem.partName}`,
+        400
+      );
+    }
+
+    return {
+      purchaseOrderIndex: index,
+      item: {
+        partId: purchaseOrderItem.partId || null,
+        partName: purchaseOrderItem.partName,
+        orderedQuantity: purchaseOrderItem.quantity,
+        receivedQuantity: item.receivedQuantity,
+        unitPurchasePrice: item.unitPurchasePrice,
+      },
+    };
+  });
+}
+
 export const createPartsRequest = asyncHandler(async (req, res) => {
   const data = z
     .object({
@@ -126,6 +173,9 @@ export const updatePartsRequestStatus = asyncHandler(async (req, res) => {
 
   const pr = await PartsRequest.findById(req.params.id);
   if (!pr) throw new AppError("Parts request not found", 404);
+  if (data.status === "Delivered" && pr.deliveredAt) {
+    throw new AppError("Parts request has already been delivered", 409);
+  }
 
   // Managers can only update operational statuses (not supplier PO/financial statuses)
   const managerAllowedStatuses = [
@@ -150,18 +200,17 @@ export const updatePartsRequestStatus = asyncHandler(async (req, res) => {
       for (const item of pr.items) {
         if (item.partId) {
           const part = await PartCatalog.findById(item.partId, null, session ? { session } : {});
-          if (part && part.stockQuantity >= item.quantity) {
-            await deductStock({
-              partId: item.partId,
-              quantity: item.quantity,
-              useReserved: part.reservedQuantity >= item.quantity,
-              referenceType: "PartsRequest",
-              referenceId: pr.requestNumber,
-              reason: `Delivered via ${pr.requestNumber}`,
-              performedBy: req.user._id,
-              session,
-            });
-          }
+          if (!part) throw new AppError("Product/part not found", 404);
+          await deductStock({
+            partId: item.partId,
+            quantity: item.quantity,
+            useReserved: part.reservedQuantity >= item.quantity,
+            referenceType: "PartsRequest",
+            referenceId: pr.requestNumber,
+            reason: `Delivered via ${pr.requestNumber}`,
+            performedBy: req.user._id,
+            session,
+          });
         }
       }
     });
@@ -481,6 +530,7 @@ export const createAndApproveGrn = asyncHandler(async (req, res) => {
     throw new AppError(`Cannot receive goods for PO in ${po.status} status`, 400);
   }
 
+  const resolvedItems = resolveGrnItems(data.items, po.items);
   const totalPurchaseCost = data.items.reduce(
     (s, i) => s + i.receivedQuantity * i.unitPurchasePrice,
     0
@@ -498,7 +548,7 @@ export const createAndApproveGrn = asyncHandler(async (req, res) => {
           purchaseOrderId: po._id,
           supplierId: po.supplierId,
           partsRequestId: po.partsRequestId || null,
-          items: data.items.map((i) => ({ ...i, partId: i.partId || null })),
+          items: resolvedItems.map(({ item }) => item),
           totalPurchaseCost,
           supplierInvoiceNumber: data.supplierInvoiceNumber || "",
           status: data.approveImmediately ? "Approved" : "Draft",
@@ -511,7 +561,8 @@ export const createAndApproveGrn = asyncHandler(async (req, res) => {
     );
 
     if (data.approveImmediately) {
-      for (const item of data.items) {
+      for (const resolvedItem of resolvedItems) {
+        const item = resolvedItem.item;
         if (item.partId && item.receivedQuantity > 0) {
           await addStock({
             partId: item.partId,
@@ -523,14 +574,8 @@ export const createAndApproveGrn = asyncHandler(async (req, res) => {
             session,
           });
         }
-        const poItem = po.items.find(
-          (pi) =>
-            (item.partId && pi.partId && String(pi.partId) === String(item.partId)) ||
-            pi.partName === item.partName
-        );
-        if (poItem) {
-          poItem.receivedQuantity = (poItem.receivedQuantity || 0) + item.receivedQuantity;
-        }
+        const poItem = po.items[resolvedItem.purchaseOrderIndex];
+        poItem.receivedQuantity = (poItem.receivedQuantity || 0) + item.receivedQuantity;
       }
 
       const allReceived = po.items.every((pi) => (pi.receivedQuantity || 0) >= pi.quantity);
@@ -610,6 +655,10 @@ export const createSupplierPayment = asyncHandler(async (req, res) => {
       notes: z.string().trim().max(500).optional(),
     })
     .parse(req.body);
+
+  if (data.paidAmount > data.invoiceAmount) {
+    throw new AppError("Paid amount cannot exceed the supplier invoice amount", 400);
+  }
 
   const dueAmount = Math.max(0, data.invoiceAmount - data.paidAmount);
   const paymentStatus =

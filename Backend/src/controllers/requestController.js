@@ -17,6 +17,7 @@ import { notifyRoles, notifyUser } from "../services/notificationService.js";
 import { nextSequence } from "../models/Counter.js";
 import { getManagerCategoryFilter } from "../middleware/auth.js";
 import { calculateTechnicianEarnings } from "../services/earningsService.js";
+import { calculateInvoicePaymentState } from "../services/invoiceService.js";
 import { classifyLegacyCompletionReport } from "../services/migrationService.js";
 import { getSystemSettings } from "../services/settingsService.js";
 import { recordAudit } from "../services/auditService.js";
@@ -827,6 +828,7 @@ export const verifyAndClose = asyncHandler(async (req, res) => {
       const vatRate = settings.vatRate ?? 0;
       const vatAmount = Math.round((subtotal * vatRate) / 100);
       const totalAmount = subtotal + vatAmount;
+      const paymentState = calculateInvoicePaymentState(totalAmount, sr.visitFeeAmount);
       const seq = await nextSequence("invoice");
       const invoiceNumber = `INV-${String(seq).padStart(6, "0")}`;
       const labourMonths = {
@@ -857,7 +859,7 @@ export const verifyAndClose = asyncHandler(async (req, res) => {
         quotationId: quote._id,
         customerId: sr.customerId,
         status: "Issued",
-        paymentStatus: sr.visitFeeAmount >= totalAmount ? "Paid" : "Unpaid",
+        paymentStatus: paymentState.paymentStatus,
         items,
         headTechnicianCharge: quote.headTechnicianCharge || 0,
         labourCharge: quote.labourCharge || 0,
@@ -873,8 +875,8 @@ export const verifyAndClose = asyncHandler(async (req, res) => {
         vatRate,
         vatAmount,
         totalAmount,
-        paidAmount: sr.visitFeeAmount >= totalAmount ? totalAmount : 0,
-        balanceDue: Math.max(0, totalAmount - sr.visitFeeAmount),
+        paidAmount: paymentState.paidAmount,
+        balanceDue: paymentState.balanceDue,
         labourWarrantyEndAt,
         partsWarrantyEndAt,
       });

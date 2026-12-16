@@ -171,7 +171,8 @@ export const updateEquipment = asyncHandler(async (req, res) => {
   if (!item) throw new AppError("Equipment not found", 404);
 
   const scope = getManagerCategoryFilter(req.user);
-  if (scope && item.category !== scope) {
+  const updatedCategory = data.category ?? item.category;
+  if (scope && updatedCategory !== scope) {
     throw new AppError("Forbidden: outside your equipment category", 403);
   }
 
