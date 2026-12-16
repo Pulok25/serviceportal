@@ -1,5 +1,18 @@
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
+function buildApiUrl(path) {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE}${normalizedPath}`;
+}
+
+// Shared in-flight GET promises (dedupe). Keyed by method:url:body.
+// We intentionally do NOT abort the underlying fetch when one caller unmounts,
+// because other callers may be awaiting the same promise.
+const inFlightRequests = new Map();
+
 // Cache generation counter. Increments on clearApiCache() so that entries
 // from a previous session are treated as cache-misses, preventing
 // cross-user data leakage even when TTL has not expired.
