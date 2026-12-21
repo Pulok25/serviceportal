@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { ArrowLeft, Download, Eye, MessageCircle } from "lucide-react";
 import { api } from "../../api/client";
 import StatusBadge from "../../components/StatusBadge";
 import JobAttachmentsPanel from "../../components/portal/JobAttachmentsPanel";
+import InvoicePreviewModal from "../../components/invoice/InvoicePreviewModal";
+import { normalizeInvoiceData } from "../../utils/invoiceMapper";
+import { downloadInvoicePdf } from "../../utils/invoicePdf";
 
 function formatDhaka(iso) {
   if (!iso) return "—";
@@ -21,6 +24,7 @@ export default function BookingDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionBusy, setActionBusy] = useState(false);
+  const [previewInvoice, setPreviewInvoice] = useState(null);
 
   const [paymentForm, setPaymentForm] = useState({
     method: "bKash",
@@ -348,47 +352,85 @@ export default function BookingDetail() {
       {booking.invoices?.length > 0 && (
         <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
           <h2 className="font-bold text-ink-primary text-sm">Invoices</h2>
-          {booking.invoices.map((inv) => (
-            <div key={inv._id} className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-3 last:border-0">
-              <div>
-                <p className="font-mono text-sm font-bold text-ink-primary">{inv.invoiceNumber}</p>
-                <p className="text-xs text-ink-muted">Balance due ৳{inv.balanceDue} · {inv.status}</p>
-              </div>
-              {inv.status === "Issued" && (
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const fd = new FormData(e.currentTarget);
-                    setActionBusy(true);
-                    setError("");
-                    try {
-                      await api(`/api/invoices/${inv._id}/pay`, {
-                        method: "POST",
-                        body: { paymentMethod: fd.get("method"), paymentReference: fd.get("reference") },
-                      });
-                      await load();
-                    } catch (err) {
-                      setError(err.message || "Payment failed");
-                    } finally {
-                      setActionBusy(false);
-                    }
-                  }}
-                  className="flex gap-2"
-                >
-                  <select name="method" className="px-2 py-1.5 rounded-xl border border-surface-border text-xs">
-                    <option value="bKash">bKash</option>
-                    <option value="Nagad">Nagad</option>
-                    <option value="BankTransfer">Bank transfer</option>
-                  </select>
-                  <input name="reference" required placeholder="TrxID" className="px-2 py-1.5 rounded-xl border border-surface-border text-xs font-mono" />
-                  <button type="submit" disabled={actionBusy} className="px-3 py-1.5 rounded-xl bg-brand text-white text-xs font-semibold disabled:opacity-50">
-                    Pay
+          {booking.invoices.map((inv) => {
+            const normalized = normalizeInvoiceData(inv, {
+              customer: booking.customerId,
+              booking,
+              publicInfo,
+            });
+            return (
+              <div key={inv._id} className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-3 last:border-0">
+                <div>
+                  <p className="font-mono text-sm font-bold text-ink-primary">{inv.invoiceNumber}</p>
+                  <p className="text-xs text-ink-muted">Balance due ৳{inv.balanceDue} · {inv.status}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewInvoice(inv)}
+                    className="btn-pill-outline !py-1.5 !px-3 !text-xs"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    View / Print
                   </button>
-                </form>
-              )}
-            </div>
-          ))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadInvoicePdf(normalized, `${normalized.meta.invoiceNumber}.pdf`)
+                    }
+                    className="btn-pill-soft !py-1.5 !px-3 !text-xs"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    PDF
+                  </button>
+                  {inv.status === "Issued" && (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.currentTarget);
+                        setActionBusy(true);
+                        setError("");
+                        try {
+                          await api(`/api/invoices/${inv._id}/pay`, {
+                            method: "POST",
+                            body: { paymentMethod: fd.get("method"), paymentReference: fd.get("reference") },
+                          });
+                          await load();
+                        } catch (err) {
+                          setError(err.message || "Payment failed");
+                        } finally {
+                          setActionBusy(false);
+                        }
+                      }}
+                      className="flex gap-2"
+                    >
+                      <select name="method" className="px-2 py-1.5 rounded-xl border border-surface-border text-xs">
+                        <option value="bKash">bKash</option>
+                        <option value="Nagad">Nagad</option>
+                        <option value="BankTransfer">Bank transfer</option>
+                      </select>
+                      <input name="reference" required placeholder="TrxID" className="px-2 py-1.5 rounded-xl border border-surface-border text-xs font-mono" />
+                      <button type="submit" disabled={actionBusy} className="px-3 py-1.5 rounded-xl bg-brand text-white text-xs font-semibold disabled:opacity-50">
+                        Pay
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
+      )}
+
+      {previewInvoice && (
+        <InvoicePreviewModal
+          invoice={previewInvoice}
+          customer={booking.customerId}
+          booking={booking}
+          publicInfo={publicInfo}
+          editable={false}
+          onClose={() => setPreviewInvoice(null)}
+        />
       )}
 
       {(booking.attachments?.length > 0 || booking.beforeInspectionNotes || booking.finalCondition) && (

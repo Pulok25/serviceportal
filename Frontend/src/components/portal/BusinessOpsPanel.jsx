@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
+import { Download, Eye, Plus, Printer, Trash2 } from "lucide-react";
 import { api } from "../../api/client";
 import StatusBadge from "../StatusBadge";
+import InvoicePreviewModal from "../invoice/InvoicePreviewModal";
+import { formatCurrency, normalizeInvoiceData } from "../../utils/invoiceMapper";
+import { downloadInvoicePdf } from "../../utils/invoicePdf";
+
+function normalizeSection(s) {
+  return s === "invoices" ? "finance" : s;
+}
 
 export default function BusinessOpsPanel({ role, initialSection = "customers" }) {
   const isSuperAdmin = role === "super_admin";
-  const [section, setSection] = useState(initialSection);
+  const [section, setSection] = useState(normalizeSection(initialSection));
   const [customers, setCustomers] = useState([]);
   const [equipment, setEquipment] = useState([]);
   const [quotations, setQuotations] = useState([]);
@@ -15,8 +23,15 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
   const [notifications, setNotifications] = useState([]);
   const [opReport, setOpReport] = useState(null);
   const [finReport, setFinReport] = useState(null);
+  const [publicInfo, setPublicInfo] = useState(null);
+  const [previewInvoice, setPreviewInvoice] = useState(null);
+  const [autoPrintInvoice, setAutoPrintInvoice] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    setSection(normalizeSection(initialSection));
+  }, [initialSection]);
 
   const [genForm, setGenForm] = useState({
     ownerId: "",
@@ -34,10 +49,9 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
   const [invForm, setInvForm] = useState({
     customerId: "",
     invoiceType: "combined",
-    description: "Generator Service & Spare Parts",
-    quantity: 1,
-    unitPrice: 0,
+    items: [{ description: "Generator Service & Spare Parts", quantity: 1, unitPrice: 0 }],
     transportationCost: 0,
+    otherCharges: 0,
   });
 
   const [amcForm, setAmcForm] = useState({
@@ -62,6 +76,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
         api("/api/inquiries"),
         api("/api/notifications"),
         api("/api/reports/operational"),
+        api("/api/public/info").catch(() => ({ data: null })),
       ];
       if (isSuperAdmin) calls.push(api("/api/reports/financial"));
 
@@ -75,7 +90,8 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
       setInquiries(res[6].inquiries || []);
       setNotifications(res[7].notifications || []);
       setOpReport(res[8].report || null);
-      if (isSuperAdmin) setFinReport(res[9].report || null);
+      setPublicInfo(res[9]?.data || null);
+      if (isSuperAdmin) setFinReport(res[10].report || null);
     } catch (err) {
       setError(err.message);
     }
@@ -107,23 +123,98 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
     }
   }
 
+  function updateInvItem(index, patch) {
+    setInvForm((prev) => ({
+      ...prev,
+      items: prev.items.map((item, idx) => (idx === index ? { ...item, ...patch } : item)),
+    }));
+  }
+
+  function addInvItem() {
+    setInvForm((prev) => ({
+      ...prev,
+      items: [...prev.items, { description: "", quantity: 1, unitPrice: 0 }],
+    }));
+  }
+
+  function removeInvItem(index) {
+    setInvForm((prev) => ({
+      ...prev,
+      items: prev.items.length > 1 ? prev.items.filter((_, idx) => idx !== index) : prev.items,
+    }));
+  }
+
+  function previewDraftInvoice() {
+    const selectedCustomer = customers.find((c) => c._id === invForm.customerId) || null;
+    const draftItems = invForm.items
+      .filter((item) => item.description.trim())
+      .map((item) => {
+        const qty = Math.max(1, Number(item.quantity) || 1);
+        const unitPrice = Math.max(0, Number(item.unitPrice) || 0);
+        return {
+          description: item.description.trim(),
+          quantity: qty,
+          unitPrice,
+          total: qty * unitPrice,
+        };
+      });
+    const partsCost = draftItems.reduce((sum, item) => sum + item.total, 0);
+    const transport = Math.max(0, Number(invForm.transportationCost) || 0);
+    const other = Math.max(0, Number(invForm.otherCharges) || 0);
+    const subtotal = partsCost + transport + other;
+
+    setAutoPrintInvoice(false);
+    setPreviewInvoice({
+      invoiceNumber: "DRAFT-PREVIEW",
+      invoiceType: invForm.invoiceType,
+      customerId: selectedCustomer || { name: "Select Customer" },
+      status: "Draft",
+      paymentStatus: "Unpaid",
+      items: draftItems,
+      partsCost,
+      transportationCost: transport,
+      otherCharges: other,
+      subtotal,
+      vatRate: 0,
+      vatAmount: 0,
+      totalAmount: subtotal,
+      paidAmount: 0,
+      balanceDue: subtotal,
+      createdAt: new Date().toISOString(),
+    });
+  }
+
   async function createInvoice(e) {
     e.preventDefault();
     setError("");
     setMessage("");
     try {
+      const validItems = invForm.items
+        .filter((item) => item.description.trim() && Number(item.unitPrice) >= 0)
+        .map((item) => ({
+          description: item.description.trim(),
+          quantity: Math.max(1, Number(item.quantity) || 1),
+          unitPrice: Math.max(0, Number(item.unitPrice) || 0),
+        }));
+
       await api("/api/invoices", {
         method: "POST",
         body: {
           customerId: invForm.customerId,
           invoiceType: invForm.invoiceType,
           transportationCost: Number(invForm.transportationCost) || 0,
-          items: Number(invForm.unitPrice) > 0
-            ? [{ description: invForm.description, quantity: Number(invForm.quantity) || 1, unitPrice: Number(invForm.unitPrice) }]
-            : [],
+          otherCharges: Number(invForm.otherCharges) || 0,
+          items: validItems,
         },
       });
       setMessage("Invoice created with snapshot of Head Tech & Labour rates.");
+      setInvForm({
+        customerId: "",
+        invoiceType: "combined",
+        items: [{ description: "Generator Service & Spare Parts", quantity: 1, unitPrice: 0 }],
+        transportationCost: 0,
+        otherCharges: 0,
+      });
       loadAll();
     } catch (err) {
       setError(err.message);
@@ -250,9 +341,22 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
 
       {section === "finance" && (
         <div className="space-y-5">
-          <form onSubmit={createInvoice} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3">
-            <h3 className="font-display font-bold text-base">Create Invoice (Auto-applies Head Tech &amp; Labour Rates)</h3>
-            <div className="grid sm:grid-cols-3 gap-3">
+          <form onSubmit={createInvoice} className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display font-bold text-base">
+                Create Invoice (Auto-applies Head Tech &amp; Labour Rates)
+              </h3>
+              <button
+                type="button"
+                onClick={previewDraftInvoice}
+                className="btn-pill-outline !py-1.5 !px-3.5 !text-xs"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                Preview Draft
+              </button>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <select required value={invForm.customerId} onChange={(e) => setInvForm({ ...invForm, customerId: e.target.value })} className="input-rounded">
                 <option value="">Select Customer</option>
                 {customers.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
@@ -263,37 +367,152 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
                 <option value="parts">Parts Only</option>
                 <option value="amc">AMC</option>
               </select>
-              <input placeholder="Part / Item Description" value={invForm.description} onChange={(e) => setInvForm({ ...invForm, description: e.target.value })} className="input-rounded" />
-              <input type="number" min={1} placeholder="Qty" value={invForm.quantity} onChange={(e) => setInvForm({ ...invForm, quantity: e.target.value })} className="input-rounded" />
-              <input type="number" min={0} placeholder="Part Unit Price" value={invForm.unitPrice} onChange={(e) => setInvForm({ ...invForm, unitPrice: e.target.value })} className="input-rounded" />
-              <input type="number" min={0} placeholder="Transport Cost" value={invForm.transportationCost} onChange={(e) => setInvForm({ ...invForm, transportationCost: e.target.value })} className="input-rounded" />
+              <input type="number" min={0} placeholder="Transport Cost (৳)" value={invForm.transportationCost} onChange={(e) => setInvForm({ ...invForm, transportationCost: e.target.value })} className="input-rounded" />
+              <input type="number" min={0} placeholder="Other Charges (৳)" value={invForm.otherCharges} onChange={(e) => setInvForm({ ...invForm, otherCharges: e.target.value })} className="input-rounded" />
             </div>
-            <button type="submit" className="btn-pill-primary !py-2 !px-5">Create Invoice</button>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wide">
+                  Invoice Line Items ({invForm.items.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={addInvItem}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Item Row
+                </button>
+              </div>
+              {invForm.items.map((item, idx) => (
+                <div key={idx} className="grid sm:grid-cols-[1fr_100px_140px_auto] gap-2 items-center">
+                  <input
+                    required
+                    placeholder="Product / Service Description"
+                    value={item.description}
+                    onChange={(e) => updateInvItem(idx, { description: e.target.value })}
+                    className="input-rounded !py-2"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    placeholder="Qty"
+                    value={item.quantity}
+                    onChange={(e) => updateInvItem(idx, { quantity: e.target.value })}
+                    className="input-rounded !py-2"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="Unit Price (৳)"
+                    value={item.unitPrice}
+                    onChange={(e) => updateInvItem(idx, { unitPrice: e.target.value })}
+                    className="input-rounded !py-2"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeInvItem(idx)}
+                    disabled={invForm.items.length === 1}
+                    aria-label="Remove item row"
+                    className="p-2 rounded-xl border border-surface-border text-ink-secondary hover:text-red-600 disabled:opacity-40"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p className="text-xs text-ink-secondary">
+                Items + Extra Charges Subtotal:{" "}
+                <strong className="text-ink-primary">
+                  {formatCurrency(
+                    invForm.items.reduce(
+                      (s, i) => s + Math.max(1, Number(i.quantity) || 1) * Math.max(0, Number(i.unitPrice) || 0),
+                      0
+                    ) +
+                      (Number(invForm.transportationCost) || 0) +
+                      (Number(invForm.otherCharges) || 0)
+                  )}
+                </strong>{" "}
+                (plus applicable Head Tech / Labour / VAT on submit)
+              </p>
+              <button type="submit" className="btn-pill-primary !py-2 !px-5">Create Invoice</button>
+            </div>
           </form>
 
           <div className="space-y-3">
-            {invoices.map((inv) => (
-              <div key={inv._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-sm">{inv.invoiceNumber}</span>
-                    <StatusBadge status={inv.status} />
+            {invoices.map((inv) => {
+              const normalized = normalizeInvoiceData(inv, { publicInfo });
+              return (
+                <div key={inv._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-sm">{inv.invoiceNumber}</span>
+                      <StatusBadge status={inv.status} />
+                    </div>
+                    <p className="text-xs text-ink-secondary">
+                      {inv.customerId?.name} · Items: {inv.items?.length || 0} · Head Tech: ৳{inv.headTechnicianCharge ?? 0} · Labour: ৳{inv.labourCharge ?? 0} · Parts: ৳{inv.partsCost ?? 0} · Total: ৳{inv.totalAmount ?? inv.subtotal} · Due: ৳{inv.balanceDue}
+                    </p>
                   </div>
-                  <p className="text-xs text-ink-secondary">
-                    {inv.customerId?.name} · Head Tech: ৳{inv.headTechnicianCharge ?? 0} · Labour: ৳{inv.labourCharge ?? 0} · Parts: ৳{inv.partsCost ?? 0} · Total: ৳{inv.totalAmount ?? inv.subtotal} · Due: ৳{inv.balanceDue}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  {inv.balanceDue > 0 && inv.status !== "Void" && (
-                    <button type="button" onClick={() => recordPartialPayment(inv)} className="btn-pill-outline !py-1 !px-3 !text-xs">
-                      Record Payment
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAutoPrintInvoice(false);
+                        setPreviewInvoice(inv);
+                      }}
+                      className="btn-pill-outline !py-1 !px-3 !text-xs"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      Preview / Edit
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAutoPrintInvoice(true);
+                        setPreviewInvoice(inv);
+                      }}
+                      className="btn-pill-outline !py-1 !px-3 !text-xs"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      Print A4
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadInvoicePdf(normalized, `${normalized.meta.invoiceNumber}.pdf`)
+                      }
+                      className="btn-brand !py-1 !px-3 !text-xs !rounded-full"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      PDF
+                    </button>
+                    {inv.balanceDue > 0 && inv.status !== "Void" && (
+                      <button type="button" onClick={() => recordPartialPayment(inv)} className="btn-pill-outline !py-1 !px-3 !text-xs">
+                        Record Payment
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
+      )}
+
+      {previewInvoice && (
+        <InvoicePreviewModal
+          invoice={previewInvoice}
+          publicInfo={publicInfo}
+          editable={true}
+          autoPrint={autoPrintInvoice}
+          onClose={() => {
+            setPreviewInvoice(null);
+            setAutoPrintInvoice(false);
+          }}
+        />
       )}
 
       {section === "amc" && (

@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
+import { Download, Eye } from "lucide-react";
 import { api } from "../../api/client";
 import StatusBadge from "../../components/StatusBadge";
 import JobAttachmentsPanel from "../../components/portal/JobAttachmentsPanel";
+import InvoicePreviewModal from "../../components/invoice/InvoicePreviewModal";
+import { normalizeInvoiceData } from "../../utils/invoiceMapper";
+import { downloadInvoicePdf } from "../../utils/invoicePdf";
 
 function formatBdt(n) {
   return `৳${Number(n || 0).toLocaleString("en-BD")}`;
@@ -12,6 +16,8 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
   const [operational, setOperational] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [invoices, setInvoices] = useState([]);
+  const [publicInfo, setPublicInfo] = useState(null);
+  const [previewInvoice, setPreviewInvoice] = useState(null);
   const [selectedJob, setSelectedJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -22,17 +28,19 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
       setLoading(true);
       setError("");
       try {
-        const [finRes, opRes, bkRes, invRes] = await Promise.all([
+        const [finRes, opRes, bkRes, invRes, infoRes] = await Promise.all([
           api("/api/reports/financial"),
           api("/api/reports/operational"),
           api("/api/bookings"),
           api("/api/invoices"),
+          api("/api/public/info").catch(() => ({ data: null })),
         ]);
         if (!active) return;
         setFinancial(finRes.report || null);
         setOperational(opRes.report || null);
         setBookings(bkRes.requests || []);
         setInvoices(invRes.invoices || []);
+        setPublicInfo(infoRes?.data || null);
       } catch (err) {
         if (active) setError(err.message);
       } finally {
@@ -192,21 +200,47 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
                     <p className="text-sm text-ink-muted">No invoices found.</p>
                   ) : (
                     <ul className="divide-y divide-surface-border text-xs">
-                      {invoices.slice(0, 10).map((inv) => (
-                        <li key={inv._id} className="py-2.5 flex items-center justify-between gap-2">
-                          <div>
-                            <span className="font-mono font-bold text-ink-primary">
-                              {inv.invoiceNumber || inv._id}
-                            </span>
-                            <span className="text-ink-muted ml-2">
-                              {inv.paymentStatus || inv.status}
-                            </span>
-                          </div>
-                          <span className="font-mono font-semibold text-ink-primary">
-                            {formatBdt(inv.totalAmount)} (Due {formatBdt(inv.balanceDue)})
-                          </span>
-                        </li>
-                      ))}
+                      {invoices.slice(0, 10).map((inv) => {
+                        const normalized = normalizeInvoiceData(inv, { publicInfo });
+                        return (
+                          <li key={inv._id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <span className="font-mono font-bold text-ink-primary">
+                                {inv.invoiceNumber || inv._id}
+                              </span>
+                              <span className="text-ink-muted ml-2">
+                                {inv.paymentStatus || inv.status}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono font-semibold text-ink-primary">
+                                {formatBdt(inv.totalAmount)} (Due {formatBdt(inv.balanceDue)})
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setPreviewInvoice(inv)}
+                                className="btn-pill-outline !py-1 !px-2.5 !text-[11px]"
+                              >
+                                <Eye className="w-3 h-3" />
+                                View
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  downloadInvoicePdf(
+                                    normalized,
+                                    `${normalized.meta.invoiceNumber}.pdf`
+                                  )
+                                }
+                                className="btn-pill-soft !py-1 !px-2.5 !text-[11px]"
+                              >
+                                <Download className="w-3 h-3" />
+                                PDF
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </div>
@@ -251,6 +285,15 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
             </div>
           </div>
         </>
+      )}
+
+      {previewInvoice && (
+        <InvoicePreviewModal
+          invoice={previewInvoice}
+          publicInfo={publicInfo}
+          editable={true}
+          onClose={() => setPreviewInvoice(null)}
+        />
       )}
     </div>
   );
