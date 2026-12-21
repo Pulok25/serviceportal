@@ -3,14 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { AlertBanner } from "../components/ui";
-
-function roleHome(role) {
-  if (role === "technician") return "/tech";
-  if (role === "ac_manager" || role === "generator_manager") return "/manager";
-  if (role === "owner") return "/owner";
-  if (role === "super_admin") return "/admin";
-  return "/dashboard";
-}
+import { roleHomePath } from "../utils/routes";
 
 export default function Login() {
   const { login } = useAuth();
@@ -35,7 +28,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       const user = await login({ email, password });
-      navigate(roleHome(user.role), { replace: true });
+      navigate(roleHomePath(user.role), { replace: true });
     } catch (err) {
       setError(err.message || "Unable to sign in");
     } finally {
@@ -44,10 +37,10 @@ export default function Login() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-14">
+    <div className="max-w-md mx-auto px-4 py-16 sm:py-20">
       <div className="saas-card p-6 sm:p-8 space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-display font-extrabold text-ink-primary">Welcome back</h1>
+          <h1 className="text-2xl font-display font-semibold text-ink-primary">Welcome back</h1>
           <p className="text-sm text-ink-secondary">Sign in to your GenacFix account.</p>
         </div>
 
@@ -108,7 +101,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-brand w-full"
+            className="btn-primary w-full"
           >
             {submitting ? "Signing in..." : "Sign in"}
           </button>

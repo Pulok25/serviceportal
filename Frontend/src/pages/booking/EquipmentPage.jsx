@@ -79,7 +79,7 @@ export default function EquipmentPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-ink-primary">My Equipment</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold text-ink-primary">My Equipment</h1>
           <p className="text-sm text-ink-secondary">
             Register your ACs and generators to track service history and book repairs.
           </p>
@@ -103,7 +103,7 @@ export default function EquipmentPage() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-4"
+          className="bg-surface-card rounded-2xl border border-surface-border p-6 space-y-4"
         >
           <h2 className="font-bold text-ink-primary">Register New Equipment</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -210,7 +210,7 @@ export default function EquipmentPage() {
           {equipment.map((eq) => (
             <div
               key={eq._id}
-              className="bg-surface-card rounded-2xl border border-surface-border p-5 shadow-sm flex items-start justify-between gap-4"
+              className="bg-surface-card rounded-2xl border border-surface-border p-5 flex items-start justify-between gap-4"
             >
               <div className="flex items-start gap-3">
                 <span

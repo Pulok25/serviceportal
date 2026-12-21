@@ -229,7 +229,7 @@ export default function CustomerOverview() {
         </div>
         <Link
           to="/dashboard/book"
-          className="btn-pill-primary !py-2.5 !px-5 self-start sm:self-auto"
+          className="btn-primary !py-2.5 !px-5 self-start sm:self-auto"
         >
           <PlusCircle className="w-4 h-4" />
           Book Service
@@ -328,7 +328,7 @@ export default function CustomerOverview() {
               <p className="text-xs text-ink-secondary mt-0.5">Latest updates and notifications</p>
             </div>
             {unreadNotifs > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-soft text-brand shrink-0">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-brand-soft text-brand shrink-0">
                 {unreadNotifs} unread
               </span>
             )}
@@ -522,7 +522,7 @@ export default function CustomerOverview() {
         </BentoCard>
       </div>
 
-      <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm p-4 sm:p-5">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-4 sm:p-5">
         <div className="grid lg:grid-cols-[minmax(220px,0.65fr)_minmax(0,1.35fr)] gap-4 lg:items-center">
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-10 h-10 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0">

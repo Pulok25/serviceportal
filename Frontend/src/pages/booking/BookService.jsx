@@ -181,13 +181,13 @@ export default function BookService() {
 
   if (createdBooking) {
     return (
-      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-4">
           <div>
             <span className="font-mono text-xs font-bold text-brand bg-brand-soft px-2.5 py-1 rounded-lg">
               {createdBooking.requestId}
             </span>
-            <h1 className="text-xl font-extrabold text-ink-primary mt-2">
+            <h1 className="text-xl font-semibold text-ink-primary mt-2">
               {paymentDone ? "Payment Submitted" : "Pay Advance Visit Fee"}
             </h1>
           </div>
@@ -298,10 +298,10 @@ export default function BookService() {
   return (
     <form
       onSubmit={handleBookingSubmit}
-      className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-5"
+      className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 space-y-5"
     >
       <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-ink-primary">Book a Service</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold text-ink-primary">Book a Service</h1>
         <p className="text-sm text-ink-secondary mt-0.5">
           Select your equipment, service type, and preferred schedule.
         </p>

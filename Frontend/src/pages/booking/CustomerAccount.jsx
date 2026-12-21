@@ -153,7 +153,7 @@ export default function CustomerAccount() {
             key={item.key}
             type="button"
             onClick={() => setTab(item.key)}
-            className={`px-4 py-2 rounded-full border text-sm font-medium ${
+            className={`px-4 py-2 rounded-md border text-sm font-medium ${
               tab === item.key
                 ? "bg-brand text-white border-brand"
                 : "bg-surface-card text-ink-secondary border-surface-border"
@@ -182,7 +182,7 @@ export default function CustomerAccount() {
             Service address
             <textarea required rows={3} value={profile.address} onChange={(e) => setProfile({ ...profile, address: e.target.value })} className="input-rounded mt-1.5" />
           </label>
-          <button type="submit" className="btn-pill-primary">Save profile</button>
+          <button type="submit" className="btn-primary">Save profile</button>
         </form>
       )}
 
@@ -231,7 +231,7 @@ export default function CustomerAccount() {
               <input type="checkbox" checked={complaint.isComplaint} onChange={(e) => setComplaint({ ...complaint, isComplaint: e.target.checked })} />
               Submit as complaint
             </label>
-            <button type="submit" className="btn-pill-primary">Submit</button>
+            <button type="submit" className="btn-primary">Submit</button>
           </form>
 
           <form onSubmit={submitWarrantyClaim} className="bg-surface-card border border-surface-border rounded-2xl p-5 space-y-4">
@@ -259,7 +259,7 @@ export default function CustomerAccount() {
               </select>
             )}
             <textarea required rows={3} value={warranty.description} onChange={(e) => setWarranty({ ...warranty, description: e.target.value })} placeholder="Describe the warranty issue..." className="input-rounded" />
-            <button type="submit" className="btn-pill-primary">Submit claim</button>
+            <button type="submit" className="btn-primary">Submit claim</button>
           </form>
 
           <div className="lg:col-span-2 space-y-3">

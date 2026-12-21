@@ -133,9 +133,9 @@ export default function InventoryPanel({ role }) {
         <button
           type="button"
           onClick={() => setSubTab("catalog")}
-          className={`px-4 py-1.5 rounded-full text-xs font-medium border ${
+          className={`px-4 py-1.5 rounded-md text-xs font-medium border ${
             subTab === "catalog"
-              ? "bg-ink-primary text-white border-ink-primary"
+              ? "bg-brand text-white border-brand"
               : "bg-surface-card text-ink-secondary border-surface-border"
           }`}
         >
@@ -144,9 +144,9 @@ export default function InventoryPanel({ role }) {
         <button
           type="button"
           onClick={() => setSubTab("movements")}
-          className={`px-4 py-1.5 rounded-full text-xs font-medium border ${
+          className={`px-4 py-1.5 rounded-md text-xs font-medium border ${
             subTab === "movements"
-              ? "bg-ink-primary text-white border-ink-primary"
+              ? "bg-brand text-white border-brand"
               : "bg-surface-card text-ink-secondary border-surface-border"
           }`}
         >
@@ -178,7 +178,7 @@ export default function InventoryPanel({ role }) {
                   <input type="number" min={0} placeholder="Initial Stock" value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })} className="input-rounded" />
                   <input type="number" min={0} required placeholder="Selling Price (BDT)" value={form.unitPrice} onChange={(e) => setForm({ ...form, unitPrice: e.target.value })} className="input-rounded" />
                 </div>
-                <button type="submit" disabled={busy} className="btn-pill-primary !py-2 !px-5">
+                <button type="submit" disabled={busy} className="btn-primary !py-2 !px-5">
                   Create Product
                 </button>
               </form>
@@ -197,7 +197,7 @@ export default function InventoryPanel({ role }) {
                   <input type="number" required placeholder="Delta (+5 or -2)" value={adjust.delta} onChange={(e) => setAdjust({ ...adjust, delta: e.target.value })} className="input-rounded" />
                   <input required placeholder="Reason for adjustment" value={adjust.reason} onChange={(e) => setAdjust({ ...adjust, reason: e.target.value })} className="input-rounded" />
                 </div>
-                <button type="submit" disabled={busy} className="btn-pill-outline !py-2 !px-5">
+                <button type="submit" disabled={busy} className="btn-secondary !py-2 !px-5">
                   Record Stock Adjustment
                 </button>
               </form>
@@ -253,7 +253,7 @@ export default function InventoryPanel({ role }) {
                       <td className="p-3">{p.stockQuantity}</td>
                       <td className="p-3">{p.reservedQuantity}</td>
                       <td className="p-3">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${avail > 0 ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300" : "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"}`}>
+                        <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${avail > 0 ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300" : "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"}`}>
                           {avail > 0 ? avail : "Out of Stock"}
                         </span>
                       </td>

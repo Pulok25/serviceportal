@@ -133,7 +133,7 @@ export default function CustomerBusinessPage() {
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
-            className={`px-4 py-2 rounded-full text-sm font-medium border transition ${
+            className={`px-4 py-2 rounded-md text-sm font-medium border transition ${
               tab === t.key
                 ? "bg-brand text-white border-brand"
                 : "bg-surface-card text-ink-secondary border-surface-border hover:border-ink-primary"
@@ -206,7 +206,7 @@ export default function CustomerBusinessPage() {
               onChange={(e) => setQuoteForm({ ...quoteForm, notes: e.target.value })}
               className="input-rounded"
             />
-            <button type="submit" className="btn-pill-primary">
+            <button type="submit" className="btn-primary">
               Submit Quotation Request
             </button>
           </form>
@@ -232,14 +232,14 @@ export default function CustomerBusinessPage() {
                     <button
                       type="button"
                       onClick={() => decideQuotation(q._id, "accept")}
-                      className="btn-pill-primary !py-2 !px-4 !text-xs"
+                      className="btn-primary !py-2 !px-4 !text-xs"
                     >
                       Accept
                     </button>
                     <button
                       type="button"
                       onClick={() => decideQuotation(q._id, "decline")}
-                      className="btn-pill-outline !py-2 !px-4 !text-xs"
+                      className="btn-secondary !py-2 !px-4 !text-xs"
                     >
                       Decline
                     </button>
@@ -265,7 +265,7 @@ export default function CustomerBusinessPage() {
                     <div
                       key={inv._id}
                       className={`bg-surface-card rounded-2xl border p-4 sm:p-5 transition ${
-                        isSelected ? "border-brand shadow-sm" : "border-surface-border"
+                        isSelected ? "border-brand" : "border-surface-border"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -300,7 +300,7 @@ export default function CustomerBusinessPage() {
                               setAutoPrintModal(false);
                               setModalInvoice(inv);
                             }}
-                            className="btn-pill-outline !py-1.5 !px-3 !text-xs"
+                            className="btn-secondary !py-1.5 !px-3 !text-xs"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             Preview
@@ -312,7 +312,7 @@ export default function CustomerBusinessPage() {
                               setAutoPrintModal(true);
                               setModalInvoice(inv);
                             }}
-                            className="btn-pill-outline !py-1.5 !px-3 !text-xs"
+                            className="btn-secondary !py-1.5 !px-3 !text-xs"
                           >
                             <Printer className="w-3.5 h-3.5" />
                             Print A4
@@ -322,7 +322,7 @@ export default function CustomerBusinessPage() {
                             onClick={() =>
                               downloadInvoicePdf(normalized, `${normalized.meta.invoiceNumber}.pdf`)
                             }
-                            className="btn-brand !py-1.5 !px-3 !text-xs !rounded-full"
+                            className="btn-primary !py-1.5 !px-3 !text-xs"
                           >
                             <Download className="w-3.5 h-3.5" />
                             PDF
@@ -347,7 +347,7 @@ export default function CustomerBusinessPage() {
                           setAutoPrintModal(true);
                           setModalInvoice(selectedInvoice);
                         }}
-                        className="btn-pill-outline !py-1.5 !px-3 !text-xs"
+                        className="btn-secondary !py-1.5 !px-3 !text-xs"
                       >
                         <Printer className="w-3.5 h-3.5" />
                         Print A4
@@ -360,7 +360,7 @@ export default function CustomerBusinessPage() {
                             `${selectedInvoiceData.meta.invoiceNumber}.pdf`
                           )
                         }
-                        className="btn-brand !py-1.5 !px-3 !text-xs !rounded-full"
+                        className="btn-primary !py-1.5 !px-3 !text-xs"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Download PDF

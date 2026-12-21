@@ -72,9 +72,9 @@ export default function ResetPassword() {
 
   if (!token) {
     return (
-      <div className="max-w-md mx-auto px-4 py-14">
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-4">
-          <h1 className="text-xl font-extrabold text-ink-primary">Invalid reset link</h1>
+      <div className="max-w-md mx-auto px-4 py-16 sm:py-20">
+        <div className="saas-card p-6 sm:p-8 space-y-4">
+          <h1 className="text-2xl font-display font-semibold text-ink-primary">Invalid reset link</h1>
           <p className="text-sm text-ink-secondary">
             This password reset link is missing a token or is malformed. Please request a new reset link.
           </p>
@@ -90,10 +90,10 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-14">
-      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
+    <div className="max-w-md mx-auto px-4 py-16 sm:py-20">
+      <div className="saas-card p-6 sm:p-8 space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold text-ink-primary">Set a new password</h1>
+          <h1 className="text-2xl font-display font-semibold text-ink-primary">Set a new password</h1>
           <p className="text-sm text-ink-secondary">
             Choose a strong password for your GenacFix account.
           </p>
@@ -119,7 +119,7 @@ export default function ResetPassword() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="reset-password" className="block text-sm font-medium text-ink-secondary">
+            <label htmlFor="reset-password" className="block text-sm font-medium text-ink-primary">
               New Password
             </label>
             <div className="relative">
@@ -132,7 +132,7 @@ export default function ResetPassword() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={Boolean(success)}
-                className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
+                className="input-field pr-10 "
                 placeholder="••••••••"
               />
               <button
@@ -158,7 +158,7 @@ export default function ResetPassword() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="reset-confirm-password" className="block text-sm font-medium text-ink-secondary">
+            <label htmlFor="reset-confirm-password" className="block text-sm font-medium text-ink-primary">
               Confirm New Password
             </label>
             <div className="relative">
@@ -171,7 +171,7 @@ export default function ResetPassword() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 disabled={Boolean(success)}
-                className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
+                className="input-field pr-10 "
                 placeholder="••••••••"
               />
               <button
@@ -191,7 +191,7 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={submitting || Boolean(success)}
-            className="w-full py-2.5 rounded-xl bg-brand text-white text-sm font-semibold hover:bg-brand-hover disabled:opacity-60 transition-colors"
+            className="btn-primary w-full"
           >
             {submitting ? "Updating password..." : "Reset password"}
           </button>

@@ -204,9 +204,9 @@ export default function ProcurementPanel({ role }) {
             key={t.key}
             type="button"
             onClick={() => setSubTab(t.key)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium border ${
+            className={`px-4 py-1.5 rounded-md text-xs font-medium border ${
               subTab === t.key
-                ? "bg-ink-primary text-white border-ink-primary"
+                ? "bg-brand text-white border-brand"
                 : "bg-surface-card text-ink-secondary border-surface-border"
             }`}
           >
@@ -247,7 +247,7 @@ export default function ProcurementPanel({ role }) {
               <input placeholder="OEM Part #" value={prForm.oemPartNumber} onChange={(e) => setPrForm({ ...prForm, oemPartNumber: e.target.value })} className="input-rounded" />
               <input placeholder="Generator Brand / Engine Model" value={prForm.generatorBrand} onChange={(e) => setPrForm({ ...prForm, generatorBrand: e.target.value })} className="input-rounded" />
             </div>
-            <button type="submit" className="btn-pill-primary !py-2 !px-5">Submit Parts Request</button>
+            <button type="submit" className="btn-primary !py-2 !px-5">Submit Parts Request</button>
           </form>
 
           <div className="space-y-3">
@@ -265,12 +265,12 @@ export default function ProcurementPanel({ role }) {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {pr.status === "Received" && (
-                    <button type="button" onClick={() => updatePrStatus(pr._id, "Customer Informed")} className="btn-pill-outline !py-1 !px-3 !text-xs">
+                    <button type="button" onClick={() => updatePrStatus(pr._id, "Customer Informed")} className="btn-secondary !py-1 !px-3 !text-xs">
                       Mark Customer Informed
                     </button>
                   )}
                   {["Received", "Customer Informed"].includes(pr.status) && (
-                    <button type="button" onClick={() => updatePrStatus(pr._id, "Delivered")} className="btn-pill-primary !py-1 !px-3 !text-xs">
+                    <button type="button" onClick={() => updatePrStatus(pr._id, "Delivered")} className="btn-primary !py-1 !px-3 !text-xs">
                       Mark Delivered
                     </button>
                   )}
@@ -290,7 +290,7 @@ export default function ProcurementPanel({ role }) {
               <input placeholder="Contact Person" value={supForm.contactPerson} onChange={(e) => setSupForm({ ...supForm, contactPerson: e.target.value })} className="input-rounded" />
               <input placeholder="Phone" value={supForm.phone} onChange={(e) => setSupForm({ ...supForm, phone: e.target.value })} className="input-rounded" />
             </div>
-            <button type="submit" className="btn-pill-primary !py-2 !px-5">Save Supplier</button>
+            <button type="submit" className="btn-primary !py-2 !px-5">Save Supplier</button>
           </form>
           <div className="grid sm:grid-cols-2 gap-3">
             {suppliers.map((s) => (
@@ -324,7 +324,7 @@ export default function ProcurementPanel({ role }) {
               <input type="number" min={1} value={poForm.quantity} onChange={(e) => setPoForm({ ...poForm, quantity: e.target.value })} placeholder="Qty" className="input-rounded" />
               <input type="number" min={0} value={poForm.unitPurchasePrice} onChange={(e) => setPoForm({ ...poForm, unitPurchasePrice: e.target.value })} placeholder="Unit Purchase Price" className="input-rounded" />
             </div>
-            <button type="submit" className="btn-pill-primary !py-2 !px-5">Issue PO</button>
+            <button type="submit" className="btn-primary !py-2 !px-5">Issue PO</button>
           </form>
 
           <div className="space-y-3">
@@ -336,7 +336,7 @@ export default function ProcurementPanel({ role }) {
                   <div className="mt-1"><StatusBadge status={po.status} /></div>
                 </div>
                 {po.status !== "Received" && po.status !== "Cancelled" && (
-                  <button type="button" onClick={() => receivePoAsGrn(po)} className="btn-pill-outline !py-1.5 !px-3 !text-xs">
+                  <button type="button" onClick={() => receivePoAsGrn(po)} className="btn-secondary !py-1.5 !px-3 !text-xs">
                     Receive Goods (GRN)
                   </button>
                 )}
@@ -375,7 +375,7 @@ export default function ProcurementPanel({ role }) {
               <input type="number" min={0} placeholder="Invoice Amount" value={payForm.invoiceAmount} onChange={(e) => setPayForm({ ...payForm, invoiceAmount: e.target.value })} className="input-rounded" />
               <input type="number" min={0} placeholder="Paid Amount" value={payForm.paidAmount} onChange={(e) => setPayForm({ ...payForm, paidAmount: e.target.value })} className="input-rounded" />
             </div>
-            <button type="submit" className="btn-pill-primary !py-2 !px-5">Record Payment</button>
+            <button type="submit" className="btn-primary !py-2 !px-5">Record Payment</button>
           </form>
           <div className="space-y-2">
             {payments.map((p) => (

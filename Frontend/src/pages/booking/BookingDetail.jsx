@@ -142,7 +142,7 @@ export default function BookingDetail() {
         </div>
       )}
 
-      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-5">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-surface-border pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -235,7 +235,7 @@ export default function BookingDetail() {
       {["unpaid", "rejected"].includes(payStatus) && booking.status !== "Cancelled" && (
         <form
           onSubmit={handlePayVisitFee}
-          className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-4"
+          className="bg-surface-card rounded-2xl border border-surface-border p-6 space-y-4"
         >
           <h2 className="font-bold text-ink-primary text-sm">Submit Visit Fee Payment</h2>
           <p className="text-xs text-ink-secondary">
@@ -279,7 +279,7 @@ export default function BookingDetail() {
       )}
 
       {booking.diagnosis && (
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 space-y-3">
           <h2 className="font-bold text-ink-primary text-sm">Diagnosis Report</h2>
           <p className="text-sm text-ink-secondary"><span className="font-semibold">Problem found:</span> {booking.diagnosis.problemFound}</p>
           <p className="text-sm text-ink-secondary"><span className="font-semibold">Root cause:</span> {booking.diagnosis.rootCause}</p>
@@ -288,7 +288,7 @@ export default function BookingDetail() {
       )}
 
       {booking.quotation && (
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-ink-primary text-sm">Quotation</h2>
             <span className="text-xs font-mono text-ink-muted">Rev {booking.quotation.revisionNumber} · {booking.quotation.status}</span>
@@ -333,7 +333,7 @@ export default function BookingDetail() {
       )}
 
       {booking.completionReport && (
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-2">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 space-y-2">
           <h2 className="font-bold text-ink-primary text-sm">Completion Report</h2>
           <p className="text-sm text-ink-secondary">{booking.completionReport.workPerformed}</p>
           {booking.completionReport.finalCondition && (
@@ -350,7 +350,7 @@ export default function BookingDetail() {
       )}
 
       {booking.invoices?.length > 0 && (
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 space-y-3">
           <h2 className="font-bold text-ink-primary text-sm">Invoices</h2>
           {booking.invoices.map((inv) => {
             const normalized = normalizeInvoiceData(inv, {
@@ -368,7 +368,7 @@ export default function BookingDetail() {
                   <button
                     type="button"
                     onClick={() => setPreviewInvoice(inv)}
-                    className="btn-pill-outline !py-1.5 !px-3 !text-xs"
+                    className="btn-secondary !py-1.5 !px-3 !text-xs"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     View / Print
@@ -378,7 +378,7 @@ export default function BookingDetail() {
                     onClick={() =>
                       downloadInvoicePdf(normalized, `${normalized.meta.invoiceNumber}.pdf`)
                     }
-                    className="btn-pill-soft !py-1.5 !px-3 !text-xs"
+                    className="btn-subtle !py-1.5 !px-3 !text-xs"
                   >
                     <Download className="w-3.5 h-3.5" />
                     PDF
@@ -434,7 +434,7 @@ export default function BookingDetail() {
       )}
 
       {(booking.attachments?.length > 0 || booking.beforeInspectionNotes || booking.finalCondition) && (
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6">
           <JobAttachmentsPanel
             bookingId={booking._id}
             canEdit={false}
@@ -446,7 +446,7 @@ export default function BookingDetail() {
       )}
 
       {/* Status History */}
-      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 space-y-3">
         <h2 className="font-bold text-ink-primary text-sm">Status History (Asia/Dhaka)</h2>
         <ol className="space-y-2.5 text-xs">
           {(booking.statusHistory || []).map((entry, idx) => (

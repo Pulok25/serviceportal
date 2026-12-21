@@ -1,4 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
+import { SectionHeader } from "../components/ui";
 import teamInstallImg from "../../Assets/team-installation.jpg";
 import techMachineryImg from "../../Assets/tech-machinery.jpg";
 import teamBriefingImg from "../../Assets/team-briefing.jpg";
@@ -18,80 +19,90 @@ const TESTIMONIALS = [
   },
 ];
 
+const COMMITMENTS = [
+  {
+    title: "Specialist managers",
+    text: "AC and generator work are run by separate managers with their own technician teams.",
+  },
+  {
+    title: "Original parts",
+    text: "Parts come from an importer-backed catalog and are recorded by serial or batch number.",
+  },
+  {
+    title: "Digital service history",
+    text: "Reports, quotations, invoices and warranties stay in your portal for every unit.",
+  },
+];
+
+const PHOTOS = [
+  { img: teamBriefingImg, caption: "On-site safety and dispatch briefing" },
+  { img: teamInstallImg, caption: "Commercial installation crew" },
+  { img: techMachineryImg, caption: "Piping and machinery inspection" },
+];
+
 export default function About() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-      <div className="space-y-4 max-w-3xl">
-        <span className="text-xs font-semibold uppercase tracking-wider text-brand">
-          About GenacFix
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink-primary">
-          Bringing engineering accountability to AC &amp; Generator service in Dhaka
-        </h1>
-        <p className="text-ink-secondary leading-relaxed">
-          GenacFix was built to solve three persistent problems in local after-sales maintenance: misdiagnosis that damages expensive machinery, counterfeit spare parts, and unreliable emergency dispatch.
-        </p>
-      </div>
+    <div className="container-page section-y space-y-20">
+      <SectionHeader
+        as="h1"
+        eyebrow="About GenacFix"
+        title="Engineering accountability for AC and generator service"
+        description="GenacFix was built to solve three persistent problems in after-sales maintenance: misdiagnosis that damages expensive machinery, counterfeit spare parts, and unreliable emergency dispatch."
+        className="!mb-0"
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {[
-          "Separate AC & Generator specialist managers",
-          "Importer-backed original parts catalog",
-          "Digital service history & dual warranties",
-        ].map((point) => (
-          <div
-            key={point}
-            className="bg-surface-card rounded-xl border border-surface-border p-4 flex items-start gap-2.5 text-sm font-medium text-ink-primary"
-          >
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-            {point}
-          </div>
-        ))}
-      </div>
-
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold text-ink-primary">Our Field Engineering Team in Action</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            { img: teamBriefingImg, caption: "On-site safety & dispatch briefing" },
-            { img: teamInstallImg, caption: "Commercial & industrial installation crew" },
-            { img: techMachineryImg, caption: "Piping, cooling & heavy machinery inspection" },
-          ].map((item) => (
-            <figure
-              key={item.caption}
-              className="bg-surface-card rounded-2xl border border-surface-border overflow-hidden shadow-sm"
+      <section>
+        <ul className="grid md:grid-cols-3 border-t border-surface-border">
+          {COMMITMENTS.map((c) => (
+            <li
+              key={c.title}
+              className="pt-6 pb-2 md:pr-6 md:pl-6 md:first:pl-0 md:border-l md:first:border-l-0 border-surface-border"
             >
-              <img
-                src={item.img}
-                alt={item.caption}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-48 object-cover"
-              />
-              <figcaption className="p-3 text-xs font-medium text-ink-secondary">
-                {item.caption}
-              </figcaption>
+              <CheckCircle2 className="w-4 h-4 text-accent" />
+              <h2 className="mt-3 text-base font-semibold text-ink-primary">{c.title}</h2>
+              <p className="mt-2 text-sm text-ink-secondary leading-relaxed">{c.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <SectionHeader eyebrow="In the field" title="Our engineering team at work" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {PHOTOS.map((item) => (
+            <figure key={item.caption}>
+              <div className="overflow-hidden rounded-lg border border-surface-border aspect-[4/3] bg-surface-subtle">
+                <img
+                  src={item.img}
+                  alt={item.caption}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 text-xs text-ink-muted">{item.caption}</figcaption>
             </figure>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold text-ink-primary">Customer Testimonials</h2>
+      <section>
+        <SectionHeader eyebrow="Customers" title="What our clients say" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {TESTIMONIALS.map((t) => (
             <blockquote
               key={t.name}
-              className="bg-surface-card rounded-2xl border border-surface-border p-6 shadow-sm space-y-3"
+              className="bg-surface-card rounded-lg border border-surface-border p-6 sm:p-7 flex flex-col"
             >
-              <p className="text-sm text-ink-secondary leading-relaxed">“{t.quote}”</p>
-              <footer className="text-xs text-ink-muted">
-                <strong className="text-ink-primary">{t.name}</strong> — {t.role}
+              <p className="text-base text-ink-primary leading-relaxed flex-1">“{t.quote}”</p>
+              <footer className="mt-6 pt-4 border-t border-surface-border text-sm">
+                <span className="block font-semibold text-ink-primary">{t.name}</span>
+                <span className="text-ink-muted text-xs">{t.role}</span>
               </footer>
             </blockquote>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

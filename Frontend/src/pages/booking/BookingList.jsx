@@ -26,7 +26,7 @@ export default function BookingList() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-ink-primary">My Bookings</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold text-ink-primary">My Bookings</h1>
           <p className="text-sm text-ink-secondary">
             Track live service progress, visit fee verification, and quotations.
           </p>
@@ -63,7 +63,7 @@ export default function BookingList() {
             return (
               <div
                 key={r._id}
-                className="bg-surface-card rounded-2xl border border-surface-border p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="bg-surface-card rounded-2xl border border-surface-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -72,7 +72,7 @@ export default function BookingList() {
                     </span>
                     <StatusBadge status={r.status} />
                     {r.bookingType === "emergency" && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900/60">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900/60">
                         Emergency
                       </span>
                     )}

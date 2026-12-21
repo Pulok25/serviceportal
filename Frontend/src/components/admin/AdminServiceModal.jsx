@@ -99,7 +99,7 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-2 rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary transition-colors"
+            className="p-2 rounded-md text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -187,10 +187,10 @@ export default function AdminServiceModal({ open, service, onClose, onSaved }) {
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-2 border-t border-surface-border">
-            <button type="button" onClick={onClose} className="btn-pill-outline !py-2 !px-5">
+            <button type="button" onClick={onClose} className="btn-secondary !py-2 !px-5">
               Cancel
             </button>
-            <button type="submit" disabled={busy} className="btn-pill-primary !py-2 !px-6">
+            <button type="submit" disabled={busy} className="btn-primary !py-2 !px-6">
               {busy ? "Saving..." : isEdit ? "Update Service" : "Create Service"}
             </button>
           </div>

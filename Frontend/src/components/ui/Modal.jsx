@@ -29,7 +29,7 @@ export default function Modal({
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidth} bg-surface-card rounded-2xl border border-surface-border shadow-float overflow-hidden max-h-[90vh] flex flex-col`}
+        className={`w-full ${maxWidth} bg-surface-card rounded-lg border border-surface-border shadow-float overflow-hidden max-h-[90vh] flex flex-col`}
         onClick={(e) => e.stopPropagation()}
       >
         {(title || onClose) && (

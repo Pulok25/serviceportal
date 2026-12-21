@@ -11,7 +11,7 @@ function formatBdt(n) {
   return `৳${Number(n || 0).toLocaleString("en-BD")}`;
 }
 
-export default function OwnerConsole({ initialTab = "financial", onTabChange }) {
+export default function OwnerConsole({ initialTab = "financial" }) {
   const [financial, setFinancial] = useState(null);
   const [operational, setOperational] = useState(null);
   const [bookings, setBookings] = useState([]);
@@ -53,9 +53,15 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
     };
   }, []);
 
+  // Sidebar items jump to the matching section of this single-page overview.
   useEffect(() => {
-    if (onTabChange) onTabChange(initialTab);
-  }, [initialTab, onTabChange]);
+    if (loading) return;
+    if (initialTab === "invoices") setSelectedJob(null);
+    const id = `owner-${initialTab}`;
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, [initialTab, loading]);
 
   async function openJob(id) {
     setError("");
@@ -81,42 +87,42 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
       ) : (
         <>
           {financial && (
-            <section className="space-y-3">
+            <section id="owner-financial" className="space-y-3 scroll-mt-20">
               <h2 className="text-sm font-bold uppercase tracking-wider text-ink-muted">
                 Financial Summary
               </h2>
               <div className="grid sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div className="bg-surface-card rounded-2xl border border-surface-border p-4 shadow-sm">
+                <div className="bg-surface-card rounded-2xl border border-surface-border p-4">
                   <p className="text-xs text-ink-muted">Total Invoiced</p>
                   <p className="text-lg font-bold text-ink-primary mt-1">
                     {formatBdt(financial.totalInvoiced)}
                   </p>
                 </div>
-                <div className="bg-surface-card rounded-2xl border border-surface-border p-4 shadow-sm">
+                <div className="bg-surface-card rounded-2xl border border-surface-border p-4">
                   <p className="text-xs text-ink-muted">Total Collected</p>
                   <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300 mt-1">
                     {formatBdt(financial.totalCollected)}
                   </p>
                 </div>
-                <div className="bg-surface-card rounded-2xl border border-surface-border p-4 shadow-sm">
+                <div className="bg-surface-card rounded-2xl border border-surface-border p-4">
                   <p className="text-xs text-ink-muted">Customer Due</p>
                   <p className="text-lg font-bold text-amber-700 dark:text-amber-300 mt-1">
                     {formatBdt(financial.totalCustomerDue)}
                   </p>
                 </div>
-                <div className="bg-surface-card rounded-2xl border border-surface-border p-4 shadow-sm">
+                <div className="bg-surface-card rounded-2xl border border-surface-border p-4">
                   <p className="text-xs text-ink-muted">Purchase Cost (GRN)</p>
                   <p className="text-lg font-bold text-ink-primary mt-1">
                     {formatBdt(financial.totalPurchaseCost)}
                   </p>
                 </div>
-                <div className="bg-surface-card rounded-2xl border border-surface-border p-4 shadow-sm">
+                <div className="bg-surface-card rounded-2xl border border-surface-border p-4">
                   <p className="text-xs text-ink-muted">Paid to Suppliers</p>
                   <p className="text-lg font-bold text-ink-primary mt-1">
                     {formatBdt(financial.totalPaidToSuppliers)}
                   </p>
                 </div>
-                <div className="bg-surface-card rounded-2xl border border-surface-border p-4 shadow-sm">
+                <div className="bg-surface-card rounded-2xl border border-surface-border p-4">
                   <p className="text-xs text-ink-muted">Supplier Due</p>
                   <p className="text-lg font-bold text-rose-700 dark:text-rose-300 mt-1">
                     {formatBdt(financial.totalSupplierDue)}
@@ -127,7 +133,7 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
           )}
 
           {operational && (
-            <section className="space-y-3">
+            <section id="owner-operational" className="space-y-3 scroll-mt-20">
               <h2 className="text-sm font-bold uppercase tracking-wider text-ink-muted">
                 Operational KPIs
               </h2>
@@ -143,7 +149,7 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
                 ].map(([label, val]) => (
                   <div
                     key={label}
-                    className="bg-surface-card rounded-2xl border border-surface-border p-4 shadow-sm"
+                    className="bg-surface-card rounded-2xl border border-surface-border p-4"
                   >
                     <p className="text-xs text-ink-muted">{label}</p>
                     <p className="text-lg font-bold text-ink-primary mt-1">{val ?? 0}</p>
@@ -154,7 +160,7 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
           )}
 
           <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
-            <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden">
+            <div id="owner-jobs" className="scroll-mt-20 bg-surface-card rounded-2xl border border-surface-border overflow-hidden">
               <div className="p-4 border-b border-surface-border flex items-center justify-between">
                 <h2 className="text-sm font-bold text-ink-primary">
                   Recent Service Jobs ({bookings.length})
@@ -190,7 +196,7 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
               )}
             </div>
 
-            <div className="bg-surface-card rounded-2xl border border-surface-border shadow-sm p-6 space-y-4">
+            <div id="owner-invoices" className="scroll-mt-20 bg-surface-card rounded-2xl border border-surface-border p-6 space-y-4">
               {!selectedJob ? (
                 <div className="space-y-3">
                   <h2 className="text-sm font-bold text-ink-primary">
@@ -219,7 +225,7 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
                               <button
                                 type="button"
                                 onClick={() => setPreviewInvoice(inv)}
-                                className="btn-pill-outline !py-1 !px-2.5 !text-[11px]"
+                                className="btn-secondary !py-1 !px-2.5 !text-[11px]"
                               >
                                 <Eye className="w-3 h-3" />
                                 View
@@ -232,7 +238,7 @@ export default function OwnerConsole({ initialTab = "financial", onTabChange }) 
                                     `${normalized.meta.invoiceNumber}.pdf`
                                   )
                                 }
-                                className="btn-pill-soft !py-1 !px-2.5 !text-[11px]"
+                                className="btn-subtle !py-1 !px-2.5 !text-[11px]"
                               >
                                 <Download className="w-3 h-3" />
                                 PDF

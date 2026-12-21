@@ -6,11 +6,12 @@ export default {
     extend: {
       colors: {
         brand: {
-          navy: "#0F2744",
-          DEFAULT: "#0B5FFF",
-          hover: "#0046CC",
+          navy: "#101B2D",
+          DEFAULT: "rgb(var(--brand) / <alpha-value>)",
+          hover: "rgb(var(--brand-hover) / <alpha-value>)",
           soft: "rgb(var(--brand-soft) / <alpha-value>)",
         },
+        accent: "rgb(var(--accent) / <alpha-value>)",
         ink: {
           primary: "rgb(var(--text-primary) / <alpha-value>)",
           secondary: "rgb(var(--text-secondary) / <alpha-value>)",
@@ -32,10 +33,16 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', "Inter", "system-ui", "sans-serif"],
+        display: ["Manrope", "Inter", "system-ui", "sans-serif"],
         sans: ["Inter", "system-ui", "sans-serif"],
-        serif: ['"Instrument Serif"', "Georgia", "serif"],
         mono: ['"JetBrains Mono"', "monospace"],
+      },
+      // Tight, disciplined radius scale: controls 6px, cards 8–10px.
+      borderRadius: {
+        lg: "0.375rem",
+        xl: "0.5rem",
+        "2xl": "0.625rem",
+        "3xl": "0.75rem",
       },
       boxShadow: {
         card: "var(--shadow-card)",

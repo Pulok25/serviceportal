@@ -51,8 +51,8 @@ export default function SetupSuperAdmin() {
 
   if (checking) {
     return (
-      <div className="max-w-md mx-auto px-4 py-14">
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-8 text-sm text-ink-muted">
+      <div className="max-w-md mx-auto px-4 py-16 sm:py-20">
+        <div className="saas-card p-8 text-sm text-ink-muted">
           Checking setup status...
         </div>
       </div>
@@ -61,9 +61,9 @@ export default function SetupSuperAdmin() {
 
   if (initialized) {
     return (
-      <div className="max-w-md mx-auto px-4 py-14">
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-4">
-          <h1 className="text-xl font-extrabold text-ink-primary">Super Admin Already Configured</h1>
+      <div className="max-w-md mx-auto px-4 py-16 sm:py-20">
+        <div className="saas-card p-6 sm:p-8 space-y-4">
+          <h1 className="text-2xl font-display font-semibold text-ink-primary">Super Admin Already Configured</h1>
           <p className="text-sm text-ink-secondary">
             The one-time Super Admin setup has already been completed. Please sign in to continue.
           </p>
@@ -79,10 +79,10 @@ export default function SetupSuperAdmin() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-14">
-      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
+    <div className="max-w-md mx-auto px-4 py-16 sm:py-20">
+      <div className="saas-card p-6 sm:p-8 space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold text-ink-primary">First-Time Super Admin Setup</h1>
+          <h1 className="text-2xl font-display font-semibold text-ink-primary">First-Time Super Admin Setup</h1>
           <p className="text-sm text-ink-secondary">
             Create the initial Super Admin account. This page locks automatically once created.
           </p>
@@ -99,7 +99,7 @@ export default function SetupSuperAdmin() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="setup-name" className="block text-sm font-medium text-ink-secondary">
+            <label htmlFor="setup-name" className="block text-sm font-medium text-ink-primary">
               Full Name
             </label>
             <input
@@ -109,13 +109,13 @@ export default function SetupSuperAdmin() {
               minLength={2}
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
+              className="input-field"
               placeholder="Super Admin"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="setup-email" className="block text-sm font-medium text-ink-secondary">
+            <label htmlFor="setup-email" className="block text-sm font-medium text-ink-primary">
               Email address
             </label>
             <input
@@ -124,13 +124,13 @@ export default function SetupSuperAdmin() {
               required
               value={form.email}
               onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
+              className="input-field"
               placeholder="admin@genacfix.com"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="setup-phone" className="block text-sm font-medium text-ink-secondary">
+            <label htmlFor="setup-phone" className="block text-sm font-medium text-ink-primary">
               Phone (optional)
             </label>
             <input
@@ -138,13 +138,13 @@ export default function SetupSuperAdmin() {
               type="text"
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
+              className="input-field"
               placeholder="01700000000"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="setup-password" className="block text-sm font-medium text-ink-secondary">
+            <label htmlFor="setup-password" className="block text-sm font-medium text-ink-primary">
               Password (min 8 chars)
             </label>
             <input
@@ -154,13 +154,13 @@ export default function SetupSuperAdmin() {
               minLength={8}
               value={form.password}
               onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
+              className="input-field"
               placeholder="••••••••"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="setup-key" className="block text-sm font-medium text-ink-secondary">
+            <label htmlFor="setup-key" className="block text-sm font-medium text-ink-primary">
               Setup Key
             </label>
             <input
@@ -170,7 +170,7 @@ export default function SetupSuperAdmin() {
               autoComplete="off"
               value={form.setupKey}
               onChange={(e) => setForm((p) => ({ ...p, setupKey: e.target.value }))}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
+              className="input-field"
               placeholder="Enter one-time setup key"
             />
           </div>
@@ -178,7 +178,7 @@ export default function SetupSuperAdmin() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 rounded-xl bg-brand text-white text-sm font-semibold hover:bg-brand-hover disabled:opacity-60 transition-colors"
+            className="btn-primary w-full"
           >
             {submitting ? "Creating Super Admin..." : "Create Super Admin"}
           </button>

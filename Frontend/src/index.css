@@ -4,41 +4,48 @@
 
 @layer base {
   :root {
-    --bg-canvas: 255 255 255;
-    --bg-app: 248 250 252;
+    /* Warm ivory canvas, navy ink, single brass accent */
+    --bg-canvas: 250 249 246;
+    --bg-app: 246 245 241;
     --bg-card: 255 255 255;
-    --bg-subtle: 244 244 245;
-    --bg-muted: 245 245 245;
-    --border-subtle: 229 231 235;
-    --text-primary: 15 23 42;
-    --text-secondary: 100 116 139;
-    --text-muted: 115 115 115;
-    --brand-soft: 238 244 255;
-    --pastel-lavender: 239 233 255;
-    --pastel-mint: 223 244 236;
-    --pastel-rose: 252 232 232;
-    --pastel-amber: 254 243 199;
-    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-    --shadow-float: 0 12px 32px rgba(15, 23, 42, 0.08);
+    --bg-subtle: 241 239 234;
+    --bg-muted: 245 244 240;
+    --border-subtle: 226 223 216;
+    --text-primary: 16 27 45;
+    --text-secondary: 78 88 104;
+    --text-muted: 118 125 138;
+    --brand: 22 52 89;
+    --brand-hover: 14 36 64;
+    --brand-soft: 236 240 246;
+    --accent: 150 115 62;
+    --pastel-lavender: 240 240 245;
+    --pastel-mint: 235 243 238;
+    --pastel-rose: 248 236 234;
+    --pastel-amber: 248 241 228;
+    --shadow-card: none;
+    --shadow-float: 0 18px 40px -12px rgba(16, 27, 45, 0.18);
   }
 
   .dark {
-    --bg-canvas: 11 15 23;
-    --bg-app: 11 15 23;
-    --bg-card: 17 24 39;
-    --bg-subtle: 30 41 59;
-    --bg-muted: 24 33 47;
-    --border-subtle: 38 49 66;
-    --text-primary: 248 250 252;
-    --text-secondary: 148 163 184;
-    --text-muted: 100 116 139;
-    --brand-soft: 23 37 84;
-    --pastel-lavender: 46 38 78;
-    --pastel-mint: 20 58 45;
-    --pastel-rose: 69 26 32;
-    --pastel-amber: 69 48 16;
-    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
-    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.55);
+    --bg-canvas: 12 16 22;
+    --bg-app: 12 16 22;
+    --bg-card: 19 24 32;
+    --bg-subtle: 28 34 44;
+    --bg-muted: 23 29 38;
+    --border-subtle: 42 50 62;
+    --text-primary: 236 238 241;
+    --text-secondary: 160 167 179;
+    --text-muted: 116 124 137;
+    --brand: 74 118 178;
+    --brand-hover: 96 138 194;
+    --brand-soft: 24 36 54;
+    --accent: 198 165 110;
+    --pastel-lavender: 30 32 44;
+    --pastel-mint: 22 40 34;
+    --pastel-rose: 48 28 30;
+    --pastel-amber: 46 38 24;
+    --shadow-card: none;
+    --shadow-float: 0 18px 40px -12px rgba(0, 0, 0, 0.6);
   }
 
   html {
@@ -56,64 +63,67 @@
     font-family: Inter, system-ui, sans-serif;
     color: rgb(var(--text-primary));
     background-color: rgb(var(--bg-canvas));
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4 {
-    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: Manrope, Inter, system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   :focus-visible {
-    outline: 2px solid #0B5FFF;
+    outline: 2px solid rgb(var(--brand));
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  .btn-pill-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink-primary text-surface-canvas font-medium text-sm px-6 py-3 transition-all duration-200 hover:opacity-90 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+  /* ---- Buttons: one shape (6px radius), three weights ---- */
+  .btn-primary,
+  .btn-secondary,
+  .btn-subtle {
+    @apply inline-flex items-center justify-center gap-2 rounded-md font-semibold text-sm px-5 py-2.5 transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none;
   }
 
-  .btn-pill-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-surface-card text-ink-primary border border-surface-border font-medium text-sm px-5 py-2.5 transition-all duration-200 hover:border-ink-primary/60 hover:bg-surface-muted active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-hover;
   }
 
-  .btn-pill-soft {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-surface-subtle text-ink-primary font-medium text-sm px-5 py-2.5 transition-all duration-200 hover:bg-surface-border/70 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+  .btn-secondary {
+    @apply bg-surface-card text-ink-primary border border-surface-border hover:border-ink-primary/40;
   }
 
-  .btn-brand {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand text-white font-semibold text-sm px-4 py-2.5 transition-all duration-200 hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+  .btn-subtle {
+    @apply bg-surface-subtle text-ink-primary hover:bg-surface-border/70;
   }
 
-  .input-soft {
-    @apply w-full rounded-full bg-surface-muted border border-surface-border px-5 py-3 text-sm text-ink-primary placeholder:text-ink-secondary transition-colors focus:bg-surface-card focus:border-brand focus:outline-none;
+  /* Text link with arrow, used for tertiary actions */
+  .link-arrow {
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-hover dark:text-blue-300 transition-colors;
   }
 
-  .input-rounded {
-    @apply w-full rounded-2xl bg-surface-muted border border-surface-border px-4 py-3 text-sm text-ink-primary placeholder:text-ink-secondary transition-colors focus:bg-surface-card focus:border-brand focus:outline-none;
-  }
-
+  /* ---- Inputs: same radius as buttons ---- */
+  .input-soft,
+  .input-rounded,
   .input-field {
-    @apply w-full rounded-xl bg-surface-card border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted transition-colors focus:border-brand focus:outline-none;
+    @apply w-full rounded-md bg-surface-card border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15;
   }
 
   .saas-card {
-    @apply bg-surface-card rounded-2xl border border-surface-border shadow-card;
+    @apply bg-surface-card rounded-lg border border-surface-border;
   }
 
-  .editorial-accent {
-    @apply font-serif italic font-normal;
+  /* ---- Section template ---- */
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-accent;
   }
 
-  .gradient-border-card {
-    background: linear-gradient(135deg, #F8C8D4 0%, #F3E3D3 50%, #DCE8D5 100%);
-    padding: 2px;
-    border-radius: 1.5rem;
+  .container-page {
+    @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
   }
 
-  .dark .gradient-border-card {
-    background: linear-gradient(135deg, rgba(11, 95, 255, 0.35) 0%, rgba(139, 92, 246, 0.25) 50%, rgba(16, 185, 129, 0.25) 100%);
+  .section-y {
+    @apply py-16 sm:py-20;
   }
 }
 

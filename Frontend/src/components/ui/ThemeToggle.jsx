@@ -19,7 +19,7 @@ export default function ThemeToggle({ variant = "icon", className = "" }) {
       <div
         role="group"
         aria-label="Theme mode"
-        className={`inline-flex items-center p-0.5 rounded-full bg-surface-subtle border border-surface-border ${className}`}
+        className={`inline-flex items-center p-0.5 rounded-md bg-surface-subtle border border-surface-border ${className}`}
       >
         {MODES.map((m) => {
           const Icon = m.icon;
@@ -32,9 +32,9 @@ export default function ThemeToggle({ variant = "icon", className = "" }) {
               title={`${m.label} theme`}
               aria-label={`${m.label} theme`}
               aria-pressed={active}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
                 active
-                  ? "bg-surface-card text-ink-primary shadow-sm"
+                  ? "bg-surface-card text-ink-primary"
                   : "text-ink-secondary hover:text-ink-primary"
               }`}
             >
@@ -53,7 +53,7 @@ export default function ThemeToggle({ variant = "icon", className = "" }) {
       onClick={toggleTheme}
       title={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       aria-label={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      className={`inline-flex items-center justify-center w-9 h-9 rounded-full border border-surface-border bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle transition-colors shrink-0 ${className}`}
+      className={`inline-flex items-center justify-center w-9 h-9 rounded-md border border-surface-border bg-surface-card text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle transition-colors shrink-0 ${className}`}
     >
       {resolvedTheme === "dark" ? (
         <Sun className="w-4 h-4 text-amber-400" />

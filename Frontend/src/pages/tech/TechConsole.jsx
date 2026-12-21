@@ -185,7 +185,7 @@ export default function TechConsole() {
                             <button
                                 key={j._id}
                                 onClick={() => openJob(j._id)}
-                                className={`w-full text-left p-3.5 rounded-2xl border transition-all ${selected?._id === j._id ? "bg-brand-soft border-brand shadow-sm" : "bg-surface-card border-surface-border hover:bg-surface-subtle/70"}`}
+                                className={`w-full text-left p-3.5 rounded-2xl border transition-all ${selected?._id === j._id ? "bg-brand-soft border-brand" : "bg-surface-card border-surface-border hover:bg-surface-subtle/70"}`}
                             >
                                 <div className="flex items-center justify-between gap-2 mb-1">
                                     <span className="font-mono text-xs font-bold text-ink-primary">{j.requestId}</span>

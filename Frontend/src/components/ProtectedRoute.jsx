@@ -27,7 +27,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   if (user.requiresAgreementReacceptance) {
     return (
       <div className="min-h-screen bg-surface-app flex items-center justify-center p-4">
-        <div className="max-w-lg w-full p-6 sm:p-8 bg-surface-card rounded-2xl border border-surface-border shadow-card space-y-4">
+        <div className="max-w-lg w-full p-6 sm:p-8 bg-surface-card rounded-2xl border border-surface-border space-y-4">
           <h2 className="text-xl font-display font-bold text-ink-primary">
             Updated Customer Agreement &amp; Privacy Policy
           </h2>
@@ -54,7 +54,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
                 setAccepting(false);
               }
             }}
-            className="btn-brand w-full"
+            className="btn-primary w-full"
           >
             {accepting ? "Saving..." : "I Accept the Updated Agreement & Privacy Policy"}
           </button>

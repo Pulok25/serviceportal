@@ -112,7 +112,7 @@ export default function InvoicePreviewModal({
               <span className="font-mono font-bold text-sm sm:text-base text-ink-primary truncate">
                 {data.meta.invoiceNumber}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-soft text-brand">
+              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-brand-soft text-brand">
                 {data.meta.status} · {data.meta.paymentStatus}
               </span>
             </div>
@@ -122,7 +122,7 @@ export default function InvoicePreviewModal({
                 <button
                   type="button"
                   onClick={() => setShowEditor((v) => !v)}
-                  className={`btn-pill-outline !py-1.5 !px-3.5 !text-xs ${
+                  className={`btn-secondary !py-1.5 !px-3.5 !text-xs ${
                     showEditor ? "!border-brand !text-brand" : ""
                   }`}
                 >
@@ -133,7 +133,7 @@ export default function InvoicePreviewModal({
               <button
                 type="button"
                 onClick={triggerPrint}
-                className="btn-pill-outline !py-1.5 !px-3.5 !text-xs"
+                className="btn-secondary !py-1.5 !px-3.5 !text-xs"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Print A4
@@ -141,7 +141,7 @@ export default function InvoicePreviewModal({
               <button
                 type="button"
                 onClick={() => downloadInvoicePdf(data, `${data.meta.invoiceNumber}.pdf`)}
-                className="btn-brand !py-1.5 !px-3.5 !text-xs !rounded-full"
+                className="btn-primary !py-1.5 !px-3.5 !text-xs"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download PDF
@@ -150,7 +150,7 @@ export default function InvoicePreviewModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close invoice preview"
-                className="p-2 rounded-full border border-surface-border text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle transition-colors"
+                className="p-2 rounded-md border border-surface-border text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>

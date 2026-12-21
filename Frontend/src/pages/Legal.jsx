@@ -13,12 +13,12 @@ export default function Legal({ mode = "agreement" }) {
   if (mode === "privacy") {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-6">
-        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-5">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 space-y-5">
           <div className="border-b border-surface-border pb-4">
             <span className="font-mono text-xs text-brand font-semibold">
               Version {info?.privacyVersion || "1.0"}
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink-primary mt-1">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-ink-primary mt-1">
               GenacFix Privacy Policy
             </h1>
             <p className="text-xs text-ink-muted mt-1">
@@ -88,12 +88,12 @@ export default function Legal({ mode = "agreement" }) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-6">
-      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-5 text-sm text-ink-secondary leading-relaxed">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-6 sm:p-8 space-y-5 text-sm text-ink-secondary leading-relaxed">
         <div className="border-b border-surface-border pb-4">
           <span className="font-mono text-xs text-brand font-semibold">
             Version {info?.agreementVersion || "1.0"}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink-primary mt-1">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-ink-primary mt-1">
             GenacFix Customer Service Agreement
           </h1>
           <p className="text-xs text-ink-muted mt-1">

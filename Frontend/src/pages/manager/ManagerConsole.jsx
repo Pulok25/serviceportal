@@ -411,7 +411,7 @@ export default function ManagerConsole({
                           onClick={() => setTab(tabKey === "all" ? "" : tabKey)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                             isActive
-                              ? "bg-surface-card text-ink-primary shadow-sm border border-surface-border"
+                              ? "bg-surface-card text-ink-primary border border-surface-border"
                               : "text-ink-secondary hover:text-ink-primary"
                           }`}
                         >
@@ -461,7 +461,7 @@ export default function ManagerConsole({
                           onClick={() => open(r._id)}
                           className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-brand-soft/70 border-brand shadow-sm dark:bg-brand-soft/30"
+                              ? "bg-brand-soft/70 border-brand dark:bg-brand-soft/30"
                               : "bg-surface-card border-surface-border hover:bg-surface-subtle/70"
                           }`}
                         >

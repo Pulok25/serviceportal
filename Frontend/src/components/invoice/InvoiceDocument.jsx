@@ -26,7 +26,7 @@ export default function InvoiceDocument({ data, className = "" }) {
               />
             </div>
             <div className="min-w-0">
-              <p className="font-display font-extrabold text-lg tracking-tight text-[#152F66] leading-tight uppercase">
+              <p className="font-display font-semibold text-lg tracking-tight text-[#152F66] leading-tight uppercase">
                 {company.name}
               </p>
               <p className="text-[10px] font-medium text-[#64748B] leading-snug mt-0.5">
@@ -38,7 +38,7 @@ export default function InvoiceDocument({ data, className = "" }) {
           {/* Top-Right Navy Decorative Header */}
           <div className="relative flex-1 bg-[#152F66] text-white sm:rounded-bl-[52px] sm:rounded-br-[42px] print:rounded-bl-[52px] print:rounded-br-[42px] min-h-[116px] flex items-center justify-between pl-8 sm:pl-12 pr-0 overflow-hidden">
             <div className="relative z-10 py-6">
-              <h1 className="font-display font-extrabold text-3xl sm:text-[38px] tracking-wide uppercase leading-none text-white">
+              <h1 className="font-display font-semibold text-3xl sm:text-[38px] tracking-wide uppercase leading-none text-white">
                 INVOICE:
               </h1>
             </div>
@@ -278,10 +278,10 @@ export default function InvoiceDocument({ data, className = "" }) {
                 </div>
 
                 <div className="flex items-center justify-between gap-4 pt-1.5 border-t border-[#CBD5E1] text-[13.5px]">
-                  <span className="font-display font-extrabold uppercase tracking-wide text-[#152F66]">
+                  <span className="font-display font-semibold uppercase tracking-wide text-[#152F66]">
                     TOTAL
                   </span>
-                  <span className="tabular-nums font-extrabold text-[#152F66]">
+                  <span className="tabular-nums font-semibold text-[#152F66]">
                     {formatCurrency(financials.totalAmount)}
                   </span>
                 </div>

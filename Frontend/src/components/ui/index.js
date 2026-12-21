@@ -1,6 +1,4 @@
 export { default as BentoCard } from "./BentoCard";
-export { default as SegmentedTabs } from "./SegmentedTabs";
-export { default as GradientBorderCard } from "./GradientBorderCard";
 export { default as FaqAccordion } from "./FaqAccordion";
 export { default as ThemeToggle } from "./ThemeToggle";
 export { default as StatCard } from "./StatCard";
@@ -9,3 +7,4 @@ export { default as AlertBanner } from "./AlertBanner";
 export { default as EmptyState } from "./EmptyState";
 export { default as LoadingState } from "./LoadingState";
 export { default as DataTable } from "./DataTable";
+export { default as SectionHeader } from "./SectionHeader";

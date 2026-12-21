@@ -24,7 +24,7 @@ export default function FaqAccordion({ items, defaultOpen = 0, className = "" })
               <span className="text-sm sm:text-base font-medium text-ink-primary group-hover:text-ink-secondary transition-colors">
                 {item.q}
               </span>
-              <span className="w-7 h-7 rounded-full border border-surface-border flex items-center justify-center shrink-0 text-ink-primary group-hover:border-ink-primary transition-colors">
+              <span className="w-7 h-7 rounded-md border border-surface-border flex items-center justify-center shrink-0 text-ink-primary group-hover:border-ink-primary transition-colors">
                 {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
               </span>
             </button>

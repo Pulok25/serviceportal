@@ -285,9 +285,9 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
             key={s.key}
             type="button"
             onClick={() => setSection(s.key)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium border ${
+            className={`px-4 py-1.5 rounded-md text-xs font-medium border ${
               section === s.key
-                ? "bg-ink-primary text-white border-ink-primary"
+                ? "bg-brand text-white border-brand"
                 : "bg-surface-card text-ink-secondary border-surface-border"
             }`}
           >
@@ -317,7 +317,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
               <input type="number" placeholder="Hour Meter" value={genForm.currentHourMeter} onChange={(e) => setGenForm({ ...genForm, currentHourMeter: e.target.value })} className="input-rounded" />
               <input required placeholder="Site Location" value={genForm.location} onChange={(e) => setGenForm({ ...genForm, location: e.target.value })} className="input-rounded" />
             </div>
-            <button type="submit" className="btn-pill-primary !py-2 !px-5">Register Generator</button>
+            <button type="submit" className="btn-primary !py-2 !px-5">Register Generator</button>
           </form>
 
           <div className="grid sm:grid-cols-2 gap-3">
@@ -325,7 +325,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
               <div key={eq._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 space-y-1 text-sm">
                 <div className="flex justify-between">
                   <strong>{eq.brand} {eq.model}</strong>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-surface-subtle">{eq.currentHourMeter || 0}h</span>
+                  <span className="text-xs px-2 py-0.5 rounded-md bg-surface-subtle">{eq.currentHourMeter || 0}h</span>
                 </div>
                 <p className="text-xs text-ink-secondary">
                   Owner: {eq.ownerId?.name} · {eq.location}
@@ -349,7 +349,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
               <button
                 type="button"
                 onClick={previewDraftInvoice}
-                className="btn-pill-outline !py-1.5 !px-3.5 !text-xs"
+                className="btn-secondary !py-1.5 !px-3.5 !text-xs"
               >
                 <Eye className="w-3.5 h-3.5" />
                 Preview Draft
@@ -438,7 +438,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
                 </strong>{" "}
                 (plus applicable Head Tech / Labour / VAT on submit)
               </p>
-              <button type="submit" className="btn-pill-primary !py-2 !px-5">Create Invoice</button>
+              <button type="submit" className="btn-primary !py-2 !px-5">Create Invoice</button>
             </div>
           </form>
 
@@ -463,7 +463,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
                         setAutoPrintInvoice(false);
                         setPreviewInvoice(inv);
                       }}
-                      className="btn-pill-outline !py-1 !px-3 !text-xs"
+                      className="btn-secondary !py-1 !px-3 !text-xs"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       Preview / Edit
@@ -474,7 +474,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
                         setAutoPrintInvoice(true);
                         setPreviewInvoice(inv);
                       }}
-                      className="btn-pill-outline !py-1 !px-3 !text-xs"
+                      className="btn-secondary !py-1 !px-3 !text-xs"
                     >
                       <Printer className="w-3.5 h-3.5" />
                       Print A4
@@ -484,13 +484,13 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
                       onClick={() =>
                         downloadInvoicePdf(normalized, `${normalized.meta.invoiceNumber}.pdf`)
                       }
-                      className="btn-brand !py-1 !px-3 !text-xs !rounded-full"
+                      className="btn-primary !py-1 !px-3 !text-xs"
                     >
                       <Download className="w-3.5 h-3.5" />
                       PDF
                     </button>
                     {inv.balanceDue > 0 && inv.status !== "Void" && (
-                      <button type="button" onClick={() => recordPartialPayment(inv)} className="btn-pill-outline !py-1 !px-3 !text-xs">
+                      <button type="button" onClick={() => recordPartialPayment(inv)} className="btn-secondary !py-1 !px-3 !text-xs">
                         Record Payment
                       </button>
                     )}
@@ -536,7 +536,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
               <input required type="date" value={amcForm.endDate} onChange={(e) => setAmcForm({ ...amcForm, endDate: e.target.value })} className="input-rounded" />
               <input type="number" min={0} placeholder="Contract Amount (BDT)" value={amcForm.contractAmount} onChange={(e) => setAmcForm({ ...amcForm, contractAmount: e.target.value })} className="input-rounded" />
             </div>
-            <button type="submit" className="btn-pill-primary !py-2 !px-5">Create AMC</button>
+            <button type="submit" className="btn-primary !py-2 !px-5">Create AMC</button>
           </form>
 
           <div className="grid sm:grid-cols-2 gap-3">
@@ -546,7 +546,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
                   <p className="font-semibold text-sm">{m.equipmentId?.brand} {m.equipmentId?.model}</p>
                   <p className="text-xs text-ink-secondary">{m.checklistRef || m.maintenanceType} · Due: {new Date(m.nextServiceAt).toLocaleDateString()}</p>
                 </div>
-                <button type="button" onClick={() => completeMaintenance(m._id)} className="btn-pill-outline !py-1 !px-3 !text-xs">
+                <button type="button" onClick={() => completeMaintenance(m._id)} className="btn-secondary !py-1 !px-3 !text-xs">
                   Mark Done
                 </button>
               </div>

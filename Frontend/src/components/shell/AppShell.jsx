@@ -93,7 +93,7 @@ export default function AppShell({
     const baseCls =
       "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150";
     const activeCls =
-      "bg-brand-soft/80 text-brand dark:text-blue-300 font-semibold";
+      "bg-surface-subtle text-ink-primary font-semibold shadow-[inset_2px_0_0_rgb(var(--accent))]";
     const inactiveCls =
       "text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle/60";
 
@@ -142,10 +142,10 @@ export default function AppShell({
           <img
             src={logoImg}
             alt="GenacFix Logo"
-            className="w-7 h-7 rounded-lg object-contain bg-surface-card border border-surface-border p-0.5 shrink-0"
+            className="w-7 h-7 rounded-md object-contain bg-surface-card border border-surface-border p-0.5 shrink-0"
           />
-          <span className="font-display font-bold text-sm tracking-tight text-ink-primary whitespace-nowrap">
-            GENAC <span className="editorial-accent text-base">Fix</span>
+          <span className="font-display font-bold text-sm tracking-[0.08em] text-ink-primary whitespace-nowrap">
+            GENAC<span className="text-accent"> FIX</span>
           </span>
         </Link>
         <button
@@ -245,9 +245,9 @@ export default function AppShell({
                 type="button"
                 onClick={() => setProfileOpen((v) => !v)}
                 aria-expanded={profileOpen}
-                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full border border-surface-border bg-surface-card hover:bg-surface-subtle transition-colors"
+                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-md border border-surface-border bg-surface-card hover:bg-surface-subtle transition-colors"
               >
-                <span className="w-7 h-7 rounded-full bg-brand text-white text-xs font-bold flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded bg-brand text-white text-xs font-bold flex items-center justify-center shrink-0">
                   {initials || "U"}
                 </span>
                 <span className="hidden md:block text-xs font-semibold text-ink-primary max-w-[120px] truncate">

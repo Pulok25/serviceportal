@@ -17,7 +17,7 @@ export default function OwnerPortal() {
       roleLabel="Owner"
     >
       <Suspense fallback={<div className="flex h-64 items-center justify-center text-ink-muted">Loading Owner console…</div>}>
-        <OwnerConsole initialTab={activeTab} onTabChange={setActiveTab} />
+        <OwnerConsole initialTab={activeTab} />
       </Suspense>
     </AppShell>
   );

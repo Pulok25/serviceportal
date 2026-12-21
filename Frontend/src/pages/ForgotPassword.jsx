@@ -30,10 +30,10 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-14">
+    <div className="max-w-md mx-auto px-4 py-16 sm:py-20">
       <div className="saas-card p-6 sm:p-8 space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-display font-extrabold text-ink-primary">Forgot password</h1>
+          <h1 className="text-2xl font-display font-semibold text-ink-primary">Forgot password</h1>
           <p className="text-sm text-ink-secondary">
             Enter your registered email address and we will send you a password reset link.
           </p>
@@ -68,7 +68,7 @@ export default function ForgotPassword() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-brand w-full"
+            className="btn-primary w-full"
           >
             {submitting ? "Sending reset link..." : "Send reset link"}
           </button>

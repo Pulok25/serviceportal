@@ -167,7 +167,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-2 rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary transition-colors"
+            className="p-2 rounded-md text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -191,7 +191,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
             </div>
             <div className="flex-1 space-y-2 w-full">
               <div className="flex flex-wrap items-center gap-2">
-                <label className="btn-pill-outline !py-1.5 !px-3.5 text-xs cursor-pointer">
+                <label className="btn-secondary !py-1.5 !px-3.5 text-xs cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
                   Upload Image
                   <input type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
@@ -354,10 +354,10 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-2 border-t border-surface-border">
-            <button type="button" onClick={onClose} className="btn-pill-outline !py-2 !px-5">
+            <button type="button" onClick={onClose} className="btn-secondary !py-2 !px-5">
               Cancel
             </button>
-            <button type="submit" disabled={busy} className="btn-pill-primary !py-2 !px-6">
+            <button type="submit" disabled={busy} className="btn-primary !py-2 !px-6">
               {busy ? "Saving..." : isEdit ? "Save Changes" : "Create Product"}
             </button>
           </div>
