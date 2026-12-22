@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, PhoneCall, LogOut, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import ThemeToggle from "./ui/ThemeToggle";
@@ -9,6 +9,7 @@ import logoImg from "../../Assets/logo.jpg";
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   async function handleLogout() {
@@ -159,7 +160,8 @@ export default function Layout({ children }) {
         )}
       </header>
 
-      <main className="flex-1">{children || <Outlet />}</main>
+      {/* Opacity only: a transform here would trap fixed-position dialogs */}
+      <main key={pathname} className="flex-1 fade-in">{children || <Outlet />}</main>
 
       <footer className="bg-brand-navy text-white/70 mt-24 dark:bg-surface-card dark:border-t dark:border-surface-border">
         <div className="container-page py-14 grid grid-cols-2 md:grid-cols-12 gap-10">
@@ -209,7 +211,7 @@ export default function Layout({ children }) {
             },
           ].map((col) => (
             <div key={col.title} className="md:col-span-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45 mb-4">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45 mb-4">
                 {col.title}
               </h3>
               <ul className="space-y-2.5 text-sm">

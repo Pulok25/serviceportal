@@ -35,7 +35,7 @@ export default function Emergency() {
   return (
     <div className="container-page section-y">
       <div className="max-w-3xl">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-red-700 dark:text-red-400 mb-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-700 dark:text-red-400 mb-3">
           Emergency technical support
         </p>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-tight text-ink-primary">

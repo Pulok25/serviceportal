@@ -13,8 +13,8 @@ export default function SectionHeader({
 }) {
   const sizes =
     Tag === "h1"
-      ? "text-3xl sm:text-4xl"
-      : "text-2xl sm:text-3xl";
+      ? "text-4xl sm:text-5xl"
+      : "text-3xl sm:text-4xl";
   return (
     <div
       className={`mb-10 max-w-2xl ${align === "center" ? "mx-auto text-center" : ""} ${className}`}
@@ -24,7 +24,7 @@ export default function SectionHeader({
         {title}
       </Tag>
       {description && (
-        <p className="mt-3 text-sm sm:text-base text-ink-secondary leading-relaxed">{description}</p>
+        <p className="mt-4 text-base sm:text-lg text-ink-secondary leading-relaxed">{description}</p>
       )}
       {children}
     </div>

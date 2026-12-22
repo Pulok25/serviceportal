@@ -15,6 +15,10 @@ const STATUS_STYLES = {
     "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70",
   "In Progress":
     "bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800/70",
+  "Waiting for Parts":
+    "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800/70",
+  Reviewed:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70",
   Pending:
     "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800/70",
   Completed:
@@ -34,7 +38,7 @@ export default function StatusBadge({ status, size = "md" }) {
     STATUS_STYLES[status] ||
     "bg-surface-subtle text-ink-secondary border-surface-border dark:bg-surface-subtle dark:text-ink-secondary dark:border-surface-border";
   const sizeCls =
-    size === "sm" ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-0.5 text-xs";
+    size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-0.5 text-xs";
   return (
     <span
       className={`inline-flex items-center rounded font-medium border whitespace-nowrap ${sizeCls} ${cls}`}

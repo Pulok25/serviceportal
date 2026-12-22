@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, MessageCircle, PhoneCall } from "lucide-react";
 import { api } from "../api/client";
@@ -6,7 +7,8 @@ import { useAuth } from "../context/AuthContext";
 import { bookingPath } from "../utils/routes";
 import { FaqAccordion } from "../components/ui";
 import SectionHeader from "../components/ui/SectionHeader";
-import fieldWorkImg from "../../Assets/TechnicianWork.jpeg";
+import heroImg from "../../Assets/Hero.webp";
+import Reveal, { EASE } from "../components/ui/Reveal";
 import categoryAcImg from "../../Assets/category-ac.jpg";
 import categoryGeneratorImg from "../../Assets/category-generator.jpg";
 
@@ -15,6 +17,7 @@ const CATEGORIES = [
     key: "AC",
     label: "Climate systems",
     title: "Air Conditioning",
+    linkLabel: "View AC services",
     text: "Installation, servicing and fault repair for residential and commercial systems.",
     types: ["Split", "Inverter", "Cassette", "VRF"],
     img: categoryAcImg,
@@ -24,12 +27,18 @@ const CATEGORIES = [
     key: "Generator",
     label: "Power systems",
     title: "Power Generators",
+    linkLabel: "View generator services",
     text: "Preventive maintenance, diagnostics, overhaul and load testing for standby power.",
     types: ["Diesel", "Gas", "ATS"],
     img: categoryGeneratorImg,
     alt: "Industrial standby power generator",
   },
 ];
+
+const rise = {
+  hidden: { opacity: 0, y: 30 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
+};
 
 export default function Home() {
   const { user } = useAuth();
@@ -90,52 +99,62 @@ export default function Home() {
   return (
     <div className="bg-surface-canvas text-ink-primary">
       {/* Hero */}
-      <section className="border-b border-surface-border">
-        <div className="container-page py-14 sm:py-20 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-7 space-y-7">
-            <p className="eyebrow">AC &amp; Generator Engineering · Dhaka</p>
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.15] text-ink-primary max-w-xl">
+      <section className="relative overflow-hidden bg-brand-navy">
+        <div className="relative h-[46vh] min-h-[280px] lg:absolute lg:inset-0 lg:h-auto overflow-hidden">
+          <img
+            src={heroImg}
+            alt="GenacFix technician servicing an AC unit beside a standby generator"
+            fetchpriority="high"
+            className="hero-zoom w-full h-full object-cover object-[78%_center] lg:object-center"
+          />
+          {/* Single scrim so the headline stays readable over the photo */}
+          <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-brand-navy/95 via-brand-navy/60 to-brand-navy/0" />
+        </div>
+
+        <div className="relative container-page py-10 lg:py-0 lg:min-h-[max(640px,calc(100vh-4rem))] flex items-center">
+          <motion.div
+            className="max-w-2xl space-y-7"
+            initial="hidden"
+            animate="show"
+            variants={{ show: { transition: { staggerChildren: 0.12 } } }}
+          >
+            <motion.p variants={rise} className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#d8b77e]">
+              AC &amp; Generator Engineering · Dhaka
+            </motion.p>
+            <motion.h1 variants={rise} className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-semibold leading-[1.08] text-white">
               Service you can verify, from diagnosis to invoice.
-            </h1>
-            <p className="text-base sm:text-lg text-ink-secondary leading-relaxed max-w-xl">
+            </motion.h1>
+            <motion.p variants={rise} className="text-lg sm:text-xl text-white/80 leading-relaxed max-w-xl">
               Fixed visit fees, written diagnosis reports and original parts recorded by serial
-              number — tracked in one portal for homes, offices and facilities.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link to={bookingPath(user)} className="btn-primary">
+              number, tracked in one portal for homes, offices and facilities.
+            </motion.p>
+            <motion.div variants={rise} className="flex flex-col sm:flex-row gap-3">
+              <Link to={bookingPath(user)} className="group btn-primary !bg-white !text-brand-navy hover:!bg-white/90 !text-base !px-7 !py-3.5">
                 Book a Service
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <Link to="/services" className="btn-secondary">
+              <Link to="/services" className="btn-secondary !bg-transparent !text-white !border-white/40 hover:!border-white !text-base !px-7 !py-3.5">
                 View Services &amp; Pricing
               </Link>
-            </div>
-
-            <dl className="grid grid-cols-3 border-t border-surface-border pt-6 max-w-xl">
-              {facts.map((f, i) => (
-                <div key={f.label} className={i > 0 ? "pl-4 sm:pl-6 border-l border-surface-border" : ""}>
-                  <dt className="text-[11px] sm:text-xs text-ink-muted">{f.label}</dt>
-                  <dd className="mt-1 font-display text-base sm:text-xl font-semibold tabular-nums">
-                    {f.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <figure className="lg:col-span-5">
-            <div className="overflow-hidden rounded-lg border border-surface-border aspect-[4/3] lg:aspect-[4/5] bg-surface-subtle">
-              <img
-                src={fieldWorkImg}
-                alt="GenacFix technician replacing a fuel filter on a diesel generator"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <figcaption className="mt-3 text-xs text-ink-muted">
-              Generator filter service by a GenacFix field technician.
-            </figcaption>
-          </figure>
+            </motion.div>
+          </motion.div>
         </div>
+      </section>
+
+      {/* Key facts */}
+      <section className="border-b border-surface-border bg-surface-card">
+        <dl className="container-page py-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {facts.map((f, i) => (
+            <Reveal
+              key={f.label}
+              delay={i * 0.1}
+              className={i > 0 ? "sm:pl-8 sm:border-l border-surface-border" : ""}
+            >
+              <dt className="text-sm text-ink-muted">{f.label}</dt>
+              <dd className="mt-1 font-display text-2xl sm:text-3xl font-semibold tabular-nums">{f.value}</dd>
+            </Reveal>
+          ))}
+        </dl>
       </section>
 
       {/* Categories */}
@@ -147,17 +166,15 @@ export default function Home() {
             description="Each category has its own manager and qualified technicians, so your equipment is handled by people who work on it every day."
           />
           <div className="grid md:grid-cols-2 gap-6">
-            {CATEGORIES.map((c) => (
-              <article
-                key={c.key}
-                className="group bg-surface-card border border-surface-border rounded-lg overflow-hidden flex flex-col"
-              >
+            {CATEGORIES.map((c, i) => (
+              <Reveal key={c.key} delay={i * 0.12} className="h-full">
+              <article className="group h-full card-lift bg-surface-card border border-surface-border rounded-lg overflow-hidden flex flex-col">
                 <div className="aspect-[16/9] overflow-hidden bg-surface-subtle">
                   <img
                     src={c.img}
                     alt={c.alt}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
                   />
                 </div>
                 <div className="p-6 sm:p-7 flex flex-col flex-1">
@@ -167,12 +184,13 @@ export default function Home() {
                   <p className="mt-4 text-xs text-ink-muted">{c.types.join(" · ")}</p>
                   <div className="mt-6 pt-5 border-t border-surface-border">
                     <Link to={`/services?tab=${c.key}`} className="link-arrow">
-                      View {c.title.toLowerCase()} services
+                      {c.linkLabel}
                       <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
                 </div>
               </article>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -188,7 +206,9 @@ export default function Home() {
           />
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 border-t border-surface-border">
             {steps.map((step, idx) => (
-              <li
+              <Reveal
+                as="li"
+                delay={idx * 0.1}
                 key={step.title}
                 className="pt-6 pb-2 sm:pr-6 lg:pl-6 lg:first:pl-0 lg:border-l lg:first:border-l-0 border-surface-border"
               >
@@ -197,7 +217,7 @@ export default function Home() {
                 </span>
                 <h3 className="mt-3 text-base font-semibold">{step.title}</h3>
                 <p className="mt-2 text-sm text-ink-secondary leading-relaxed">{step.text}</p>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </div>
@@ -225,7 +245,7 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="container-page">
+      <Reveal as="section" className="container-page">
         <div className="rounded-lg bg-brand-navy dark:bg-surface-card dark:border dark:border-surface-border px-6 py-10 sm:px-12 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-xl">
             <h2 className="text-2xl sm:text-3xl font-semibold text-white">
@@ -260,7 +280,7 @@ export default function Home() {
             )}
           </div>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

@@ -24,6 +24,7 @@ import InventoryPanel from "../../components/portal/InventoryPanel";
 import ProcurementPanel from "../../components/portal/ProcurementPanel";
 import BusinessOpsPanel from "../../components/portal/BusinessOpsPanel";
 import TechnicianAvatar from "../../components/portal/TechnicianAvatar";
+import JobAttachmentsPanel from "../../components/portal/JobAttachmentsPanel";
 import BentoCard from "../../components/ui/BentoCard";
 import StatCard from "../../components/ui/StatCard";
 
@@ -364,9 +365,9 @@ export default function ManagerConsole({
                       <div key={technician._id} className="flex items-center justify-between gap-3 rounded-xl border border-surface-border p-2.5">
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-ink-primary truncate">{technician.name}</p>
-                          <p className="text-[10px] text-ink-muted">{technician.techAvailability}</p>
+                          <p className="text-xs text-ink-muted">{technician.techAvailability}</p>
                         </div>
-                        <div className="text-right text-[10px] text-ink-secondary whitespace-nowrap">
+                        <div className="text-right text-xs text-ink-secondary whitespace-nowrap">
                           <span className="font-semibold text-ink-primary">{technician.counts.active}</span> active ·{" "}
                           <span className="font-semibold text-ink-primary">{technician.counts.completed}</span> done
                         </div>
@@ -476,13 +477,13 @@ export default function ManagerConsole({
                               {r.category} · {r.serviceType?.replace("_", " ")}
                             </span>
                             {r.bookingType === "emergency" && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-2 py-0.5 rounded-md border border-red-200 dark:border-red-900/60">
+                              <span className="inline-flex items-center gap-1 text-xs font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-2 py-0.5 rounded-md border border-red-200 dark:border-red-900/60">
                                 <ShieldAlert className="w-3 h-3" />
                                 EMERGENCY
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-ink-muted mt-2 pt-2 border-t border-surface-border/50">
+                          <div className="flex items-center justify-between text-xs text-ink-muted mt-2 pt-2 border-t border-surface-border/50">
                             <span>
                               {r.customerId?.name || "Customer"}
                             </span>
@@ -638,7 +639,7 @@ export default function ManagerConsole({
                         </h4>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[11px] font-medium text-ink-secondary mb-1">
+                            <label className="block text-xs font-medium text-ink-secondary mb-1">
                               Scheduled time
                             </label>
                             <input
@@ -649,7 +650,7 @@ export default function ManagerConsole({
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] font-medium text-ink-secondary mb-1">
+                            <label className="block text-xs font-medium text-ink-secondary mb-1">
                               Est. duration (mins)
                             </label>
                             <input
@@ -684,7 +685,7 @@ export default function ManagerConsole({
                             Approve Request
                           </button>
                           {payStatus !== "verified" && (
-                            <p className="text-[10px] text-amber-600 dark:text-amber-400">
+                            <p className="text-xs text-amber-600 dark:text-amber-400">
                               * Approval requires visit fee verification first.
                             </p>
                           )}
@@ -744,7 +745,7 @@ export default function ManagerConsole({
                                 <div className="font-semibold text-ink-primary truncate">
                                   {chosen.name}
                                 </div>
-                                <div className="text-[11px] text-ink-secondary truncate">
+                                <div className="text-xs text-ink-secondary truncate">
                                   {chosen.techAvailability} · {(chosen.techQualifications || []).join(", ")}
                                 </div>
                               </div>
@@ -838,7 +839,7 @@ export default function ManagerConsole({
                         </button>
 
                         <div>
-                          <label className="block text-[11px] font-medium text-ink-secondary mb-1">
+                          <label className="block text-xs font-medium text-ink-secondary mb-1">
                             Labour Charge (BDT)
                           </label>
                           <input

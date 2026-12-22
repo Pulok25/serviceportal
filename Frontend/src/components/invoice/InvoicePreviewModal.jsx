@@ -112,7 +112,7 @@ export default function InvoicePreviewModal({
               <span className="font-mono font-bold text-sm sm:text-base text-ink-primary truncate">
                 {data.meta.invoiceNumber}
               </span>
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-brand-soft text-brand">
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-brand-soft text-brand">
                 {data.meta.status} · {data.meta.paymentStatus}
               </span>
             </div>
@@ -168,7 +168,7 @@ export default function InvoicePreviewModal({
                     <button
                       type="button"
                       onClick={() => setOverrides({})}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
                     >
                       <RotateCcw className="w-3 h-3" />
                       Reset
@@ -177,7 +177,7 @@ export default function InvoicePreviewModal({
 
                   <div className="grid grid-cols-2 gap-2">
                     <label className="space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Customer Name</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Customer Name</span>
                       <input
                         value={data.customer.name}
                         onChange={(e) => setOverrides((p) => ({ ...p, customerName: e.target.value }))}
@@ -185,7 +185,7 @@ export default function InvoicePreviewModal({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Customer Phone</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Customer Phone</span>
                       <input
                         value={data.customer.phone}
                         onChange={(e) => setOverrides((p) => ({ ...p, customerPhone: e.target.value }))}
@@ -193,7 +193,7 @@ export default function InvoicePreviewModal({
                       />
                     </label>
                     <label className="col-span-2 space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Customer Address</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Customer Address</span>
                       <input
                         value={data.customer.address}
                         onChange={(e) => setOverrides((p) => ({ ...p, customerAddress: e.target.value }))}
@@ -204,7 +204,7 @@ export default function InvoicePreviewModal({
 
                   <div className="grid grid-cols-2 gap-2">
                     <label className="space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Discount (%)</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Discount (%)</span>
                       <input
                         type="number"
                         min={0}
@@ -222,7 +222,7 @@ export default function InvoicePreviewModal({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Tax / VAT (%)</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Tax / VAT (%)</span>
                       <input
                         type="number"
                         min={0}
@@ -239,13 +239,13 @@ export default function InvoicePreviewModal({
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold text-ink-secondary uppercase tracking-wide">
+                      <span className="text-xs font-semibold text-ink-secondary uppercase tracking-wide">
                         Line Items ({activeLineItems.length})
                       </span>
                       <button
                         type="button"
                         onClick={addLineItem}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                       >
                         <Plus className="w-3 h-3" />
                         Add Item
@@ -302,7 +302,7 @@ export default function InvoicePreviewModal({
 
                   <div className="grid grid-cols-2 gap-2">
                     <label className="space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Signatory Name</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Signatory Name</span>
                       <input
                         value={data.signature.name}
                         onChange={(e) => setOverrides((p) => ({ ...p, signatoryName: e.target.value }))}
@@ -310,7 +310,7 @@ export default function InvoicePreviewModal({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Signatory Title</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Signatory Title</span>
                       <input
                         value={data.signature.title}
                         onChange={(e) => setOverrides((p) => ({ ...p, signatoryTitle: e.target.value }))}
@@ -318,7 +318,7 @@ export default function InvoicePreviewModal({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Company Phone</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Company Phone</span>
                       <input
                         value={data.company.phone}
                         onChange={(e) => setOverrides((p) => ({ ...p, companyPhone: e.target.value }))}
@@ -326,7 +326,7 @@ export default function InvoicePreviewModal({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Company Email</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Company Email</span>
                       <input
                         value={data.company.email}
                         onChange={(e) => setOverrides((p) => ({ ...p, companyEmail: e.target.value }))}
@@ -334,7 +334,7 @@ export default function InvoicePreviewModal({
                       />
                     </label>
                     <label className="col-span-2 space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">Company Website</span>
+                      <span className="text-xs font-semibold text-ink-secondary">Company Website</span>
                       <input
                         value={data.company.website}
                         onChange={(e) => setOverrides((p) => ({ ...p, companyWebsite: e.target.value }))}
@@ -342,7 +342,7 @@ export default function InvoicePreviewModal({
                       />
                     </label>
                     <label className="col-span-2 space-y-1">
-                      <span className="text-[11px] font-semibold text-ink-secondary">
+                      <span className="text-xs font-semibold text-ink-secondary">
                         Terms &amp; Conditions (one per line)
                       </span>
                       <textarea

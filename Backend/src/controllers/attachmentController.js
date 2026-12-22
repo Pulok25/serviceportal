@@ -18,6 +18,9 @@ import { AppError } from "../utils/errors.js";
 
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB (video limit)
 
+// Job states in which the assigned technician may still add or remove evidence
+const EDITABLE_STATUSES = ["Assigned", "Inspecting", "Inspection Report Submitted", "In Progress"];
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -118,7 +121,7 @@ export const uploadJobAttachments = asyncHandler(async (req, res) => {
     throw new AppError("Forbidden: only the assigned technician can upload job attachments", 403);
   }
 
-  if (!["Assigned", "Inspecting", "Inspection Report Submitted", "In Progress"].includes(sr.status)) {
+  if (!EDITABLE_STATUSES.includes(sr.status)) {
     throw new AppError(
       "Attachments can only be uploaded while the job is Assigned, Inspecting, or In Progress",
       400
@@ -150,7 +153,7 @@ export const uploadJobAttachments = asyncHandler(async (req, res) => {
     {
       _id: sr._id,
       assignedTechnicianId: req.user._id,
-      status: { $in: ["Assigned", "Inspecting", "In Progress"] },
+      status: { $in: EDITABLE_STATUSES },
       attachmentQuotaInitialized: true,
       attachmentCount: { $lte: MAX_ATTACHMENTS_PER_JOB - batchCount },
       attachmentTotalBytes: { $lte: MAX_ATTACHMENT_BYTES_PER_JOB - batchBytes },
@@ -347,7 +350,7 @@ export const deleteJobAttachment = asyncHandler(async (req, res) => {
 
   if (
     isAssignedTech &&
-    !["Assigned", "Inspecting", "Inspection Report Submitted", "In Progress"].includes(sr.status)
+    !EDITABLE_STATUSES.includes(sr.status)
   ) {
     throw new AppError("Cannot delete attachments after job completion", 400);
   }

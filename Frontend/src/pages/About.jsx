@@ -1,5 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
 import { SectionHeader } from "../components/ui";
+import Reveal from "../components/ui/Reveal";
 import teamInstallImg from "../../Assets/team-installation.jpg";
 import techMachineryImg from "../../Assets/tech-machinery.jpg";
 import teamBriefingImg from "../../Assets/team-briefing.jpg";
@@ -69,8 +70,8 @@ export default function About() {
       <section>
         <SectionHeader eyebrow="In the field" title="Our engineering team at work" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {PHOTOS.map((item) => (
-            <figure key={item.caption}>
+          {PHOTOS.map((item, i) => (
+            <Reveal as="figure" delay={i * 0.1} key={item.caption}>
               <div className="overflow-hidden rounded-lg border border-surface-border aspect-[4/3] bg-surface-subtle">
                 <img
                   src={item.img}
@@ -81,7 +82,7 @@ export default function About() {
                 />
               </div>
               <figcaption className="mt-3 text-xs text-ink-muted">{item.caption}</figcaption>
-            </figure>
+            </Reveal>
           ))}
         </div>
       </section>

@@ -27,12 +27,12 @@ export default function StatCard({
       className={`bg-surface-card rounded-lg border border-surface-border p-4 sm:p-5 flex items-start justify-between gap-2 sm:gap-3 ${className}`}
     >
       <div className="min-w-0">
-        <p className="text-[11px] sm:text-xs font-medium text-ink-secondary leading-tight sm:truncate">{label}</p>
+        <p className="text-xs sm:text-xs font-medium text-ink-secondary leading-tight sm:truncate">{label}</p>
         <p className={`text-lg sm:text-2xl font-display font-semibold tabular-nums mt-1 sm:mt-1.5 ${valueTone}`}>
           {value}
         </p>
         {subtext && (
-          <p className="text-[10px] sm:text-xs text-ink-muted mt-1 leading-tight sm:truncate">{subtext}</p>
+          <p className="text-xs sm:text-xs text-ink-muted mt-1 leading-tight sm:truncate">{subtext}</p>
         )}
       </div>
       {Icon && (

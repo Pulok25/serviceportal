@@ -9,6 +9,7 @@ import connectDB from "./config/db.js";
 import apiRouter from "./src/router/index.js";
 import { verifyEmailTransporter } from "./src/services/emailService.js";
 import { errorHandler } from "./src/utils/errors.js";
+import { describeStorageMode } from "./src/services/storageService.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -68,6 +69,7 @@ async function startServer() {
   server = app.listen(port, host, () => {
     const bootMs = Date.now() - startTime;
     console.log(`GenacFix API running on http://${host}:${port} (${bootMs}ms)`);
+    console.log(`Attachment storage: ${describeStorageMode()}`);
     verifyEmailTransporter().catch(() => {});
   });
 }

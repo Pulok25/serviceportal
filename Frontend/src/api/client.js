@@ -32,8 +32,9 @@ function cacheGenerationEntry(generation) {
 }
 
 function shouldBypassCache(path) {
-  // Session identity must always be fresh.
-  return path.startsWith("/api/auth/me");
+  // Session identity must always be fresh. Job records and their evidence are changed
+  // by other users (technician, manager, customer), so they are never served stale.
+  return path.startsWith("/api/auth/me") || path.startsWith("/api/bookings");
 }
 
 function isMutationMethod(method) {
@@ -47,6 +48,8 @@ function isMutationMethod(method) {
  */
 export function clearApiCache() {
   currentCacheGeneration += 1;
+  // Requests already in flight started before this change; do not share them.
+  inFlightRequests.clear();
   // Old-generation entries will be filtered out on the next cache read.
 }
 
@@ -105,6 +108,8 @@ export async function api(path, { method = "GET", body, headers = {}, signal } =
     return sharedPromise;
   }
 
+  const startedInGeneration = currentCacheGeneration;
+
   const execute = async () => {
     const res = await fetch(url, {
       method: normalizedMethod,
@@ -135,7 +140,7 @@ export async function api(path, { method = "GET", body, headers = {}, signal } =
     if (isMutationMethod(normalizedMethod)) {
       clearApiCache();
     } else if (canUseCache && data && typeof data === "object") {
-      responseCache.set(cacheKey, { value: data, expiry: Date.now() + ttl, generation: currentCacheGeneration });
+      responseCache.set(cacheKey, { value: data, expiry: Date.now() + ttl, generation: startedInGeneration });
     }
 
     return data;
@@ -143,11 +148,12 @@ export async function api(path, { method = "GET", body, headers = {}, signal } =
 
   let promise = execute();
   if (canUseCache) {
-    inFlightRequests.set(cacheKey, promise);
-    promise = promise.finally(() => {
-      // Only remove the same promise (defensive).
-      if (inFlightRequests.get(cacheKey) === promise) inFlightRequests.delete(cacheKey);
+    // Store and compare the same promise object, so the entry is removed once settled.
+    const tracked = promise.finally(() => {
+      if (inFlightRequests.get(cacheKey) === tracked) inFlightRequests.delete(cacheKey);
     });
+    inFlightRequests.set(cacheKey, tracked);
+    promise = tracked;
   }
 
   if (signal) {

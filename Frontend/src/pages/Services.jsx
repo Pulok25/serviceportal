@@ -57,7 +57,7 @@ function GeneratorServiceCard({ service }) {
   const { title, description, image, imageAlt, Icon } = service;
 
   return (
-    <article className="bg-surface-card border border-surface-border rounded-lg overflow-hidden flex flex-col sm:flex-row">
+    <article className="card-lift bg-surface-card border border-surface-border rounded-lg overflow-hidden flex flex-col sm:flex-row">
       <div className="sm:w-2/5 aspect-[16/10] sm:aspect-auto bg-surface-subtle overflow-hidden">
         <img src={image} alt={imageAlt} loading="lazy" className="w-full h-full object-cover" />
       </div>
@@ -156,7 +156,7 @@ export default function Services() {
           </Link>
         </div>
 
-        <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-2.5 bg-surface-muted text-[11px] font-semibold uppercase tracking-wider text-ink-muted border-b border-surface-border">
+        <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-2.5 bg-surface-muted text-xs font-semibold uppercase tracking-wider text-ink-muted border-b border-surface-border">
           <span className="col-span-4">Service</span>
           <span className="col-span-5">Scope</span>
           <span className="col-span-3 text-right">Indicative price</span>

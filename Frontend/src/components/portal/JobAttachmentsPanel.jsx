@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Download, ExternalLink, FileText, Image, Play } from "lucide-react";
-import { api } from "../../api/client";
+import { Download, ExternalLink, FileText, Image, ImageOff, Play } from "lucide-react";
+import { api, clearApiCache } from "../../api/client";
 
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -36,6 +36,15 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function UnavailableMedia() {
+  return (
+    <div className="flex h-36 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-surface-border bg-surface-subtle px-3 text-center text-xs text-ink-secondary">
+      <ImageOff className="w-5 h-5" />
+      <span>File could not be loaded. It may be missing from storage.</span>
+    </div>
+  );
+}
+
 function StageSection({
   bookingId,
   stage,
@@ -51,6 +60,8 @@ function StageSection({
   const [savingNote, setSavingNote] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [broken, setBroken] = useState({});
+  const markBroken = (id) => setBroken((prev) => ({ ...prev, [id]: true }));
 
   function handleUpload(fileList, kind) {
     const files = Array.from(fileList || []);
@@ -97,6 +108,7 @@ function StageSection({
       try {
         const data = JSON.parse(xhr.responseText || "{}");
         if (xhr.status >= 200 && xhr.status < 300) {
+          clearApiCache(); // this upload bypasses api(), so drop stale cached reads
           setSuccess(`Uploaded ${files.length} ${kind} file(s) to ${meta.title}.`);
           if (onRefresh) await onRefresh();
         } else {
@@ -136,6 +148,7 @@ function StageSection({
   }
 
   async function handleDelete(attId) {
+    if (!window.confirm("Remove this file? This cannot be undone.")) return;
     setError("");
     setSuccess("");
     try {
@@ -198,7 +211,7 @@ function StageSection({
           <div className="grid sm:grid-cols-3 gap-2 pt-1">
             <label className="block text-xs font-medium text-ink-secondary bg-surface-card border border-surface-border rounded-xl p-2.5 cursor-pointer hover:bg-surface-subtle">
               <span className="block font-semibold text-ink-primary">Images (multi)</span>
-              <span className="block text-[11px] text-ink-muted">JPG, PNG, WebP · max 10MB</span>
+              <span className="block text-xs text-ink-muted">JPG, PNG, WebP · max 10MB</span>
               <input
                 type="file"
                 multiple
@@ -208,13 +221,13 @@ function StageSection({
                   handleUpload(e.target.files, "image");
                   e.target.value = "";
                 }}
-                className="mt-1.5 block w-full text-[11px]"
+                className="mt-1.5 block w-full text-xs"
               />
             </label>
 
             <label className="block text-xs font-medium text-ink-secondary bg-surface-card border border-surface-border rounded-xl p-2.5 cursor-pointer hover:bg-surface-subtle">
               <span className="block font-semibold text-ink-primary">Video</span>
-              <span className="block text-[11px] text-ink-muted">MP4, WebM, MOV · max 50MB</span>
+              <span className="block text-xs text-ink-muted">MP4, WebM, MOV · max 50MB</span>
               <input
                 type="file"
                 accept={ACCEPT_BY_KIND.video}
@@ -223,13 +236,13 @@ function StageSection({
                   handleUpload(e.target.files, "video");
                   e.target.value = "";
                 }}
-                className="mt-1.5 block w-full text-[11px]"
+                className="mt-1.5 block w-full text-xs"
               />
             </label>
 
             <label className="block text-xs font-medium text-ink-secondary bg-surface-card border border-surface-border rounded-xl p-2.5 cursor-pointer hover:bg-surface-subtle">
               <span className="block font-semibold text-ink-primary">PDF / Document</span>
-              <span className="block text-[11px] text-ink-muted">PDF · max 15MB</span>
+              <span className="block text-xs text-ink-muted">PDF · max 15MB</span>
               <input
                 type="file"
                 accept={ACCEPT_BY_KIND.document}
@@ -238,14 +251,14 @@ function StageSection({
                   handleUpload(e.target.files, "document");
                   e.target.value = "";
                 }}
-                className="mt-1.5 block w-full text-[11px]"
+                className="mt-1.5 block w-full text-xs"
               />
             </label>
           </div>
 
           {progress !== null && (
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-ink-secondary">
+              <div className="flex justify-between text-xs text-ink-secondary">
                 <span>Uploading...</span>
                 <span>{progress}%</span>
               </div>
@@ -268,7 +281,7 @@ function StageSection({
       )}
 
       {stageAttachments.length > 0 && (
-        <div className="grid sm:grid-cols-2 gap-3 pt-1">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3 pt-1">
           {stageAttachments.map((att) => {
             const url = `${API_BASE}${att.contentUrl}`;
             const downloadUrl = `${url}${url.includes("?") ? "&" : "?"}download=1`;
@@ -277,7 +290,8 @@ function StageSection({
                 key={att.id}
                 className="rounded-xl border border-surface-border bg-surface-card p-2.5 space-y-2 min-w-0"
               >
-                {att.category === "image" && (
+                {broken[att.id] && <UnavailableMedia />}
+                {att.category === "image" && !broken[att.id] && (
                   <a
                     href={url}
                     target="_blank"
@@ -290,19 +304,21 @@ function StageSection({
                       alt={att.originalFilename}
                       className="w-full h-36 object-cover group-hover:opacity-90 transition-opacity"
                       loading="lazy"
+                      onError={() => markBroken(att.id)}
                     />
                   </a>
                 )}
-                {att.category === "video" && (
+                {att.category === "video" && !broken[att.id] && (
                   <div className="relative">
                     <video
                       src={url}
                       controls
                       preload="metadata"
+                      onError={() => markBroken(att.id)}
                       className="w-full h-36 rounded-lg bg-black"
                       aria-label={att.originalFilename}
                     />
-                    <span className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-semibold text-white">
+                    <span className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-xs font-semibold text-white">
                       <Play className="w-3 h-3" />
                       Video
                     </span>
@@ -321,19 +337,19 @@ function StageSection({
                 )}
 
                 <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2 text-[11px] text-ink-muted">
+                  <div className="flex items-start justify-between gap-2 text-xs text-ink-muted">
                     <span className="truncate" title={att.originalFilename}>
                       {att.originalFilename}
                     </span>
                     <span className="shrink-0">{formatBytes(att.sizeBytes)}</span>
                   </div>
-                  <div className="flex items-center justify-end gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2">
                     {canPreview && (
                       <a
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2 py-1 text-[11px] font-semibold text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+                        className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2 py-1 text-xs font-semibold text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
                       >
                         {att.category === "image" ? <Image className="w-3 h-3" /> : <ExternalLink className="w-3 h-3" />}
                         Preview
@@ -342,7 +358,7 @@ function StageSection({
                     <a
                       href={downloadUrl}
                       download={att.originalFilename}
-                      className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2 py-1 text-[11px] font-semibold text-brand hover:bg-brand-soft"
+                      className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2 py-1 text-xs font-semibold text-brand hover:bg-brand-soft"
                     >
                       <Download className="w-3 h-3" />
                       Download
@@ -351,7 +367,7 @@ function StageSection({
                       <button
                         type="button"
                         onClick={() => handleDelete(att.id)}
-                        className="text-rose-600 dark:text-rose-400 hover:underline font-semibold shrink-0 text-[11px]"
+                        className="text-rose-600 dark:text-rose-400 hover:underline font-semibold shrink-0 text-xs"
                       >
                         Remove
                       </button>
@@ -376,11 +392,12 @@ export default function JobAttachmentsPanel({
   onRefresh,
 }) {
   return (
-    <div className="space-y-3 border-t border-surface-border pt-4">
+    <div id="job-evidence" className="space-y-3 border-t border-surface-border pt-4">
       <h3 className="text-sm font-bold text-ink-primary">
         Before &amp; After Inspection Evidence
       </h3>
       <StageSection
+        key={`before-${bookingId}`}
         bookingId={bookingId}
         stage="before_inspection"
         canEdit={canEdit}
@@ -389,6 +406,7 @@ export default function JobAttachmentsPanel({
         onRefresh={onRefresh}
       />
       <StageSection
+        key={`after-${bookingId}`}
         bookingId={bookingId}
         stage="after_repair"
         canEdit={canEdit}

@@ -72,7 +72,7 @@ export default function BookingList() {
                     </span>
                     <StatusBadge status={r.status} />
                     {r.bookingType === "emergency" && (
-                      <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900/60">
+                      <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900/60">
                         Emergency
                       </span>
                     )}

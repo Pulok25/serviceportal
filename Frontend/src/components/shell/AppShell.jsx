@@ -162,7 +162,7 @@ export default function AppShell({
         {navGroups.map((group, idx) => (
           <div key={group.label || idx} className="space-y-0.5">
             {group.label && (
-              <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+              <p className="px-3 pb-1.5 text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 {group.label}
               </p>
             )}
@@ -223,7 +223,7 @@ export default function AppShell({
                     {title}
                   </h1>
                 )}
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-surface-subtle text-ink-secondary border border-surface-border whitespace-nowrap">
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-surface-subtle text-ink-secondary border border-surface-border whitespace-nowrap">
                   {resolvedRoleLabel}
                 </span>
               </div>
@@ -268,10 +268,10 @@ export default function AppShell({
                       <p className="text-xs font-semibold text-ink-primary truncate">
                         {user?.name}
                       </p>
-                      <p className="text-[11px] text-ink-secondary truncate">
+                      <p className="text-xs text-ink-secondary truncate">
                         {user?.email}
                       </p>
-                      <span className="inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-brand-soft text-brand dark:text-blue-300">
+                      <span className="inline-block mt-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-brand-soft text-brand dark:text-blue-300">
                         {resolvedRoleLabel}
                       </span>
                     </div>
@@ -299,7 +299,7 @@ export default function AppShell({
         </header>
 
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          {children}
+          <div key={activeTab} className="fade-in">{children}</div>
         </main>
       </div>
     </div>

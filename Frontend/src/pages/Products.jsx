@@ -183,7 +183,7 @@ export default function Products() {
             return (
               <div
                 key={p._id}
-                className="bg-surface-card rounded-2xl border border-surface-border p-5 flex flex-col justify-between gap-4 transition"
+                className="bg-surface-card rounded-2xl border border-surface-border p-5 flex flex-col justify-between card-lift gap-4 transition"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">

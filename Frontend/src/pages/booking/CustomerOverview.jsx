@@ -303,7 +303,7 @@ export default function CustomerOverview() {
                       {request.category} · {request.serviceType.replace("_", " ")}
                     </p>
                     {request.scheduledAt && (
-                      <p className="mt-1 flex items-center gap-1 text-[11px] text-ink-muted">
+                      <p className="mt-1 flex items-center gap-1 text-xs text-ink-muted">
                         <Clock className="w-3 h-3 shrink-0" />
                         {new Date(request.scheduledAt).toLocaleString(undefined, {
                           month: "short",
@@ -328,7 +328,7 @@ export default function CustomerOverview() {
               <p className="text-xs text-ink-secondary mt-0.5">Latest updates and notifications</p>
             </div>
             {unreadNotifs > 0 && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-brand-soft text-brand shrink-0">
+              <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-brand-soft text-brand shrink-0">
                 {unreadNotifs} unread
               </span>
             )}
@@ -342,7 +342,7 @@ export default function CustomerOverview() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink-primary truncate">{activity.title}</p>
                     <p className="text-xs text-ink-secondary truncate mt-0.5">{activity.description}</p>
-                    <p className="text-[11px] text-ink-muted mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       {new Date(activity.time).toLocaleString(undefined, {
                         month: "short",
                         day: "numeric",
@@ -405,7 +405,7 @@ export default function CustomerOverview() {
               <div key={label} className="rounded-xl bg-surface-card/70 border border-surface-border p-3">
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${color}`} />
-                  <span className="text-[11px] text-ink-secondary">{label}</span>
+                  <span className="text-xs text-ink-secondary">{label}</span>
                 </div>
                 <p className="mt-1 text-lg font-display font-bold text-ink-primary">{count}</p>
               </div>
@@ -460,19 +460,19 @@ export default function CustomerOverview() {
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3 rounded-xl bg-surface-card border border-surface-border">
               <p className="text-lg font-display font-bold text-ink-primary">{quotationRequests.length}</p>
-              <p className="text-[11px] text-ink-secondary">Service quotations</p>
+              <p className="text-xs text-ink-secondary">Service quotations</p>
             </div>
             <div className="p-3 rounded-xl bg-surface-card border border-surface-border">
               <p className="text-lg font-display font-bold text-ink-primary">{invoices.length}</p>
-              <p className="text-[11px] text-ink-secondary">Invoices</p>
+              <p className="text-xs text-ink-secondary">Invoices</p>
             </div>
             <div className="p-3 rounded-xl bg-surface-card border border-surface-border">
               <p className="text-lg font-display font-bold text-ink-primary">{invoices.filter((invoice) => invoice.balanceDue > 0).length}</p>
-              <p className="text-[11px] text-ink-secondary">Payment due</p>
+              <p className="text-xs text-ink-secondary">Payment due</p>
             </div>
             <div className="p-3 rounded-xl bg-surface-card border border-surface-border">
               <p className="text-lg font-display font-bold text-ink-primary">{warrantyClaims.length}</p>
-              <p className="text-[11px] text-ink-secondary">Warranty claims</p>
+              <p className="text-xs text-ink-secondary">Warranty claims</p>
             </div>
           </div>
           <Link to="/dashboard/business" className="inline-flex text-xs font-semibold text-brand hover:underline">
@@ -540,7 +540,7 @@ export default function CustomerOverview() {
           <div>
             <div className="mb-2">
               <h2 className="text-sm font-display font-bold text-ink-primary">Quick Actions</h2>
-              <p className="text-[11px] text-ink-secondary">Common tasks for managing your equipment and services</p>
+              <p className="text-xs text-ink-secondary">Common tasks for managing your equipment and services</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <Link

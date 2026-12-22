@@ -253,7 +253,16 @@ export const getRequestById = asyncHandler(async (req, res) => {
 
   // BR-21: Technician sees customer phone ONLY while job is active (Assigned..Completed)
   if (req.user.role === "technician") {
-    const activeStatuses = ["Assigned", "Inspecting", "Quote Sent", "In Progress", "Pending", "Completed"];
+    const activeStatuses = [
+      "Assigned",
+      "Inspecting",
+      "Inspection Report Submitted",
+      "Quote Sent",
+      "In Progress",
+      "Waiting for Parts",
+      "Pending",
+      "Completed",
+    ];
     if (!activeStatuses.includes(sr.status)) {
       obj.customerId.phone = "[Hidden]";
     }
@@ -665,7 +674,9 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
   if (!sr) throw new AppError("Assigned job not found", 404);
 
   const existingReport = await CompletionReport.findOne({ requestId: sr._id });
-  if (existingReport) {
+  // A report may only be resubmitted when the Manager sent the job back for rework.
+  const isRework = Boolean(existingReport) && sr.status === "In Progress";
+  if (existingReport && !isRework) {
     throw new AppError(
       "After-service report has already been submitted",
       409
@@ -690,17 +701,31 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
 
   const earnings = calculateTechnicianEarnings(resolvedLabourUnits, data.servicingCharge);
 
+  // Earnings already approved or paid are a financial record: rework must not change them.
+  const earningsLocked =
+    isRework &&
+    Boolean(
+      existingReport.paymentRecorded ||
+        existingReport.adminApproved ||
+        existingReport.commissionRecorded ||
+        existingReport.manualReviewRequired
+    );
+
+  const workFields = {
+    workPerformed: data.workPerformed,
+    hourMeterReading: data.hourMeterReading ?? null,
+    serviceNotes: data.serviceNotes || "",
+    finalCondition: data.finalCondition || sr.finalCondition || "",
+    photos: data.photos || [],
+    completedAt: new Date(),
+  };
+
   const report = await CompletionReport.findOneAndUpdate(
     { requestId: sr._id },
-    {
+    earningsLocked ? workFields : {
       requestId: sr._id,
       technicianId: req.user._id,
-      workPerformed: data.workPerformed,
-      hourMeterReading: data.hourMeterReading ?? null,
-      serviceNotes: data.serviceNotes || "",
-      finalCondition: data.finalCondition || sr.finalCondition || "",
-      photos: data.photos || [],
-      completedAt: new Date(),
+      ...workFields,
       // Immutable earnings snapshot at completion submission
       assignedLabourUnits: earnings.labourUnits,
       servicingChargeAtSubmission: earnings.servicingCharge,
@@ -748,12 +773,19 @@ export const submitCompletionReport = asyncHandler(async (req, res) => {
     success: true,
     report,
     booking: sr,
-    earnings: {
-      labourUnits: earnings.labourUnits,
-      fixedLabourPayment: earnings.fixedLabourPayment,
-      servicingCommission: earnings.servicingCommission,
-      totalEarnings: earnings.totalEarnings,
-    },
+    earnings: earningsLocked
+      ? {
+          labourUnits: existingReport.assignedLabourUnits,
+          fixedLabourPayment: existingReport.fixedLabourPayment,
+          servicingCommission: existingReport.servicingCommission,
+          totalEarnings: existingReport.totalEarnings,
+        }
+      : {
+          labourUnits: earnings.labourUnits,
+          fixedLabourPayment: earnings.fixedLabourPayment,
+          servicingCommission: earnings.servicingCommission,
+          totalEarnings: earnings.totalEarnings,
+        },
   });
 });
 
@@ -1385,6 +1417,8 @@ export const updateJobStatus = asyncHandler(async (req, res) => {
     const allowedTechnicianStatuses = {
       "Waiting for Parts": ["In Progress"],
       "Pending": ["In Progress", "Waiting for Parts"],
+      // Resume work after a pause or once parts arrive
+      "In Progress": ["Pending", "Waiting for Parts"],
     };
     if (allowedTechnicianStatuses[status]?.includes(sr.status) !== true) {
       throw new AppError(`Invalid technician status transition from ${sr.status} to ${status}`, 400);

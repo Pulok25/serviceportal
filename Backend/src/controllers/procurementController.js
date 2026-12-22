@@ -6,6 +6,7 @@ import PurchaseOrder from "../models/PurchaseOrder.js";
 import GoodsReceivedNote from "../models/GoodsReceivedNote.js";
 import SupplierPayment from "../models/SupplierPayment.js";
 import PartCatalog from "../models/PartCatalog.js";
+import ServiceRequest from "../models/ServiceRequest.js";
 import { nextSequence } from "../models/Counter.js";
 import { addStock, deductStock, withOptionalTransaction } from "../services/inventoryService.js";
 import { notifyRoles, notifyUser } from "../services/notificationService.js";
@@ -108,6 +109,18 @@ export const createPartsRequest = asyncHandler(async (req, res) => {
         .min(1),
     })
     .parse(req.body);
+
+  // A technician may only raise parts requests against a job assigned to them.
+  // Customer and equipment are taken from that job, never from the request body.
+  if (req.user.role === "technician") {
+    const job = data.serviceRequestId
+      ? await ServiceRequest.findOne({ _id: data.serviceRequestId, assignedTechnicianId: req.user._id })
+      : null;
+    if (!job) throw new AppError("Forbidden: select one of your assigned jobs", 403);
+    data.requestType = "service_job";
+    data.customerId = String(job.customerId);
+    data.equipmentId = String(job.equipmentId);
+  }
 
   const defaultLeadTime =
     data.procurementScenario === "in_stock"

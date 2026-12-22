@@ -225,7 +225,7 @@ export default function OwnerConsole({ initialTab = "financial" }) {
                               <button
                                 type="button"
                                 onClick={() => setPreviewInvoice(inv)}
-                                className="btn-secondary !py-1 !px-2.5 !text-[11px]"
+                                className="btn-secondary !py-1 !px-2.5 !text-xs"
                               >
                                 <Eye className="w-3 h-3" />
                                 View
@@ -238,7 +238,7 @@ export default function OwnerConsole({ initialTab = "financial" }) {
                                     `${normalized.meta.invoiceNumber}.pdf`
                                   )
                                 }
-                                className="btn-subtle !py-1 !px-2.5 !text-[11px]"
+                                className="btn-subtle !py-1 !px-2.5 !text-xs"
                               >
                                 <Download className="w-3 h-3" />
                                 PDF

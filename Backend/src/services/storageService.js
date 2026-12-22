@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import fs from "fs/promises";
 import { createReadStream } from "fs";
+import { pipeline } from "stream";
 import path from "path";
 import { fileURLToPath } from "url";
 import {
@@ -257,7 +258,10 @@ export function getS3Config() {
   const hasAny = Boolean(bucket || accessKeyId || secretAccessKey || endpoint);
   const hasAll = Boolean(bucket && accessKeyId && secretAccessKey);
 
-  if (process.env.NODE_ENV === "production" && !hasAll) {
+  // Hosted servers (e.g. Render) have ephemeral disks: local files vanish on restart
+  // or redeploy, so never fall back to local storage there.
+  const isHosted = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
+  if (isHosted && !hasAll) {
     throw new AppError(
       "Object storage is not configured for production. Required: OBJECT_STORAGE_BUCKET, OBJECT_STORAGE_ACCESS_KEY_ID, OBJECT_STORAGE_SECRET_ACCESS_KEY",
       503
@@ -281,6 +285,55 @@ export function getS3Config() {
   });
 
   return { client, bucket };
+}
+
+/** Human-readable storage mode for startup diagnostics (no secrets). */
+export function describeStorageMode() {
+  try {
+    return getS3Config()
+      ? "object storage (S3/R2)"
+      : "local disk (development only: files are visible only to this machine)";
+  } catch (err) {
+    return `UNAVAILABLE - ${err.message}`;
+  }
+}
+
+/** Response headers for private media. CORP "same-site" lets the app's own origins embed it. */
+function setPrivateMediaHeaders(res, mimeType) {
+  res.set("Cache-Control", "private, no-store");
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Cross-Origin-Resource-Policy", "same-site");
+  // Browsers' built-in PDF viewers do not run inside a sandboxed document.
+  res.set(
+    "Content-Security-Policy",
+    mimeType === "application/pdf"
+      ? "default-src 'none'; object-src 'self'; style-src 'unsafe-inline'"
+      : "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox"
+  );
+  res.set("Content-Type", mimeType);
+}
+
+async function fetchStoredObject(s3, params) {
+  try {
+    return await s3.client.send(new GetObjectCommand(params));
+  } catch (err) {
+    if (err?.name === "NoSuchKey" || err?.$metadata?.httpStatusCode === 404) {
+      throw new AppError("This file is missing from storage", 404);
+    }
+    if (err?.name === "InvalidRange") {
+      throw new AppError("Requested range not satisfiable", 416);
+    }
+    console.error(
+      JSON.stringify({ level: "error", event: "OBJECT_STORAGE_READ_FAILED", error: err?.name || String(err) })
+    );
+    throw new AppError("File storage is temporarily unavailable", 502);
+  }
+}
+
+function streamTo(res, source) {
+  // pipeline destroys both sides on failure or client disconnect
+  pipeline(source, res, () => {});
+  return res;
 }
 
 function buildStorageKey(requestId, stage, extension) {
@@ -367,10 +420,7 @@ export async function sendPrivateAttachment(
     .replace(/[\r\n"\\]/g, "_")
     .slice(0, 200);
 
-  res.set("Cache-Control", "private, no-store");
-  res.set("X-Content-Type-Options", "nosniff");
-  res.set("Content-Security-Policy", "default-src 'none'; sandbox");
-  res.set("Content-Type", attachment.mimeType);
+  setPrivateMediaHeaders(res, attachment.mimeType);
   res.set(
     "Content-Disposition",
     `${download ? "attachment" : "inline"}; filename="${safeDispositionName}"`
@@ -387,7 +437,7 @@ export async function sendPrivateAttachment(
       Key: attachment.storageKey,
     };
     if (rangeHeader) objectParams.Range = rangeHeader;
-    const obj = await s3.client.send(new GetObjectCommand(objectParams));
+    const obj = await fetchStoredObject(s3, objectParams);
     if (obj.ContentRange) {
       res.set("Content-Range", obj.ContentRange);
       res.status(206);
@@ -396,7 +446,7 @@ export async function sendPrivateAttachment(
       res.set("Content-Length", String(obj.ContentLength));
     }
     if (typeof obj.Body?.pipe === "function") {
-      return obj.Body.pipe(res);
+      return streamTo(res, obj.Body);
     }
     const bytes = await obj.Body.transformToByteArray();
     return res.send(Buffer.from(bytes));
@@ -414,12 +464,13 @@ export async function sendPrivateAttachment(
       res.set("Content-Range", `bytes ${range.start}-${range.end}/${stat.size}`);
       res.set("Content-Length", String(range.end - range.start + 1));
       res.status(206);
-      return createReadStream(filePath, range).pipe(res);
+      return streamTo(res, createReadStream(filePath, range));
     }
     res.set("Content-Length", String(stat.size));
-    return createReadStream(filePath).pipe(res);
+    return streamTo(res, createReadStream(filePath));
   } catch {
-    throw new AppError("Attachment file not found in private storage", 404);
+    res.removeHeader("Content-Disposition");
+    throw new AppError("This file is missing from storage", 404);
   }
 }
 
@@ -454,10 +505,7 @@ export async function storePrivateTechnicianPhoto({
 }
 
 export async function sendPrivateTechnicianPhoto(res, userDoc) {
-  res.set("Cache-Control", "private, no-store");
-  res.set("X-Content-Type-Options", "nosniff");
-  res.set("Content-Security-Policy", "default-src 'none'; sandbox");
-  res.set("Content-Type", userDoc.profilePhotoMimeType || "image/jpeg");
+  setPrivateMediaHeaders(res, userDoc.profilePhotoMimeType || "image/jpeg");
   res.set("Content-Disposition", 'inline; filename="technician-profile"');
 
   if (userDoc.profilePhotoProvider === "s3") {
@@ -465,17 +513,15 @@ export async function sendPrivateTechnicianPhoto(res, userDoc) {
     if (!s3) {
       throw new AppError("Object storage is not configured to read this photo", 503);
     }
-    const obj = await s3.client.send(
-      new GetObjectCommand({
-        Bucket: s3.bucket,
-        Key: userDoc.profilePhotoKey,
-      })
-    );
+    const obj = await fetchStoredObject(s3, {
+      Bucket: s3.bucket,
+      Key: userDoc.profilePhotoKey,
+    });
     if (obj.ContentLength) {
       res.set("Content-Length", String(obj.ContentLength));
     }
     if (typeof obj.Body?.pipe === "function") {
-      return obj.Body.pipe(res);
+      return streamTo(res, obj.Body);
     }
     const bytes = await obj.Body.transformToByteArray();
     return res.send(Buffer.from(bytes));
@@ -488,7 +534,7 @@ export async function sendPrivateTechnicianPhoto(res, userDoc) {
     throw new AppError("Profile photo not found in private storage", 404);
   }
 
-  return createReadStream(filePath).pipe(res);
+  return streamTo(res, createReadStream(filePath));
 }
 
 export async function deletePrivateAttachment(attachment) {
