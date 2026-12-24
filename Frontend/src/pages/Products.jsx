@@ -19,6 +19,7 @@ export default function Products() {
         setProducts(
           (res.products || []).map((p) => ({
             id: p._id,
+            image: p.imageUrl || "",
             name: partDisplayName(p),
             category: partCategory(p),
             number: samplePartNumber(p),
@@ -108,7 +109,13 @@ export default function Products() {
               key={p.id}
               className="card-lift bg-surface-card rounded-lg border border-surface-border p-5 flex flex-col gap-4"
             >
-              <PartIllustration category={p.category} />
+              {p.image ? (
+                <div className="aspect-[4/3] overflow-hidden rounded-md border border-surface-border bg-white">
+                  <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <PartIllustration category={p.category} />
+              )}
               <div className="flex-1 space-y-2">
                 <h2 className="font-display font-semibold text-lg text-ink-primary">{p.name}</h2>
                 <p className="text-sm text-ink-secondary">
