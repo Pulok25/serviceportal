@@ -1,310 +1,135 @@
-import { useEffect, useState } from "react";
-import { Search, PackageCheck, AlertCircle, Send } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { MessageCircle, Search } from "lucide-react";
 import { api } from "../api/client";
-import { useAuth } from "../context/AuthContext";
 import { SectionHeader } from "../components/ui";
-
-const BRANDS = [
-  "All",
-  "Cummins",
-  "Perkins",
-  "Caterpillar",
-  "Volvo Penta",
-  "Mitsubishi",
-  "Doosan",
-  "Yanmar",
-  "Baudouin",
-  "Deutz",
-  "MTU",
-];
+import PartIllustration from "../components/ui/PartIllustration";
+import { whatsappLink } from "../config/site";
+import { PART_CATEGORIES, partCategory, partDisplayName, samplePartNumber } from "../utils/partDisplay";
 
 export default function Products() {
-  const { user } = useAuth();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [brand, setBrand] = useState("All");
+  const [category, setCategory] = useState("All");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-
-  const [inquiryTarget, setInquiryTarget] = useState(null);
-  const [inqForm, setInqForm] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    generatorBrand: "",
-    engineModel: "",
-    message: "",
-  });
-  const [submitting, setSubmitting] = useState(false);
-
-  const canSeePrices =
-    user && ["super_admin", "ac_manager", "generator_manager", "customer"].includes(user.role);
-
-  async function loadProducts() {
-    setLoading(true);
-    setError("");
-    try {
-      const params = new URLSearchParams();
-      if (search.trim()) params.set("q", search.trim());
-      if (brand !== "All") params.set("brand", brand);
-      const q = params.toString() ? `?${params.toString()}` : "";
-      if (user) {
-        const res = await api(`/api/catalog/parts${q}`);
-        setProducts(res.parts || []);
-      } else {
-        const res = await api(`/api/public/products${q}`);
-        setProducts(res.products || []);
-      }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
 
   useEffect(() => {
-    loadProducts();
-  }, [user?.role, brand]);
+    api("/api/public/products")
+      .then((res) =>
+        setProducts(
+          (res.products || []).map((p) => ({
+            id: p._id,
+            name: partDisplayName(p),
+            category: partCategory(p),
+            number: samplePartNumber(p),
+          }))
+        )
+      )
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
 
-  async function submitInquiry(e) {
-    e.preventDefault();
-    setSubmitting(true);
-    setError("");
-    setNotice("");
-    try {
-      await api("/api/public/inquiries", {
-        method: "POST",
-        body: {
-          name: inqForm.name || user?.name || "",
-          phone: inqForm.phone || user?.phone || "",
-          email: inqForm.email || user?.email || "",
-          partId: inquiryTarget?._id,
-          partName: inquiryTarget?.name || "",
-          generatorBrand: inqForm.generatorBrand,
-          engineModel: inqForm.engineModel,
-          message: inqForm.message,
-        },
-      });
-      setNotice("Inquiry submitted. Our team will contact you shortly.");
-      setInquiryTarget(null);
-      setInqForm({ name: "", phone: "", email: "", generatorBrand: "", engineModel: "", message: "" });
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  const categories = useMemo(
+    () => ["All", ...PART_CATEGORIES.filter((c) => products.some((p) => p.category === c))],
+    [products]
+  );
+
+  const query = search.trim().toLowerCase();
+  const visible = products.filter(
+    (p) =>
+      (category === "All" || p.category === category) &&
+      (!query || `${p.name} ${p.number} ${p.category || ""}`.toLowerCase().includes(query))
+  );
 
   return (
     <div className="container-page section-y space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <SectionHeader
           as="h1"
-          eyebrow="Multi-brand generator parts"
           title="Spare parts catalog"
-          description={
-            canSeePrices
-              ? "Verified OEM and aftermarket parts with live stock availability and pricing."
-              : "Browse verified generator spare parts and stock availability. Log in as a customer to view prices."
-          }
+          description="Browse sample generator spare parts. Prices are shown in the live service."
           className="!mb-0"
         />
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            loadProducts();
-          }}
-          className="flex gap-2 w-full md:w-auto"
-        >
-          <div className="relative flex-1 md:w-72">
-            <Search className="w-4 h-4 text-ink-secondary absolute left-4 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search part, OEM #, model..."
-              className="input-field !pl-10"
-            />
-          </div>
-          <button type="submit" className="btn-primary !py-2.5 !px-5">
-            Search
-          </button>
-        </form>
+        <div className="relative w-full md:w-72">
+          <Search className="w-4 h-4 text-ink-secondary absolute left-4 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            aria-label="Search parts"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search part or number"
+            className="input-field !pl-10"
+          />
+        </div>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {BRANDS.map((b) => (
-          <button
-            key={b}
-            type="button"
-            onClick={() => setBrand(b)}
-            className={`px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap border transition-colors ${
-              brand === b
-                ? "bg-brand text-white border-brand"
-                : "bg-surface-card text-ink-secondary border-surface-border hover:border-ink-primary"
-            }`}
-          >
-            {b}
-          </button>
-        ))}
-      </div>
-
-      {error && (
-        <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300">
-          {error}
+      {categories.length > 1 && (
+        <div role="group" aria-label="Part category" className="flex gap-2 overflow-x-auto pb-2">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={category === c}
+              onClick={() => setCategory(c)}
+              className={`px-3.5 py-1.5 rounded-md text-sm font-medium whitespace-nowrap border transition-colors ${
+                category === c
+                  ? "bg-brand text-white border-brand"
+                  : "bg-surface-card text-ink-secondary border-surface-border hover:border-ink-primary"
+              }`}
+            >
+              {c}
+            </button>
+          ))}
         </div>
       )}
-      {notice && (
-        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-sm text-emerald-700 dark:text-emerald-300">
-          {notice}
+
+      {error && (
+        <div role="alert" className="p-3 rounded-md bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300">
+          {error}
         </div>
       )}
 
       {loading ? (
         <p className="text-sm text-ink-secondary">Loading products...</p>
-      ) : products.length === 0 ? (
-        <div className="p-8 rounded-2xl border border-surface-border bg-surface-subtle text-center space-y-3">
-          <p className="text-sm text-ink-secondary">No matching parts found in catalog.</p>
-          <button
-            type="button"
-            onClick={() => setInquiryTarget({ name: "Custom Part Request" })}
-            className="btn-secondary"
-          >
-            Submit Custom Part Inquiry
-          </button>
-        </div>
+      ) : visible.length === 0 ? (
+        !error && (
+          <div className="p-8 rounded-lg border border-surface-border bg-surface-subtle text-center space-y-4">
+            <p className="text-sm text-ink-secondary">No matching parts found in the sample catalogue.</p>
+            <a href={whatsappLink()} target="_blank" rel="noreferrer" className="btn-secondary">
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp us
+            </a>
+          </div>
+        )
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {products.map((p) => {
-            const avail = p.availableStock ?? Math.max(0, (p.stockQuantity || 0) - (p.reservedQuantity || 0));
-            const inStock = avail > 0;
-            return (
-              <div
-                key={p._id}
-                className="bg-surface-card rounded-2xl border border-surface-border p-5 flex flex-col justify-between card-lift gap-4 transition"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded bg-surface-subtle text-ink-primary">
-                      {p.brand}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded ${
-                        inStock
-                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
-                          : "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"
-                      }`}
-                    >
-                      {inStock ? <PackageCheck className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
-                      {inStock ? `In Stock (${avail})` : "Out of Stock"}
-                    </span>
-                  </div>
-                  <h2 className="font-display font-semibold text-base text-ink-primary">{p.name}</h2>
-                  <div className="text-xs text-ink-secondary space-y-1">
-                    {p.sku && <p>SKU: <span className="font-mono">{p.sku}</span></p>}
-                    {p.oemPartNumber && <p>OEM #: <span className="font-mono">{p.oemPartNumber}</span></p>}
-                    {p.modelNumber && <p>Model: {p.modelNumber}</p>}
-                    <p>
-                      Quality: {p.qualityType || "OEM"} · Condition: {p.condition || "New"} · Warranty:{" "}
-                      {p.warrantyMonths ?? 6}m
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-surface-border flex items-center justify-between gap-2">
-                  {canSeePrices && p.unitPrice !== undefined ? (
-                    <span className="font-display font-bold text-lg text-ink-primary">
-                      ৳{Number(p.unitPrice).toLocaleString()}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-ink-secondary">Price on customer login</span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setInquiryTarget(p)}
-                    className="btn-subtle !py-1.5 !px-3.5 !text-xs"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    Inquire
-                  </button>
-                </div>
+          {visible.map((p) => (
+            <article
+              key={p.id}
+              className="card-lift bg-surface-card rounded-lg border border-surface-border p-5 flex flex-col gap-4"
+            >
+              <PartIllustration category={p.category} />
+              <div className="flex-1 space-y-2">
+                <h2 className="font-display font-semibold text-lg text-ink-primary">{p.name}</h2>
+                <p className="text-sm text-ink-secondary">
+                  Sample part number: <span className="font-mono">{p.number}</span>
+                </p>
               </div>
-            );
-          })}
-        </div>
-      )}
-
-      {inquiryTarget && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <form
-            onSubmit={submitInquiry}
-            className="bg-surface-card rounded-2xl border border-surface-border max-w-md w-full p-6 space-y-4 shadow-float"
-          >
-            <h3 className="font-display font-bold text-lg">
-              Inquire: {inquiryTarget.name}
-            </h3>
-            {!user && (
-              <>
-                <input
-                  required
-                  placeholder="Your Name"
-                  value={inqForm.name}
-                  onChange={(e) => setInqForm({ ...inqForm, name: e.target.value })}
-                  className="input-rounded"
-                />
-                <input
-                  required
-                  placeholder="Phone Number"
-                  value={inqForm.phone}
-                  onChange={(e) => setInqForm({ ...inqForm, phone: e.target.value })}
-                  className="input-rounded"
-                />
-                <input
-                  type="email"
-                  placeholder="Email (optional)"
-                  value={inqForm.email}
-                  onChange={(e) => setInqForm({ ...inqForm, email: e.target.value })}
-                  className="input-rounded"
-                />
-              </>
-            )}
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                placeholder="Generator Brand"
-                value={inqForm.generatorBrand}
-                onChange={(e) => setInqForm({ ...inqForm, generatorBrand: e.target.value })}
-                className="input-rounded"
-              />
-              <input
-                placeholder="Engine Model"
-                value={inqForm.engineModel}
-                onChange={(e) => setInqForm({ ...inqForm, engineModel: e.target.value })}
-                className="input-rounded"
-              />
-            </div>
-            <textarea
-              required
-              rows={3}
-              placeholder="Quantity needed, serial number, or question..."
-              value={inqForm.message}
-              onChange={(e) => setInqForm({ ...inqForm, message: e.target.value })}
-              className="input-rounded"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setInquiryTarget(null)}
-                className="btn-secondary"
-              >
-                Cancel
-              </button>
-              <button type="submit" disabled={submitting} className="btn-primary">
-                {submitting ? "Sending..." : "Submit Inquiry"}
-              </button>
-            </div>
-          </form>
+              <div className="pt-4 border-t border-surface-border flex items-center justify-between gap-2">
+                <span className="text-sm text-ink-secondary">Sample part</span>
+                <a
+                  href={whatsappLink(`Hello GenacFix, I want to inquire about ${p.name} (${p.number}).`)}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Inquire about ${p.name} on WhatsApp`}
+                  className="btn-secondary !py-2 !px-4"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Inquire
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </div>

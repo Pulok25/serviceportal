@@ -275,7 +275,7 @@ export default function OwnerConsole({ initialTab = "financial" }) {
                         {formatBdt(selectedJob.completionReport.totalEarnings)} (Labour{" "}
                         {formatBdt(selectedJob.completionReport.fixedLabourPayment)} + Commission{" "}
                         {formatBdt(selectedJob.completionReport.servicingCommission)} ·{" "}
-                        {selectedJob.completionReport.adminApproved ? "Approved" : "Pending Approval"})
+                        {selectedJob.completionReport.adminApproved ? "Accepted" : "Pending Approval"})
                       </p>
                     )}
                   </div>

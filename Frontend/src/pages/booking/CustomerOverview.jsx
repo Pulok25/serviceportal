@@ -135,7 +135,7 @@ export default function CustomerOverview() {
       tone: "default",
     },
     {
-      label: "Paid to GENAC Fix",
+      label: "Paid to GenacFix",
       value: formatBdt(totalPaid),
       sub: `${invoices.filter((invoice) => invoice.paymentStatus === "Paid").length} paid invoices`,
       icon: TrendingUp,

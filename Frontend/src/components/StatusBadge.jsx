@@ -1,3 +1,5 @@
+import { statusLabel } from "../config/labels";
+
 const STATUS_STYLES = {
   Submitted:
     "bg-surface-subtle text-ink-secondary border-surface-border dark:bg-surface-subtle dark:text-ink-secondary dark:border-surface-border",
@@ -43,7 +45,7 @@ export default function StatusBadge({ status, size = "md" }) {
     <span
       className={`inline-flex items-center rounded font-medium border whitespace-nowrap ${sizeCls} ${cls}`}
     >
-      {status}
+      {statusLabel(status)}
     </span>
   );
 }

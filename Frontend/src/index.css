@@ -128,10 +128,6 @@
   }
 
   /* ---- Section template ---- */
-  .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-accent;
-  }
-
   .container-page {
     @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
   }

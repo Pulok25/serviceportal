@@ -146,7 +146,7 @@ export default function EquipmentPage() {
                 required
                 value={form.brand}
                 onChange={(e) => setForm((p) => ({ ...p, brand: e.target.value }))}
-                placeholder={form.category === "Generator" ? "Caterpillar / Perkins" : "Gree / Daikin"}
+                placeholder="Brand name"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm focus:border-brand focus:outline-none"
               />
               {fieldErrors.brand && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.brand}</p>}

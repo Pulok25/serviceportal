@@ -144,8 +144,8 @@ export default function AppShell({
             alt="GenacFix Logo"
             className="w-7 h-7 rounded-md object-contain bg-surface-card border border-surface-border p-0.5 shrink-0"
           />
-          <span className="font-display font-bold text-sm tracking-[0.08em] text-ink-primary whitespace-nowrap">
-            GENAC<span className="text-accent"> FIX</span>
+          <span className="font-display font-bold text-sm tracking-tight text-ink-primary whitespace-nowrap">
+            GenacFix
           </span>
         </Link>
         <button

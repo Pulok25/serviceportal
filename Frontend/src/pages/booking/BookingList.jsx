@@ -1,14 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
+import { paymentStatusLabel } from "../../config/labels";
 import StatusBadge from "../../components/StatusBadge";
-
-const PAYMENT_LABELS = {
-  unpaid: "Unpaid",
-  pending_verification: "Pending Verification",
-  verified: "Verified",
-  rejected: "Rejected",
-};
 
 export default function BookingList() {
   const [requests, setRequests] = useState([]);
@@ -28,7 +22,7 @@ export default function BookingList() {
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold text-ink-primary">My Bookings</h1>
           <p className="text-sm text-ink-secondary">
-            Track live service progress, visit fee verification, and quotations.
+            Track live service progress, visit fee status, and quotations.
           </p>
         </div>
         <Link
@@ -81,12 +75,12 @@ export default function BookingList() {
                     {r.equipmentId
                       ? `${r.equipmentId.brand} ${r.equipmentId.model} (${r.category})`
                       : r.category}{" "}
-                    — <span className="capitalize">{r.serviceType.replace("_", " ")}</span>
+                    · <span className="capitalize">{r.serviceType.replace("_", " ")}</span>
                   </p>
                   <p className="text-xs text-ink-muted">
                     Visit Fee: <span className="font-mono">৳{r.visitFeeAmount}</span> • Payment:{" "}
                     <span className="font-medium text-ink-secondary">
-                      {PAYMENT_LABELS[payStatus] || payStatus}
+                      {paymentStatusLabel(payStatus)}
                     </span>
                   </p>
                 </div>

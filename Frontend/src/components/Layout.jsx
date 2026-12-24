@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, PhoneCall, LogOut, ShieldCheck } from "lucide-react";
+import { Menu, X, PhoneCall, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import ThemeToggle from "./ui/ThemeToggle";
 import { roleHomePath, bookingPath } from "../utils/routes";
@@ -40,8 +40,8 @@ export default function Layout({ children }) {
     }`;
 
   const wordmark = (
-    <span className="font-display font-bold text-[15px] sm:text-base tracking-[0.08em] text-ink-primary whitespace-nowrap">
-      GENAC<span className="text-accent"> FIX</span>
+    <span className="font-display font-bold text-[15px] sm:text-base tracking-tight text-ink-primary whitespace-nowrap">
+      GenacFix
     </span>
   );
 
@@ -49,8 +49,8 @@ export default function Layout({ children }) {
     <div className="min-h-screen flex flex-col bg-surface-canvas text-ink-primary">
       <header className="sticky top-0 z-40 bg-surface-canvas/95 backdrop-blur border-b border-surface-border">
         <div className="container-page h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-8 min-w-0">
-            <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="GENAC Fix home">
+          <div className="flex items-center gap-8 lg:gap-5 xl:gap-8 min-w-0">
+            <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="GenacFix home">
               <img
                 src={logoImg}
                 alt=""
@@ -59,7 +59,7 @@ export default function Layout({ children }) {
               {wordmark}
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-7" aria-label="Main navigation">
               {NAV.map((item) => (
                 <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
                   {item.label}
@@ -68,16 +68,17 @@ export default function Layout({ children }) {
             </nav>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/emergency"
-              className="inline-flex items-center gap-1.5 px-3 text-sm font-semibold text-red-700 dark:text-red-400 hover:text-red-800 transition-colors"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 text-sm font-semibold text-red-700 dark:text-red-400 hover:text-red-800 transition-colors"
             >
               <PhoneCall className="w-3.5 h-3.5" />
               Emergency
             </Link>
-            <span aria-hidden="true" className="h-5 w-px bg-surface-border mx-1" />
+            <span aria-hidden="true" className="hidden lg:block h-5 w-px bg-surface-border mx-1" />
             <ThemeToggle />
+            <div className="hidden lg:flex items-center gap-2">
             {user ? (
               <>
                 <Link to={roleHomePath(user.role)} className="btn-secondary !py-2 !px-4">
@@ -97,14 +98,11 @@ export default function Layout({ children }) {
                 </Link>
               </>
             )}
-          </div>
-
-          <div className="flex lg:hidden items-center gap-2 shrink-0">
-            <ThemeToggle />
+            </div>
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-md border border-surface-border text-ink-primary hover:bg-surface-subtle transition-colors"
+              className="inline-flex lg:hidden items-center justify-center w-9 h-9 rounded-md border border-surface-border text-ink-primary hover:bg-surface-subtle transition-colors"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
             >
@@ -168,17 +166,12 @@ export default function Layout({ children }) {
           <div className="col-span-2 md:col-span-5 space-y-4">
             <Link to="/" className="inline-flex items-center gap-2.5">
               <img src={logoImg} alt="" className="w-8 h-8 rounded-md object-contain bg-white p-0.5" />
-              <span className="font-display font-bold tracking-[0.08em] text-white">
-                GENAC<span className="text-accent"> FIX</span>
+              <span className="font-display font-bold tracking-tight text-white">
+                GenacFix
               </span>
             </Link>
             <p className="text-sm leading-relaxed max-w-sm">
-              AC and generator engineering services in Dhaka — fixed visit fees, written diagnoses,
-              and original parts recorded on every invoice.
-            </p>
-            <p className="flex items-start gap-2 text-xs text-white/60 max-w-sm">
-              <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
-              No repair begins without your approval of a written quotation.
+              AC and generator service in Dhaka (demo).
             </p>
           </div>
 
@@ -229,7 +222,7 @@ export default function Layout({ children }) {
 
         <div className="border-t border-white/10">
           <div className="container-page py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50">
-            <span>© {new Date().getFullYear()} GENAC Fix. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} GenacFix. All rights reserved.</span>
             <span>Dhaka, Bangladesh</span>
           </div>
         </div>

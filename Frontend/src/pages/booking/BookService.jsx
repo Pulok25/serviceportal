@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, CheckCircle2, MessageCircle } from "lucide-react";
 import { api } from "../../api/client";
+import { DEMO_PAYMENT_NOTE, paymentMethodLabel } from "../../config/labels";
 import { useAuth } from "../../context/AuthContext";
 
 const DEFAULT_VISIT_FEES = {
@@ -148,8 +149,6 @@ export default function BookService() {
     scheduled: publicInfo?.scheduledVisitFee ?? DEFAULT_VISIT_FEES.scheduled,
     emergency: publicInfo?.emergencyVisitFee ?? DEFAULT_VISIT_FEES.emergency,
   };
-  const paymentNumber =
-    publicInfo?.paymentNumber || import.meta.env.VITE_PAYMENT_NUMBER || "not configured";
   const whatsappDigits = (
     publicInfo?.whatsappNumber || import.meta.env.VITE_WHATSAPP_NUMBER || ""
   ).replace(/\D/g, "");
@@ -209,7 +208,7 @@ export default function BookService() {
             <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 flex items-start gap-3 text-sm text-emerald-800 dark:text-emerald-200">
               <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
               <p>
-                Payment submitted. A manager will verify it before your request is reviewed.
+                Payment submitted. A manager will check it before your request is reviewed.
               </p>
             </div>
             <Link
@@ -226,8 +225,7 @@ export default function BookService() {
                 Visit Fee Due: ৳ {createdBooking.visitFeeAmount} BDT
               </p>
               <p className="text-xs text-ink-secondary">
-                Send via bKash or Nagad to:{" "}
-                <strong className="font-mono">{paymentNumber}</strong>, then enter your TrxID below.
+                {DEMO_PAYMENT_NOTE}
               </p>
             </div>
 
@@ -248,7 +246,7 @@ export default function BookService() {
                   onChange={(e) => setPaymentForm((p) => ({ ...p, method: e.target.value }))}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-surface-border text-sm bg-surface-card"
                 >
-                  <option value="bKash">bKash</option>
+                  <option value="bKash">{paymentMethodLabel("bKash")}</option>
                   <option value="Nagad">Nagad</option>
                 </select>
               </div>

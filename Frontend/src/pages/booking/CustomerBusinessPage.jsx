@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download, Eye, Printer } from "lucide-react";
 import { api } from "../../api/client";
+import { partDisplayName } from "../../utils/partDisplay";
 import StatusBadge from "../../components/StatusBadge";
 import InvoiceDocument from "../../components/invoice/InvoiceDocument";
 import InvoicePreviewModal from "../../components/invoice/InvoicePreviewModal";
@@ -180,7 +181,7 @@ export default function CustomerBusinessPage() {
                 <option value="">Select catalog part (optional)</option>
                 {parts.map((p) => (
                   <option key={p._id} value={p._id}>
-                    {p.name} ({p.brand}) — ৳{p.unitPrice}
+                    {partDisplayName(p)} · ৳{p.unitPrice}
                   </option>
                 ))}
               </select>
@@ -338,7 +339,7 @@ export default function CustomerBusinessPage() {
                 <div className="bg-slate-100 dark:bg-slate-900/60 rounded-2xl border border-surface-border p-3 sm:p-6 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
-                      Invoice Preview — {selectedInvoice.invoiceNumber}
+                      Invoice Preview: {selectedInvoice.invoiceNumber}
                     </p>
                     <div className="flex items-center gap-2">
                       <button
@@ -420,7 +421,7 @@ export default function CustomerBusinessPage() {
               maintenance.map((m) => (
                 <div key={m._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 space-y-1">
                   <p className="font-semibold text-sm">
-                    {m.equipmentId?.brand} {m.equipmentId?.model} — {m.checklistRef || m.maintenanceType}
+                    {m.equipmentId?.brand} {m.equipmentId?.model} · {m.checklistRef || m.maintenanceType}
                   </p>
                   <p className="text-xs text-ink-secondary">
                     Next Service: {new Date(m.nextServiceAt).toLocaleDateString()}

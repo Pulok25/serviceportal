@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, MessageCircle, PhoneCall } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { bookingPath } from "../utils/routes";
+import { whatsappLink } from "../config/site";
 import { FaqAccordion } from "../components/ui";
 import SectionHeader from "../components/ui/SectionHeader";
 import heroImg from "../../Assets/Hero.webp";
@@ -15,20 +16,18 @@ import categoryGeneratorImg from "../../Assets/category-generator.jpg";
 const CATEGORIES = [
   {
     key: "AC",
-    label: "Climate systems",
     title: "Air Conditioning",
     linkLabel: "View AC services",
-    text: "Installation, servicing and fault repair for residential and commercial systems.",
+    text: "Installation, servicing and repair.",
     types: ["Split", "Inverter", "Cassette", "VRF"],
     img: categoryAcImg,
     alt: "Split air conditioner indoor unit",
   },
   {
     key: "Generator",
-    label: "Power systems",
     title: "Power Generators",
     linkLabel: "View generator services",
-    text: "Preventive maintenance, diagnostics, overhaul and load testing for standby power.",
+    text: "Servicing, load testing and repair.",
     types: ["Diesel", "Gas", "ATS"],
     img: categoryGeneratorImg,
     alt: "Industrial standby power generator",
@@ -54,7 +53,6 @@ export default function Home() {
   const emergencyFee = info?.emergencyVisitFee ?? 1000;
   const emergencyStart = info?.emergencyHours?.start || "10:00";
   const emergencyEnd = info?.emergencyHours?.end || "18:00";
-  const whatsappDigits = (info?.whatsappNumber || "").replace(/\D/g, "");
 
   const facts = [
     { label: "Scheduled visit", value: `৳${scheduledFee.toLocaleString()}` },
@@ -64,35 +62,47 @@ export default function Home() {
 
   const steps = [
     {
-      title: "Book & pay visit fee",
-      text: `৳${scheduledFee} scheduled or ৳${emergencyFee.toLocaleString()} emergency, via bKash or Nagad.`,
+      title: "Book and pay visit fee",
+      text: "Visit fee paid in advance.",
     },
     {
       title: "On-site diagnosis",
-      text: "A qualified technician inspects the unit and submits a written report.",
+      text: "A technician inspects and reports in writing.",
     },
     {
       title: "Approve the quotation",
-      text: "Accept or decline in your portal. No repair starts without approval.",
+      text: "Accept or decline in your portal.",
     },
     {
-      title: "Verified completion",
-      text: "Installed parts are logged by serial or batch number on your invoice.",
+      title: "Completion and invoice",
+      text: "Parts logged by serial or batch number.",
     },
   ];
 
   const faqs = [
     {
       q: "How does the advance visit fee work?",
-      a: `You pay ${scheduledFee} BDT (Scheduled) or ${emergencyFee.toLocaleString()} BDT (Emergency) via bKash or Nagad and submit the TrxID. If you accept the repair quotation, the visit fee is deducted from your final bill. If you decline, it covers the technician's inspection visit.`,
+      a: "Pay the visit fee in advance. It is deducted from your bill if you accept the quotation, and not refunded if you decline. See the Customer Agreement, section 1. This demo takes no payments.",
     },
     {
       q: "Are spare parts guaranteed to be original?",
-      a: "Yes. Technicians only install parts from the GenacFix importer-backed catalog and record each part's serial or batch number directly on your service report and PDF invoice.",
+      a: "Only importer-backed parts are installed, recorded by serial or batch number on your invoice. This demo shows sample data.",
     },
     {
       q: "When are emergency bookings accepted?",
-      a: `Emergency bookings are accepted during official emergency hours (${emergencyStart} – ${emergencyEnd} Asia/Dhaka), subject to qualified technician availability. Outside those hours, we offer the earliest scheduled slot.`,
+      a: "Daily, 10:00 to 18:00 (Dhaka time). Outside these hours, the earliest scheduled slot is offered.",
+    },
+    {
+      q: "How long is the warranty?",
+      a: "Labour warranty: 1 month for servicing, 3 for repairs, 6 for installation. Only for work booked and paid through GenacFix.",
+    },
+    {
+      q: "Can I cancel a booking?",
+      a: "Free until a technician is assigned. See the Customer Agreement.",
+    },
+    {
+      q: "Which areas do you serve?",
+      a: "The live service covers Dhaka only.",
     },
   ];
 
@@ -103,39 +113,41 @@ export default function Home() {
         <div className="relative h-[46vh] min-h-[280px] lg:absolute lg:inset-0 lg:h-auto overflow-hidden">
           <img
             src={heroImg}
-            alt="GenacFix technician servicing an AC unit beside a standby generator"
+            alt="Technician servicing an industrial generator"
             fetchpriority="high"
-            className="hero-zoom w-full h-full object-cover object-[78%_center] lg:object-center"
+            className="hero-zoom w-full h-full object-cover object-[76%_center] lg:object-center"
           />
           {/* Single scrim so the headline stays readable over the photo */}
-          <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-brand-navy/95 via-brand-navy/60 to-brand-navy/0" />
+          <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-brand-navy/95 via-brand-navy/70 via-35% to-brand-navy/0 to-70%" />
         </div>
 
         <div className="relative container-page py-10 lg:py-0 lg:min-h-[max(640px,calc(100vh-4rem))] flex items-center">
           <motion.div
-            className="max-w-2xl space-y-7"
+            className="max-w-2xl lg:max-w-[52%] space-y-7"
             initial="hidden"
             animate="show"
             variants={{ show: { transition: { staggerChildren: 0.12 } } }}
           >
-            <motion.p variants={rise} className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#d8b77e]">
-              AC &amp; Generator Engineering · Dhaka
-            </motion.p>
-            <motion.h1 variants={rise} className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-semibold leading-[1.08] text-white">
-              Service you can verify, from diagnosis to invoice.
+            <motion.h1 variants={rise} className="font-display text-4xl sm:text-5xl xl:text-6xl font-semibold leading-[1.1] text-white">
+              Complete AC &amp; Generator Maintenance and Repair Solutions.
             </motion.h1>
             <motion.p variants={rise} className="text-lg sm:text-xl text-white/80 leading-relaxed max-w-xl">
-              Fixed visit fees, written diagnosis reports and original parts recorded by serial
-              number, tracked in one portal for homes, offices and facilities.
+              AC and generator repair and maintenance for homes, offices and businesses.
             </motion.p>
             <motion.div variants={rise} className="flex flex-col sm:flex-row gap-3">
               <Link to={bookingPath(user)} className="group btn-primary !bg-white !text-brand-navy hover:!bg-white/90 !text-base !px-7 !py-3.5">
                 Book a Service
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <Link to="/services" className="btn-secondary !bg-transparent !text-white !border-white/40 hover:!border-white !text-base !px-7 !py-3.5">
-                View Services &amp; Pricing
-              </Link>
+              <a
+                href={whatsappLink()}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-secondary !bg-transparent !text-white !border-white/40 hover:!border-white !text-base !px-7 !py-3.5"
+              >
+                <MessageCircle className="w-4 h-4" />
+                WhatsApp us
+              </a>
             </motion.div>
           </motion.div>
         </div>
@@ -161,9 +173,7 @@ export default function Home() {
       <section className="section-y">
         <div className="container-page">
           <SectionHeader
-            eyebrow="What we service"
             title="Two specialist divisions"
-            description="Each category has its own manager and qualified technicians, so your equipment is handled by people who work on it every day."
           />
           <div className="grid md:grid-cols-2 gap-6">
             {CATEGORIES.map((c, i) => (
@@ -178,8 +188,7 @@ export default function Home() {
                   />
                 </div>
                 <div className="p-6 sm:p-7 flex flex-col flex-1">
-                  <p className="eyebrow">{c.label}</p>
-                  <h3 className="mt-2 text-xl font-semibold">{c.title}</h3>
+                  <h3 className="text-xl font-semibold">{c.title}</h3>
                   <p className="mt-2 text-sm text-ink-secondary leading-relaxed">{c.text}</p>
                   <p className="mt-4 text-xs text-ink-muted">{c.types.join(" · ")}</p>
                   <div className="mt-6 pt-5 border-t border-surface-border">
@@ -200,9 +209,8 @@ export default function Home() {
       <section className="section-y bg-surface-card border-y border-surface-border">
         <div className="container-page">
           <SectionHeader
-            eyebrow="How it works"
-            title="Four steps, approved by you"
-            description="Every job follows the same documented process. Service is currently available inside Dhaka."
+            title="How a job works"
+            description="No repair starts without your approval of a written quotation."
           />
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 border-t border-surface-border">
             {steps.map((step, idx) => (
@@ -228,10 +236,8 @@ export default function Home() {
         <div className="container-page grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5">
             <SectionHeader
-              eyebrow="Questions"
               title="Fees, parts and emergency cover"
-              description="The full terms on visit fees, warranties and cancellations are in the customer agreement."
-              className="!mb-5"
+                className="!mb-5"
             />
             <Link to="/legal/agreement" className="link-arrow">
               Read the customer agreement
@@ -249,35 +255,25 @@ export default function Home() {
         <div className="rounded-lg bg-brand-navy dark:bg-surface-card dark:border dark:border-surface-border px-6 py-10 sm:px-12 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-xl">
             <h2 className="text-2xl sm:text-3xl font-semibold text-white">
-              Schedule a diagnostic visit.
+              Schedule a visit.
             </h2>
             <p className="mt-3 text-sm sm:text-base text-white/70 leading-relaxed">
-              Create an account, register your equipment and book a visit in a few minutes.
+              Book in a few minutes.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link to={bookingPath(user)} className="btn-primary !bg-white !text-brand-navy hover:!bg-white/90">
               Book a Service
             </Link>
-            {whatsappDigits ? (
-              <a
-                href={`https://wa.me/${whatsappDigits}`}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-secondary !bg-transparent !text-white !border-white/30 hover:!border-white/70"
-              >
-                <MessageCircle className="w-4 h-4" />
-                WhatsApp
-              </a>
-            ) : (
-              <Link
-                to="/emergency"
-                className="btn-secondary !bg-transparent !text-white !border-white/30 hover:!border-white/70"
-              >
-                <PhoneCall className="w-4 h-4" />
-                Emergency Desk
-              </Link>
-            )}
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-secondary !bg-transparent !text-white !border-white/30 hover:!border-white/70"
+            >
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp us
+            </a>
           </div>
         </div>
       </Reveal>

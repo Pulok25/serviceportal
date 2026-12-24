@@ -325,13 +325,13 @@ export const reviewRequest = asyncHandler(async (req, res) => {
     transitionStatus(sr, "Under Review", req.user, reason || "Opened for review");
   } else if (action === "approve" && ["Submitted", "Under Review"].includes(sr.status)) {
     if (sr.visitFeePayment?.status !== "verified") {
-      throw new AppError("Visit fee must be verified before approving (BR-15)", 400);
+      throw new AppError("Visit fee must be confirmed before accepting the request (BR-15)", 400);
     }
     if (scheduledAt) sr.scheduledAt = new Date(scheduledAt);
     const dur = estimatedDurationMinutes || sr.estimatedDurationMinutes || 90;
     sr.estimatedDurationMinutes = dur;
     sr.scheduledEndAt = new Date(sr.scheduledAt.getTime() + dur * 60000);
-    transitionStatus(sr, "Approved", req.user, reason || "Approved");
+    transitionStatus(sr, "Approved", req.user, reason || "Accepted");
   } else if (action === "reject" && ["Submitted", "Under Review"].includes(sr.status)) {
     if (!reason) throw new AppError("Rejection reason is required", 400);
     transitionStatus(sr, "Rejected", req.user, reason);
@@ -591,8 +591,8 @@ export const decideQuotation = asyncHandler(async (req, res) => {
     await notifyRoles({
       roles: sr.category === "AC" ? ["ac_manager", "super_admin"] : ["generator_manager", "super_admin"],
       type: "QUOTATION_APPROVED",
-      title: `Quotation Approved (${sr.requestId})`,
-      message: `Customer approved quotation for ${sr.requestId}.`,
+      title: `Quotation Accepted (${sr.requestId})`,
+      message: `Customer accepted quotation for ${sr.requestId}.`,
       relatedRequestId: sr._id,
     });
   } else {
@@ -801,7 +801,7 @@ export const verifyAndClose = asyncHandler(async (req, res) => {
   if (sr.status !== "Completed") throw new AppError("Job must be Completed first", 400);
 
   if (action === "close") {
-    transitionStatus(sr, "Closed", req.user, reason || "Verified and closed by manager");
+    transitionStatus(sr, "Closed", req.user, reason || "Checked and closed by manager");
 
     const existingInvoice = await Invoice.findOne({ requestId: sr._id });
     const settings = await getSystemSettings();
@@ -1142,10 +1142,10 @@ export const approveTechnicianEarnings = asyncHandler(async (req, res) => {
   await notifyUser({
     userId: report.technicianId,
     type: approved ? "EARNINGS_APPROVED" : "EARNINGS_REJECTED",
-    title: approved ? `Earnings Approved for ${sr.requestId}` : `Earnings Rejected for ${sr.requestId}`,
+    title: approved ? `Earnings Accepted for ${sr.requestId}` : `Earnings Rejected for ${sr.requestId}`,
     message: approved
-      ? `Your earnings of ৳${report.totalEarnings} (Fixed ৳${report.fixedLabourPayment} + 45% commission ৳${report.servicingCommission}) have been approved.`
-      : `Your earnings for ${sr.requestId} were not approved. Reason: ${report.approvedReason}`,
+      ? `Your earnings of ৳${report.totalEarnings} (Fixed ৳${report.fixedLabourPayment} + 45% commission ৳${report.servicingCommission}) have been accepted.`
+      : `Your earnings for ${sr.requestId} were not accepted. Reason: ${report.approvedReason}`,
     relatedRequestId: sr._id,
   });
 

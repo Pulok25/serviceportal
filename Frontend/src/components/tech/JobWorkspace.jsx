@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { PackagePlus, Pause, Phone, Play, Truck } from "lucide-react";
 import { api } from "../../api/client";
+import { statusLabel } from "../../config/labels";
 import StatusBadge from "../StatusBadge";
 import JobAttachmentsPanel from "../portal/JobAttachmentsPanel";
 
@@ -130,7 +131,7 @@ function PartsRequestSection({ job }) {
                 {r.items.map((i) => `${i.partName} × ${i.quantity}`).join(", ")}
               </span>
               <span className="text-xs font-semibold text-ink-secondary">
-                {r.requestNumber} · {r.status}
+                {r.requestNumber} · {statusLabel(r.status)}
               </span>
             </li>
           ))}
@@ -223,7 +224,7 @@ export default function JobWorkspace({ job, catalog, onChanged }) {
                 {phone}
               </a>
             ) : (
-              phone || "—"
+              phone || "N/A"
             )}
           </dd>
         </div>
@@ -446,7 +447,7 @@ export default function JobWorkspace({ job, catalog, onChanged }) {
           {report.finalCondition && <p className="text-sm text-ink-secondary">Final condition: {report.finalCondition}</p>}
           <p className="text-sm font-semibold text-ink-primary">
             Earnings: ৳{Number(report.totalEarnings || 0).toLocaleString()} ·{" "}
-            {report.paymentRecorded ? "Paid" : report.adminApproved ? "Approved" : report.approvalStatus === "rejected" ? "Rejected" : "Pending approval"}
+            {report.paymentRecorded ? "Paid" : report.adminApproved ? "Accepted" : report.approvalStatus === "rejected" ? "Rejected" : "Pending approval"}
           </p>
         </Section>
       )}

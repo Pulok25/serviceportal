@@ -12,6 +12,7 @@ import {
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { bookingPath } from "../utils/routes";
+import { whatsappLink } from "../config/site";
 import { SectionHeader } from "../components/ui";
 import generatorLoadTestImg from "../../Assets/generator-load-test.jpg";
 import generatorRepairImg from "../../Assets/generator-repair-overhaul.jpg";
@@ -22,7 +23,7 @@ const GENERATOR_SERVICES = [
   {
     title: "Generator Load Test",
     description:
-      "Verify rated capacity and operating stability with a controlled load-bank test.",
+      "Measure rated capacity and operating stability with a controlled load-bank test.",
     image: generatorLoadTestImg,
     imageAlt: "Engineer overseeing an industrial generator load test",
     Icon: Gauge,
@@ -70,6 +71,13 @@ function GeneratorServiceCard({ service }) {
   );
 }
 
+/** "1,500 – 12,000+" becomes "From ৳ 1,500 to ৳ 12,000+, depending on parts." */
+function formatPrice(range) {
+  const [low, high] = String(range).split(/\s*[\u2013-]\s*/);
+  if (!high) return `৳ ${range}`;
+  return `From ৳ ${low} to ৳ ${high}${high.endsWith("+") ? ", depending on parts." : ""}`;
+}
+
 const CATEGORY_TABS = [
   { key: "AC", label: "Air Conditioning", sub: "Split, Inverter, Cassette & VRF", Icon: Snowflake },
   { key: "Generator", label: "Power Generators", sub: "Diesel, Gas & ATS systems", Icon: Zap },
@@ -99,9 +107,8 @@ export default function Services() {
     <div className="container-page section-y">
       <SectionHeader
         as="h1"
-        eyebrow="Services & indicative pricing"
         title="Engineering services and price ranges"
-        description="Prices are indicative ranges in BDT. Final charges are confirmed in your written quotation after on-site diagnosis."
+        description="Prices are indicative sample ranges in BDT. Final charges would be confirmed in a written quotation after on-site diagnosis."
       />
 
       {/* Category tabs */}
@@ -175,8 +182,8 @@ export default function Services() {
               >
                 <div className="md:col-span-4 font-semibold text-sm text-ink-primary">{item.service}</div>
                 <div className="md:col-span-5 text-sm text-ink-secondary">{item.details}</div>
-                <div className="md:col-span-3 md:text-right font-mono text-sm font-semibold text-ink-primary tabular-nums">
-                  ৳ {item.approxPriceBdt}
+                <div className="md:col-span-3 md:text-right text-sm font-semibold text-ink-primary tabular-nums">
+                  {formatPrice(item.approxPriceBdt)}
                 </div>
               </div>
             ))}
@@ -196,6 +203,18 @@ export default function Services() {
           </p>
         </div>
       </div>
+
+      <p className="mt-10 text-base text-ink-secondary">
+        Not sure which service you need?{" "}
+        <a
+          href={whatsappLink()}
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-brand underline underline-offset-4"
+        >
+          Message us on WhatsApp.
+        </a>
+      </p>
     </div>
   );
 }

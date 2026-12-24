@@ -14,13 +14,12 @@ export default function InventoryPanel({ role }) {
   const [form, setForm] = useState({
     name: "",
     sku: "",
-    brand: "Cummins",
+    brand: "",
     category: "Generator",
     modelNumber: "",
     oemPartNumber: "",
     aftermarketPartNumber: "",
     condition: "New",
-    qualityType: "OEM",
     warrantyMonths: 6,
     importerName: "",
     batchNumber: "",
@@ -166,12 +165,12 @@ export default function InventoryPanel({ role }) {
                 <div className="grid sm:grid-cols-2 gap-3">
                   <input required placeholder="Product Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input-rounded" />
                   <input placeholder="SKU" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} className="input-rounded" />
-                  <input required placeholder="Brand (e.g. Cummins)" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} className="input-rounded" />
+                  <input required placeholder="Brand" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} className="input-rounded" />
                   <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="input-rounded">
                     <option value="Generator">Generator</option>
                     <option value="AC">AC</option>
                   </select>
-                  <input placeholder="OEM Part #" value={form.oemPartNumber} onChange={(e) => setForm({ ...form, oemPartNumber: e.target.value })} className="input-rounded" />
+                  <input placeholder="Part #" value={form.oemPartNumber} onChange={(e) => setForm({ ...form, oemPartNumber: e.target.value })} className="input-rounded" />
                   <input placeholder="Model #" value={form.modelNumber} onChange={(e) => setForm({ ...form, modelNumber: e.target.value })} className="input-rounded" />
                   <input required placeholder="Importer Name *" value={form.importerName} onChange={(e) => setForm({ ...form, importerName: e.target.value })} className="input-rounded" />
                   <input required placeholder="Batch # *" value={form.batchNumber} onChange={(e) => setForm({ ...form, batchNumber: e.target.value })} className="input-rounded" />
@@ -209,7 +208,7 @@ export default function InventoryPanel({ role }) {
               <thead className="bg-surface-subtle text-xs uppercase text-ink-secondary">
                 <tr>
                   <th className="p-3">Part</th>
-                  <th className="p-3">Brand / OEM #</th>
+                  <th className="p-3">Brand / Part #</th>
                   <th className="p-3">On Hand</th>
                   <th className="p-3">Reserved</th>
                   <th className="p-3">Available</th>
@@ -309,7 +308,7 @@ export default function InventoryPanel({ role }) {
                     <td className="p-3 capitalize">{m.movementType}</td>
                     <td className="p-3 font-mono">{m.quantity}</td>
                     <td className="p-3 text-xs">{m.previousOnHand} → {m.newOnHand}</td>
-                    <td className="p-3 text-xs">{m.referenceType} {m.referenceId} — {m.reason}</td>
+                    <td className="p-3 text-xs">{m.referenceType} {m.referenceId} · {m.reason}</td>
                   </tr>
                 ))
               )}

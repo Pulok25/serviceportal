@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Download, Eye, MessageCircle } from "lucide-react";
 import { api } from "../../api/client";
+import { DEMO_PAYMENT_NOTE, paymentMethodLabel, paymentStatusLabel, statusLabel } from "../../config/labels";
 import StatusBadge from "../../components/StatusBadge";
 import JobAttachmentsPanel from "../../components/portal/JobAttachmentsPanel";
 import InvoicePreviewModal from "../../components/invoice/InvoicePreviewModal";
@@ -9,7 +10,7 @@ import { normalizeInvoiceData } from "../../utils/invoiceMapper";
 import { downloadInvoicePdf } from "../../utils/invoicePdf";
 
 function formatDhaka(iso) {
-  if (!iso) return "—";
+  if (!iso) return "N/A";
   return new Date(iso).toLocaleString("en-GB", {
     timeZone: "Asia/Dhaka",
     dateStyle: "medium",
@@ -101,8 +102,6 @@ export default function BookingDetail() {
     }
   }
 
-  const paymentNumber =
-    publicInfo?.paymentNumber || import.meta.env.VITE_PAYMENT_NUMBER || "not configured";
   const whatsappDigits = (
     publicInfo?.whatsappNumber || import.meta.env.VITE_WHATSAPP_NUMBER || ""
   ).replace(/\D/g, "");
@@ -193,7 +192,7 @@ export default function BookingDetail() {
           <div>
             <p className="text-xs font-semibold uppercase text-ink-muted">Visit Fee Payment</p>
             <p className="text-ink-primary mt-0.5 font-mono text-xs">
-              ৳{booking.visitFeeAmount} BDT • {payStatus}
+              ৳{booking.visitFeeAmount} BDT • {paymentStatusLabel(payStatus)}
               {booking.visitFeePayment?.trxId ? ` (${booking.visitFeePayment.trxId})` : ""}
             </p>
           </div>
@@ -239,8 +238,7 @@ export default function BookingDetail() {
         >
           <h2 className="font-bold text-ink-primary text-sm">Submit Visit Fee Payment</h2>
           <p className="text-xs text-ink-secondary">
-            Send <strong className="font-mono">৳{booking.visitFeeAmount} BDT</strong> via bKash or Nagad to{" "}
-            <strong className="font-mono">{paymentNumber}</strong>.
+            Visit fee: <strong className="font-mono">৳{booking.visitFeeAmount} BDT</strong>. {DEMO_PAYMENT_NOTE}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <select
@@ -248,7 +246,7 @@ export default function BookingDetail() {
               onChange={(e) => setPaymentForm((p) => ({ ...p, method: e.target.value }))}
               className="px-3 py-2 rounded-xl border border-surface-border text-sm bg-surface-card"
             >
-              <option value="bKash">bKash</option>
+              <option value="bKash">{paymentMethodLabel("bKash")}</option>
               <option value="Nagad">Nagad</option>
             </select>
             <input
@@ -405,7 +403,7 @@ export default function BookingDetail() {
                       className="flex gap-2"
                     >
                       <select name="method" className="px-2 py-1.5 rounded-xl border border-surface-border text-xs">
-                        <option value="bKash">bKash</option>
+                        <option value="bKash">{paymentMethodLabel("bKash")}</option>
                         <option value="Nagad">Nagad</option>
                         <option value="BankTransfer">Bank transfer</option>
                       </select>
@@ -452,8 +450,8 @@ export default function BookingDetail() {
           {(booking.statusHistory || []).map((entry, idx) => (
             <li key={idx} className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-2 last:border-0">
               <div>
-                <span className="font-semibold text-ink-primary">{entry.status}</span>
-                {entry.note && <span className="text-ink-secondary ml-2">— {entry.note}</span>}
+                <span className="font-semibold text-ink-primary">{statusLabel(entry.status)}</span>
+                {entry.note && <span className="text-ink-secondary ml-2">{entry.note}</span>}
               </div>
               <span className="font-mono text-ink-muted">{formatDhaka(entry.changedAt)}</span>
             </li>

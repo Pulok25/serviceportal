@@ -176,7 +176,7 @@ export async function sendPasswordResetEmail({ to, name, resetUrl, expiresMinute
     "",
     "If you did not request a password reset, you can safely ignore this email. Your password will remain unchanged.",
     "",
-    "— GenacFix Support",
+    "GenacFix Support",
   ].join("\n");
 
   const html = `

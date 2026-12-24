@@ -1,3 +1,4 @@
+import { paymentMethodLabel } from "../config/labels.js";
 export function formatCurrency(amount, symbol = "৳") {
   const num = Number(amount || 0);
   const safe = Number.isFinite(num) ? num : 0;
@@ -17,7 +18,7 @@ export function formatPdfCurrency(amount) {
 }
 
 export function formatInvoiceDate(value) {
-  if (!value) return "—";
+  if (!value) return "N/A";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
   const dd = String(d.getDate()).padStart(2, "0");
@@ -107,7 +108,7 @@ function buildLineItems(invoice, requestObj) {
     items.push({
       id: "charge-other",
       name: "Other Service Charges",
-      description: "Additional approved service charge",
+      description: "Additional service charge",
       unitPrice: other,
       quantity: 1,
       total: other,
@@ -132,10 +133,10 @@ function buildPaymentMethods(invoice, publicInfo) {
 
   if (recordedMethods.size > 0) {
     for (const m of recordedMethods) {
-      methods.push(m === "BankTransfer" ? "Bank Transfer" : m);
+      methods.push(paymentMethodLabel(m));
     }
   } else {
-    methods.push("Bank Transfer", "bKash / Nagad", "Cash / Card");
+    methods.push("Bank Transfer", "Mobile wallet", "Cash / Card");
   }
 
   if (invoice?.paymentReference) {
@@ -170,7 +171,7 @@ function buildTermsLines(invoice, publicInfo) {
   if (lines.length === 0) {
     const cancelDays = publicInfo?.companyCancelRefundDays ?? 7;
     lines.push(
-      "All spares installed are genuine importer-backed components.",
+      "Installed parts are recorded by serial or batch number.",
       `Payment is due upon invoice issuance. Refunds follow the ${cancelDays}-day policy.`
     );
   } else {
@@ -276,7 +277,7 @@ export function normalizeInvoiceData(invoice = {}, options = {}) {
       : "www.genacfix.com";
 
   const company = {
-    name: overrides.companyName || publicInfo?.operatorName || "GENAC Fix",
+    name: overrides.companyName || publicInfo?.operatorName || "GenacFix",
     tagline: overrides.companyTagline || "AC & Generator Engineering Services",
     address: overrides.companyAddress || publicInfo?.coverageArea || "Dhaka Metropolitan Area",
     phone:
@@ -295,7 +296,7 @@ export function normalizeInvoiceData(invoice = {}, options = {}) {
       customerObj?.address ??
       requestObj?.address ??
       "Dhaka, Bangladesh",
-    phone: overrides.customerPhone ?? customerObj?.phone ?? "—",
+    phone: overrides.customerPhone ?? customerObj?.phone ?? "N/A",
     email: overrides.customerEmail ?? customerObj?.email ?? "",
   };
 

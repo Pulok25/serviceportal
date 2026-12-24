@@ -36,7 +36,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
   const [genForm, setGenForm] = useState({
     ownerId: "",
     category: "Generator",
-    brand: "Cummins",
+    brand: "",
     model: "",
     kvaCapacity: "",
     engineModel: "",
@@ -308,7 +308,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
                 <option value="">Select Customer</option>
                 {customers.map((c) => <option key={c._id} value={c._id}>{c.name} ({c.phone})</option>)}
               </select>
-              <input required placeholder="Brand (e.g. Cummins)" value={genForm.brand} onChange={(e) => setGenForm({ ...genForm, brand: e.target.value })} className="input-rounded" />
+              <input required placeholder="Brand" value={genForm.brand} onChange={(e) => setGenForm({ ...genForm, brand: e.target.value })} className="input-rounded" />
               <input required placeholder="Generator Model" value={genForm.model} onChange={(e) => setGenForm({ ...genForm, model: e.target.value })} className="input-rounded" />
               <input type="number" placeholder="kVA Capacity" value={genForm.kvaCapacity} onChange={(e) => setGenForm({ ...genForm, kvaCapacity: e.target.value })} className="input-rounded" />
               <input placeholder="Engine Model" value={genForm.engineModel} onChange={(e) => setGenForm({ ...genForm, engineModel: e.target.value })} className="input-rounded" />
@@ -331,7 +331,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
                   Owner: {eq.ownerId?.name} · {eq.location}
                 </p>
                 <p className="text-xs text-ink-secondary">
-                  Warranty: {eq.warrantyNeedsVerification ? "Needs Import Date Verification" : eq.warrantyEndAt ? `Valid until ${new Date(eq.warrantyEndAt).toLocaleDateString()}` : "Not set"}
+                  Warranty: {eq.warrantyNeedsVerification ? "Import date needs checking" : eq.warrantyEndAt ? `Valid until ${new Date(eq.warrantyEndAt).toLocaleDateString()}` : "Not set"}
                 </p>
               </div>
             ))}
@@ -565,7 +565,7 @@ export default function BusinessOpsPanel({ role, initialSection = "customers" })
                   <span className="font-mono font-bold">{iq.inquiryNumber}</span>
                   <StatusBadge status={iq.status} />
                 </div>
-                <p className="text-xs text-ink-secondary">{iq.name} ({iq.phone}) — {iq.partName || iq.generatorBrand}</p>
+                <p className="text-xs text-ink-secondary">{iq.name} ({iq.phone}) · {iq.partName || iq.generatorBrand}</p>
                 <p className="text-xs">{iq.message}</p>
               </div>
             ))}

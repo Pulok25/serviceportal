@@ -7,13 +7,12 @@ const EMPTY_FORM = {
   description: "",
   imageUrl: "",
   sku: "",
-  brand: "Cummins",
+  brand: "",
   category: "Generator",
   modelNumber: "",
   oemPartNumber: "",
   aftermarketPartNumber: "",
   condition: "New",
-  qualityType: "OEM",
   warrantyMonths: 6,
   importerName: "",
   batchNumber: "",
@@ -60,13 +59,13 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
         description: product.description || "",
         imageUrl: product.imageUrl || "",
         sku: product.sku || "",
-        brand: product.brand || "Cummins",
+        brand: product.brand || "",
         category: product.category || "Generator",
         modelNumber: product.modelNumber || "",
         oemPartNumber: product.oemPartNumber || "",
         aftermarketPartNumber: product.aftermarketPartNumber || "",
         condition: product.condition || "New",
-        qualityType: product.qualityType || "OEM",
+        qualityType: product.qualityType,
         warrantyMonths: product.warrantyMonths ?? 6,
         importerName: product.importerName || "",
         batchNumber: product.batchNumber || "",
@@ -222,7 +221,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
               Product Name *
               <input
                 required
-                placeholder="e.g. Cummins Oil Filter LF9009"
+                placeholder="e.g. Oil filter"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 className="mt-1.5 input-rounded bg-surface-card border-surface-border"
@@ -269,7 +268,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
               Brand *
               <input
                 required
-                placeholder="e.g. Cummins"
+                placeholder="Brand name"
                 value={form.brand}
                 onChange={(e) => setForm({ ...form, brand: e.target.value })}
                 className="mt-1.5 input-rounded bg-surface-card border-surface-border"
@@ -279,7 +278,7 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
             <label className="block text-xs font-semibold text-ink-secondary">
               SKU
               <input
-                placeholder="e.g. GEN-LF9009"
+                placeholder="e.g. GEN-0001"
                 value={form.sku}
                 onChange={(e) => setForm({ ...form, sku: e.target.value })}
                 className="mt-1.5 input-rounded bg-surface-card border-surface-border"
@@ -287,9 +286,9 @@ export default function AdminProductModal({ open, product, onClose, onSaved }) {
             </label>
 
             <label className="block text-xs font-semibold text-ink-secondary">
-              OEM Part #
+              Part #
               <input
-                placeholder="OEM Part Number"
+                placeholder="Part number"
                 value={form.oemPartNumber}
                 onChange={(e) => setForm({ ...form, oemPartNumber: e.target.value })}
                 className="mt-1.5 input-rounded bg-surface-card border-surface-border"

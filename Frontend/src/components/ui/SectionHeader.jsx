@@ -1,9 +1,8 @@
 /**
- * Shared section heading template: eyebrow, title, optional description.
+ * Shared section heading template: title, optional description.
  * Every public section and page header uses this so type scale and spacing stay consistent.
  */
 export default function SectionHeader({
-  eyebrow,
   title,
   description,
   as: Tag = "h2",
@@ -19,7 +18,6 @@ export default function SectionHeader({
     <div
       className={`mb-10 max-w-2xl ${align === "center" ? "mx-auto text-center" : ""} ${className}`}
     >
-      {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
       <Tag className={`font-display font-semibold leading-tight text-ink-primary ${sizes}`}>
         {title}
       </Tag>

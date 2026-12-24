@@ -159,7 +159,7 @@ export default function ProcurementPanel({ role }) {
           })),
         },
       });
-      setMessage("GRN approved, stock increased, and Manager notified.");
+      setMessage("GRN accepted, stock increased, and Manager notified.");
       loadAll();
     } catch (err) {
       setError(err.message);
@@ -244,7 +244,7 @@ export default function ProcurementPanel({ role }) {
               </select>
               <input type="number" min={1} value={prForm.quantity} onChange={(e) => setPrForm({ ...prForm, quantity: e.target.value })} placeholder="Qty" className="input-rounded" />
               <input placeholder="Part Name (if not in catalog)" value={prForm.partName} onChange={(e) => setPrForm({ ...prForm, partName: e.target.value })} className="input-rounded" />
-              <input placeholder="OEM Part #" value={prForm.oemPartNumber} onChange={(e) => setPrForm({ ...prForm, oemPartNumber: e.target.value })} className="input-rounded" />
+              <input placeholder="Part #" value={prForm.oemPartNumber} onChange={(e) => setPrForm({ ...prForm, oemPartNumber: e.target.value })} className="input-rounded" />
               <input placeholder="Generator Brand / Engine Model" value={prForm.generatorBrand} onChange={(e) => setPrForm({ ...prForm, generatorBrand: e.target.value })} className="input-rounded" />
             </div>
             <button type="submit" className="btn-primary !py-2 !px-5">Submit Parts Request</button>
@@ -380,7 +380,7 @@ export default function ProcurementPanel({ role }) {
           <div className="space-y-2">
             {payments.map((p) => (
               <div key={p._id} className="bg-surface-card rounded-2xl border border-surface-border p-4 flex justify-between text-sm">
-                <span><strong className="font-mono">{p.paymentNumber}</strong> — {p.supplierId?.name}</span>
+                <span><strong className="font-mono">{p.paymentNumber}</strong> · {p.supplierId?.name}</span>
                 <span>Paid: ৳{p.paidAmount} / ৳{p.invoiceAmount} ({p.paymentStatus})</span>
               </div>
             ))}

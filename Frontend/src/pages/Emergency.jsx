@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { AlertTriangle, Clock, MessageCircle } from "lucide-react";
 import { api } from "../api/client";
-import { useAuth } from "../context/AuthContext";
-import { bookingPath } from "../utils/routes";
+import { whatsappLink } from "../config/site";
 
 export default function Emergency() {
-  const { user } = useAuth();
   const [info, setInfo] = useState(null);
 
   useEffect(() => {
@@ -15,29 +12,24 @@ export default function Emergency() {
       .catch(() => {});
   }, []);
 
-  const whatsappDigits = (info?.whatsappNumber || "").replace(/\D/g, "");
-
   const facts = [
     {
       Icon: Clock,
       label: "Emergency hours",
-      value: `${info?.emergencyHours?.start || "10:00"} – ${info?.emergencyHours?.end || "18:00"}`,
-      note: "Asia/Dhaka. Outside these hours we offer the earliest scheduled slot.",
+      value: `${info?.emergencyHours?.start || "10:00"}–${info?.emergencyHours?.end || "18:00"}`,
+      note: "Sample hours, Asia/Dhaka. Outside these hours we offer the earliest scheduled slot.",
     },
     {
       Icon: AlertTriangle,
       label: "Emergency visit fee",
       value: `৳${(info?.emergencyVisitFee ?? 1000).toLocaleString()}`,
-      note: "Deducted from your final bill once you accept the repair quotation.",
+      note: "Sample fee. Deducted from your final bill once you accept the repair quotation.",
     },
   ];
 
   return (
     <div className="container-page section-y">
       <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-700 dark:text-red-400 mb-3">
-          Emergency technical support
-        </p>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold leading-tight text-ink-primary">
           Urgent AC or generator breakdown in Dhaka?
         </h1>
@@ -62,23 +54,15 @@ export default function Emergency() {
       </dl>
 
       <div className="mt-8 flex flex-col sm:flex-row gap-3">
-        <Link
-          to={bookingPath(user)}
+        <a
+          href={whatsappLink()}
+          target="_blank"
+          rel="noreferrer"
           className="btn-primary !bg-red-700 hover:!bg-red-800"
         >
-          Submit Emergency Booking
-        </Link>
-        {whatsappDigits && (
-          <a
-            href={`https://wa.me/${whatsappDigits}`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-secondary"
-          >
-            <MessageCircle className="w-4 h-4" />
-            WhatsApp Emergency Desk
-          </a>
-        )}
+          <MessageCircle className="w-4 h-4" />
+          WhatsApp Emergency Desk
+        </a>
       </div>
     </div>
   );

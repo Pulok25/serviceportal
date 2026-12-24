@@ -19,6 +19,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { api } from "../../api/client";
+import { paymentStatusLabel } from "../../config/labels";
 import StatusBadge from "../../components/StatusBadge";
 import InventoryPanel from "../../components/portal/InventoryPanel";
 import ProcurementPanel from "../../components/portal/ProcurementPanel";
@@ -563,7 +564,7 @@ export default function ManagerConsole({
                           {selected.visitFeePayment?.trxId
                             ? `TrxID ${selected.visitFeePayment.trxId}`
                             : "Not submitted"}
-                          {payStatus ? ` (${payStatus})` : ""}
+                          {payStatus ? ` (${paymentStatusLabel(payStatus)})` : ""}
                         </span>
                       </div>
                       {selected.technician && (
@@ -576,21 +577,21 @@ export default function ManagerConsole({
                       )}
                     </div>
 
-                    {/* STATUS ACTION 1: Verify Payment */}
+                    {/* STATUS ACTION 1: Confirm Payment */}
                     {s === "Submitted" && payStatus === "pending_verification" && (
                       <div className="space-y-3 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60">
                         <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
                           <AlertCircle className="w-4 h-4" />
-                          Verify Visit Fee Payment
+                          Confirm Visit Fee Payment
                         </div>
                         <button
                           disabled={busy}
                           onClick={() =>
-                            act("/verify-payment", { status: "verified" }, "Visit fee verified.")
+                            act("/verify-payment", { status: "verified" }, "Visit fee confirmed.")
                           }
                           className="w-full py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-50 transition-colors"
                         >
-                          Verify Payment
+                          Confirm Payment
                         </button>
                         <div className="flex gap-2">
                           <input
@@ -677,7 +678,7 @@ export default function ManagerConsole({
                                     : {}),
                                   estimatedDurationMinutes: Number(durationMinutes) || 90,
                                 },
-                                "Request approved."
+                                "Request accepted."
                               )
                             }
                             className="w-full py-2.5 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-50 transition-colors"
@@ -686,7 +687,7 @@ export default function ManagerConsole({
                           </button>
                           {payStatus !== "verified" && (
                             <p className="text-xs text-amber-600 dark:text-amber-400">
-                              * Approval requires visit fee verification first.
+                              * Confirm the visit fee before accepting this request.
                             </p>
                           )}
                         </div>

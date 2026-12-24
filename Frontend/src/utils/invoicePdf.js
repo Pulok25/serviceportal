@@ -26,7 +26,7 @@ function fmtNum(n) {
 function sanitizeWinAnsi(str) {
   return String(str ?? "")
     .replace(/৳/g, "BDT ")
-    .replace(/[–—]/g, "-")
+    .replace(/[\u2013\u2014]/g, "-")
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/•/g, "-")

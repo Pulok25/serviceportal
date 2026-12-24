@@ -375,14 +375,14 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
     },
     {
       label: "Total Orders",
-      value: opReport?.totalRequests ?? "—",
+      value: opReport?.totalRequests ?? "N/A",
       sub: `${opReport?.openRequests ?? 0} open requests`,
       icon: ClipboardList,
       tone: "bg-pastel-lavender text-indigo-700 dark:text-indigo-300",
     },
     {
       label: "Total Revenue",
-      value: finReport ? formatBdt(finReport.totalCollected) : "—",
+      value: finReport ? formatBdt(finReport.totalCollected) : "N/A",
       sub: finReport ? `${formatBdt(finReport.totalInvoiced)} invoiced` : "Financial summary",
       icon: TrendingUp,
       tone: "bg-pastel-amber text-amber-800 dark:text-amber-300",
@@ -430,7 +430,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
               className="w-8 h-8 rounded-xl object-contain bg-surface-card border border-surface-border p-0.5"
             />
             <span className="font-display font-bold text-base tracking-tight text-ink-primary whitespace-nowrap">
-              GENAC<span className="text-accent"> FIX</span>
+              GenacFix
             </span>
           </Link>
 
@@ -843,19 +843,19 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                     <div className="grid grid-cols-2 gap-3 pt-1">
                       <div className="p-3 rounded-xl bg-surface-muted/40 border border-surface-border">
                         <p className="text-lg font-display font-bold text-ink-primary">
-                          {opReport?.completedRequests ?? "—"}
+                          {opReport?.completedRequests ?? "N/A"}
                         </p>
                         <p className="text-xs text-ink-secondary">Completed jobs</p>
                       </div>
                       <div className="p-3 rounded-xl bg-surface-muted/40 border border-surface-border">
                         <p className="text-lg font-display font-bold text-ink-primary">
-                          {opReport?.activeAmcCount ?? "—"}
+                          {opReport?.activeAmcCount ?? "N/A"}
                         </p>
                         <p className="text-xs text-ink-secondary">Active AMCs</p>
                       </div>
                       <div className="p-3 rounded-xl bg-surface-muted/40 border border-surface-border">
                         <p className="text-lg font-display font-bold text-ink-primary">
-                          {opReport?.partsRequestsPending ?? "—"}
+                          {opReport?.partsRequestsPending ?? "N/A"}
                         </p>
                         <p className="text-xs text-ink-secondary">Parts requests</p>
                       </div>
@@ -989,7 +989,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                   <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    placeholder="Search by product name, brand, SKU, or OEM #..."
+                    placeholder="Search by product name, brand, SKU, or part number..."
                     value={productQuery}
                     onChange={(e) => setProductQuery(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-muted border border-surface-border text-sm focus:bg-surface-card focus:border-ink-primary focus:outline-none"
@@ -1020,7 +1020,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                     <tr>
                       <th className="p-4">Product</th>
                       <th className="p-4">Category</th>
-                      <th className="p-4">SKU / OEM</th>
+                      <th className="p-4">SKU / Part #</th>
                       <th className="p-4">Stock</th>
                       <th className="p-4">Price</th>
                       <th className="p-4 text-right">Actions</th>
@@ -1060,7 +1060,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                             </td>
                             <td className="p-4 text-ink-secondary">{p.category}</td>
                             <td className="p-4 font-mono text-xs text-ink-secondary">
-                              {p.sku || p.oemPartNumber || "—"}
+                              {p.sku || p.oemPartNumber || "N/A"}
                             </td>
                             <td className="p-4">
                               <span
@@ -1505,7 +1505,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                   ["labourCharge", "Labour Charge (BDT)", "number"],
                   ["emergencyStartHour", "Emergency start (HH:MM)", "text"],
                   ["emergencyEndHour", "Emergency end (HH:MM)", "text"],
-                  ["paymentNumber", "bKash / Nagad number", "text"],
+                  ["paymentNumber", "Payment number", "text"],
                   ["whatsappNumber", "WhatsApp number", "text"],
                 ].map(([key, label, type]) => (
                   <label key={key} className="text-xs font-semibold text-ink-secondary">
@@ -1553,7 +1553,7 @@ export default function AdminConsole({ initialTab = "dashboard", onTabChange }) 
                           {new Date(l.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}
                         </td>
                         <td className="p-3.5">
-                          {l.actorId?.name || "—"} <span className="text-ink-muted">({l.actorRole})</span>
+                          {l.actorId?.name || "N/A"} <span className="text-ink-muted">({l.actorRole})</span>
                         </td>
                         <td className="p-3.5 font-mono">{l.action}</td>
                         <td className="p-3.5">{l.entityType}</td>

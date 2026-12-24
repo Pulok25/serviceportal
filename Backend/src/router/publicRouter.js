@@ -14,7 +14,7 @@ function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// GET /api/public/products — Public product catalog for Visitors (NO prices or internal fields)
+// GET /api/public/products: Public product catalog for Visitors (NO prices or internal fields)
 publicRouter.get(
   "/products",
   asyncHandler(async (req, res) => {
@@ -68,7 +68,7 @@ publicRouter.get(
   })
 );
 
-// POST /api/public/inquiries — Visitor/Customer product or service inquiry
+// POST /api/public/inquiries: Visitor/Customer product or service inquiry
 publicRouter.post(
   "/inquiries",
   asyncHandler(async (req, res) => {
@@ -113,7 +113,7 @@ publicRouter.post(
   })
 );
 
-// GET /api/public/info — Non-sensitive public information (FR-53, FR-76)
+// GET /api/public/info: Non-sensitive public information (FR-53, FR-76)
 publicRouter.get(
   "/info",
   asyncHandler(async (_req, res) => {
@@ -185,7 +185,7 @@ publicRouter.get(
             },
             {
               service: "Generator Load Test",
-              details: "Controlled electrical load bank test to verify kVA capacity",
+              details: "Controlled electrical load bank test to check kVA capacity",
               approxPriceBdt: "4,000 – 12,000",
             },
           ],

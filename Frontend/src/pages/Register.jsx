@@ -151,7 +151,7 @@ export default function Register() {
           </div>
 
           <div className="pt-1 space-y-1">
-            <label className="flex items-start gap-2.5 text-xs text-ink-secondary cursor-pointer">
+            <label className="flex items-start gap-2.5 text-sm text-ink-secondary cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.acceptAgreement}
@@ -159,9 +159,9 @@ export default function Register() {
                 className="mt-0.5 rounded border-surface-border text-brand focus:ring-brand"
               />
               <span>
-                I accept the{" "}
+                I have read and accept the{" "}
                 <Link to="/legal/agreement" className="text-brand underline">
-                  GenacFix Customer Service Agreement
+                  Customer Service Agreement
                 </Link>{" "}
                 and{" "}
                 <Link to="/legal/privacy" className="text-brand underline">
