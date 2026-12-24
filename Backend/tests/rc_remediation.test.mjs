@@ -299,6 +299,30 @@ test("3. New customer booking explicitly initializes quota fields", async () => 
   assert.equal(createdBookings[0].attachmentTotalBytes, 0);
 });
 
+test("3b. New customer booking starts as Submitted, never a closed state", async () => {
+  const before = createdBookings.length;
+  const res = await fetch(`${baseUrl}/api/bookings`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: makeCookie("customer"),
+    },
+    body: JSON.stringify({
+      equipmentId: EQUIPMENT_ID.toString(),
+      serviceType: "repair",
+      bookingType: "scheduled",
+      problemDescription: "Outdoor unit trips the breaker",
+      address: "House 3, Road 9, Dhaka",
+      scheduledAt: new Date(Date.now() + 86400000).toISOString(),
+    }),
+  });
+  assert.equal(res.status, 201);
+  const created = createdBookings[before];
+  assert.equal(created.status, "Submitted");
+  assert.equal(created.statusHistory[0].status, "Submitted");
+  assert.equal(created.statusHistory[0].note, "Booking created");
+});
+
 test("4. Staff booking explicitly initializes quota fields", async () => {
   const res = await fetch(`${baseUrl}/api/bookings/staff-create`, {
     method: "POST",

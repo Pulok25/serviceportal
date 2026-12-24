@@ -45,7 +45,15 @@ const completionReportSchema = new mongoose.Schema(
     approvedReason: { type: String, default: "" },
     paymentRecorded: { type: Boolean, default: false },
     // Payment record fields (GENAC Fix)
-    paymentTrxId: { type: String, trim: true, default: "", sparse: true, unique: true },
+    // Unique only when a TrxID is actually recorded. An empty string is stored as "no value"
+    // so that reports without a payment do not collide with each other in the unique index.
+    paymentTrxId: {
+      type: String,
+      trim: true,
+      sparse: true,
+      unique: true,
+      set: (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    },
     paymentMethod: { type: String, enum: ["bKash", "Nagad", "Bank Transfer", "Cash", ""], default: "" },
     paymentSenderNumber: { type: String, trim: true, default: "" },
     paymentNotes: { type: String, trim: true, default: "" },
